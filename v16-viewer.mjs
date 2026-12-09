@@ -960,8 +960,8 @@ const wantsClearedGarageGears=new URLSearchParams(location.search).get('grGearRe
 const clearedGarageGearsSHA='1e94d6a12f4ed77135802a4b47c807de244f4dbcf1542b63b258490399766d64';
 const grAdditionalRequested=new URLSearchParams(location.search).get('grAllExterior')!=='off';
 const grReleasedGearIds=Object.freeze(['n5','n24','n4','n6','n25']);
-const grRemainingPin='8dc039b61272cf04217ad6ab137b7a47ff30aedf528e32835087c9d6f96e08fc';
-const grRemainingPacketPin='9bdf7d727d85f6ff3527b8fd193666f3185fc622ecf6b16c188a3dc1ebe4d6e3';
+const grRemainingPin='65e971f6e4382e65ccfd757e6dec0ed94b622cc3650d1b4bb6ee3881c62f8647';
+const grRemainingPacketPin='d612966880a4803171382a106f6c79d7457b2879afd05acf445d77fd3a01b9eb';
 let grRemainingDependency=null;
 function readRemainingGRGears(){
  grRemainingDependency??=Promise.all([

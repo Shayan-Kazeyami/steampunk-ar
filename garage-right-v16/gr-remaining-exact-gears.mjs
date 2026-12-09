@@ -1,7 +1,7 @@
 // Detached Garage Right gear addition. Never mounts with the AR player.
 const scenePin='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
-export const GR_GEAR_PACKET_SHA='9bdf7d727d85f6ff3527b8fd193666f3185fc622ecf6b16c188a3dc1ebe4d6e3';
-const keys=Object.freeze(["n18","n16","n17","n14","n15","n20","n21","n22","n23","n29"]);
+export const GR_GEAR_PACKET_SHA='d612966880a4803171382a106f6c79d7457b2879afd05acf445d77fd3a01b9eb';
+const keys=Object.freeze(["n18","n16","n17","n22","n23","n29"]);
 const equal=(a,b,eps=0)=>a?.length===b?.length&&a?.every((x,i)=>Number.isFinite(x)&&Math.abs(x-b[i])<=eps);
 const positive=o=>o?.visible&&o.matrix.determinant()>0;
 const ordinaryMirror=new Set(['n20/keeper-mesh','n21/keeper-mesh','n22/keeper-mesh','n23/keeper-mesh']);
@@ -26,7 +26,7 @@ export function mountGRRemainingGears({T,assembly,manifest,verifiedManifestSHA,v
   ok(equal(t.axisInWall,[0,0,1])&&t.centerInWall?.length===3&&t.centerInWall.every(Number.isFinite)&&
     t.amplitudeRadians>=Math.PI/720&&t.amplitudeRadians<=Math.PI/30&&Math.abs(t.signedRateRadiansPerSecond)>=.4&&Math.abs(t.signedRateRadiansPerSecond)<=.85&&
     t.draws.length===(t.kind==='clock-gear'?2:1),'invalid seat law '+t.id);
-  const limits={n18:[-8,2],n16:[-3.5,0],n17:[0,5.5],n14:[-2, 0],n15:[0, 2],n20:[0, 2],n21:[-2, 0],n22:[-0.3, 0],n23:[0, 0.7],n29:[0, 0.6]};
+  const limits={n18:[-8,2],n16:[-3.5,0],n17:[0,5.5],n22:[-0.3, 0],n23:[0, 0.7],n29:[0, 0.6]};
   ok(JSONEqual(t.strokeDegrees,limits[t.id]),'unapproved stroke range '+t.id);
   return {id:t.id,kind:t.kind,center:new T.Vector3().fromArray(t.centerInWall),amp:t.amplitudeRadians,rate:t.signedRateRadiansPerSecond,objects:t.draws.flatMap(s=>{
    const r=rows.get(s.drawHost), n=nodes.get(s.drawHost);
