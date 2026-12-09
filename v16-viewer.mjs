@@ -2348,7 +2348,7 @@ glSeatUI.toggle.onclick=()=>{
 
 
 const glPhysicalQuery=glDefaultReviewParams;
-const glStructurePin='be80de591deade96b5d4fac32ef5ffdd7b7d13d4edab7c13a2dc454997e84ede';
+const glStructurePin='010ebe87255aaf5fc1d41c1c72734ccc364372e763bdf2acf501b5dde47454ec';
 const glStructureURL=new URL('./garage-left-structural-finish/',import.meta.url);
 const glStructureWanted=new URLSearchParams(location.search).get('glStructure')!=='stock';
 let glStructureJob=null,glStructureLease=null,glStructureHeld=null;
@@ -2368,7 +2368,7 @@ function warmGLStructure(){
  const timer=setTimeout(()=>j.abort(),14000);
  void(async()=>{let h;
   try{
-   const r=await fetch(new URL('garage-left-rail-and-backing.mjs?v=1',glStructureURL),{cache:'no-store',redirect:'error',signal:j.signal});
+   const r=await fetch(new URL('garage-left-rail-and-backing.mjs?v=plates-512',glStructureURL),{cache:'no-store',redirect:'error',signal:j.signal});
    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'GL signed rail and backing module unavailable');
    const raw=await r.arrayBuffer();
    check(hex(await crypto.subtle.digest('SHA-256',raw))===glStructurePin,'GL signed rail and backing module changed');
@@ -2377,7 +2377,7 @@ function warmGLStructure(){
    try{m=await import(url);}finally{URL.revokeObjectURL(url);}
    if(!still())return;
    h=await m.prepareGarageLeftSignedFinish({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,
-    banks:map.byWall['garage-left'],variant:map.variant,wallId:'garage-left',cameraOff:true,base:glStructureURL,
+    banks:map.byWall['garage-left'],variant:map.variant,wallId:'garage-left',cameraOff:true,base:glStructureURL,nativePlate:new URLSearchParams(location.search).get('glPlate')!=='previous',
     still,signal:j.signal,redraw:()=>{dirty=true;}});
    if(!still())return;
    h.set({rail:true,panels:true});glStructureLease=h;h=null;state.glStructuralFinish={phase:'on',firstPaintFrame,...glStructureLease.report()};
