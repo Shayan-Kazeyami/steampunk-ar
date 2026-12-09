@@ -21,7 +21,7 @@ const hash=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-25
 const surfaceKeys=['side','depthTest','depthWrite','depthFunc','colorWrite','transparent','opacity','alphaTest','alphaToCoverage','blending','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','stencilWrite','toneMapped'];
 const geoAttr=(g,k,size)=>{const a=g?.getAttribute(k);must(a?.count===172&&a.itemSize===size&&a.array instanceof Float32Array,'unexpected '+k+' stream');return a;};
 
-export async function prepareHouseBorderFinish({T,assembly,manifest,sceneSHA,bankPins,wallId,variant,cameraOff,
+async function preparePreviousHouseBorderFinish({T,assembly,manifest,sceneSHA,bankPins,wallId,variant,cameraOff,
  isCurrent,approvedReview=false}={}){
  if(!approvedReview)return null;
  must(T?.REVISION==='158'&&wallId===S.wall&&cameraOff===true&&variant==='compact'&&sceneSHA===S.sceneSHA,'not the signed compact House preview');
@@ -83,4 +83,17 @@ export async function prepareHouseBorderFinish({T,assembly,manifest,sceneSHA,ban
    on=false;closed=true;ACTIVE.delete(frontDraw);center.dispose();
   },
  });
+}
+
+import {prepareHouseRailFinish} from './house-signed-long-rail.mjs';
+export async function prepareHouseBorderFinish(args={}){
+ const {approvedReview=false,cameraOff,wallId,variant,isCurrent,still,signal}=args;
+ if(!approvedReview)return null;
+ must(cameraOff===true&&wallId===S.wall&&variant==='compact'&&typeof isCurrent==='function'&&isCurrent()&&
+   typeof still==='function'&&still()&&signal instanceof AbortSignal&&!signal.aborted,'not an active signed House preview');
+ // This only reverts House to the exact previous V17 bronze-with-stock-UV comparison.
+ if(new URLSearchParams(location.search).get('houseRail')==='previous')return preparePreviousHouseBorderFinish(args);
+ const lease=await prepareHouseRailFinish({...args,assetBase:new URL('../../garage-left-structural-finish/',import.meta.url).href});
+ const report=()=>Object.freeze({...lease.report(),node:'n4244',asset:'m626',primitive:1,finish:'authoritative dark steel tile',replacementUV:'UV2',addedDraws:0,addedTriangles:0});
+ return Object.freeze({set:lease.set,dispose:lease.dispose,report});
 }
