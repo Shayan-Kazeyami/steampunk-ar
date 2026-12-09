@@ -1516,6 +1516,7 @@ function warmGRSatin(){
 }
 
 function afterGarageRightPaint(now){
+ warmDwRed();
  warmGRSatin();
  warmGLUpperGap();warmGRUpperSupports();
  warmGRBeadBatch();
@@ -3487,6 +3488,38 @@ dwCornerUI.button.onclick=()=>{
 };
 
 
+// Signed red only on the two marked moving wheels and the exact two lever grip primitives.
+const dwRedWanted=new URLSearchParams(location.search).get('dwRedControls')!=='stock';
+let dwRedLease=null,dwRedJob=null,dwRedAttempt=null,dwRedModule=null;
+function releaseDwRed(){
+ const j=dwRedJob;dwRedJob=null;j?.abort();
+ const h=dwRedLease;dwRedLease=null;h?.dispose();dwRedAttempt=null;
+ delete state.drivewayMarkedRedControls;if(h)dirty=true;
+}
+function warmDwRed(){
+ if(!dwRedWanted||!dwTubeHere()||!state.renderedTriangles||current===dwRedAttempt)return;
+ const a=current,j=new AbortController();dwRedAttempt=a;dwRedJob=j;state.drivewayMarkedRedControls={phase:'checking'};
+ const still=()=>dwRedJob===j&&current===a&&dwTubeHere()&&!j.signal.aborted;
+ void(async()=>{
+  let h;
+  try{
+   if(!dwRedModule){
+    const r=await fetch('./driveway-v16/driveway-signed-red-controls.mjs?v=v79-paint-only',{cache:'no-store',redirect:'error',signal:AbortSignal.any([j.signal,AbortSignal.timeout(6000)])});
+    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Driveway signed red module unavailable');
+    const d=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',d))==='b5d7daa4c76a413cb7ccc7316e3187bbea89bd12542568b651d8d6d85e79493d','Driveway red module identity');
+    if(!still())return;
+    const u=URL.createObjectURL(new Blob([d],{type:'text/javascript'}));
+    try{dwRedModule=await import(u);}finally{URL.revokeObjectURL(u);}
+   }
+   if(!still())return;
+   h=dwRedModule.mountDrivewaySignedRedControls({T,assembly:a,manifest,map,cameraOff:true,still});
+   if(!still())return;
+   dwRedLease=h;h=null;state.drivewayMarkedRedControls={phase:'on',...dwRedLease.proof};dirty=true;
+  }catch(e){if(still()){state.drivewayMarkedRedControls={phase:'held'};state.log('driveway-red-controls-held',String(e.message||e));}}
+  finally{h?.dispose();if(dwRedJob===j)dwRedJob=null;}
+ })();
+}
+
 const dwTubeUI=(()=>{
  const panel=document.createElement('section');panel.id='dw-tube-finish-panel';panel.className='wip-panel';panel.hidden=true;
  const title=document.createElement('h2');title.className='eyebrow';title.textContent='Driveway tube material';
@@ -3497,6 +3530,41 @@ const dwTubeUI=(()=>{
 let dwTubeHandle=null,dwTubeJob=null,dwTubeModule=null;
 let dwTubeWanted=new URL(location.href).searchParams.get('dwTubeFinish')!=='stock';
 const dwTubeHere=()=>Boolean(!navigating&&!wantStock&&current?.stats.wallId==='driveway'&&state.wallId==='driveway'&&state.phase==='ready'&&map?.variant==='compact'&&state.result?.cameraOff===true);
+// Separate exact visible tee shells. They borrow the already-active tube material, never another material instance.
+const dwTeeShellWanted=new URLSearchParams(location.search).get('dwTeeShell')!=='stock';
+let dwTeeShellHandle=null,dwTeeShellJob=null,dwTeeShellModule=null;
+function dropDwTeeShell(){
+ const j=dwTeeShellJob;dwTeeShellJob=null;j?.abort();
+ const h=dwTeeShellHandle;dwTeeShellHandle=null;h?.dispose();delete state.drivewayVisibleTeeShells;
+ if(h)dirty=true;
+}
+function warmDwTeeShell(){
+ if(!dwTeeShellWanted||!dwTubeHandle||dwTeeShellHandle||dwTeeShellJob||!dwTubeHere())return;
+ const a=current,t=dwTubeHandle,j=new AbortController();
+ dwTeeShellJob=j;state.drivewayVisibleTeeShells={phase:'checking'};
+ const still=()=>dwTeeShellJob===j&&current===a&&dwTubeHandle===t&&dwTubeHere()&&!j.signal.aborted;
+ void (async()=>{
+  let h;
+  try{
+   if(!dwTeeShellModule){
+    const r=await fetch('./driveway-v16/driveway-two-tee-solid-shared-bronze.mjs?v=guarded-p1',{cache:'no-store',redirect:'error',signal:AbortSignal.any([j.signal,AbortSignal.timeout(6000)])});
+    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Driveway tee finish module did not load');
+    const b=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',b))==='0b69ea381b14b1e42a2ee4d72075804ba23a326ee58e16af8d254ff0c3620747','Driveway tee shell finish module changed');
+    if(!still())return;
+    const u=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));
+    try{dwTeeShellModule=await import(u);}finally{URL.revokeObjectURL(u);}
+   }
+   if(!still())return;
+   h=await dwTeeShellModule.prepareDrivewayTwoTeeBronze({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankPins:map.byWall.driveway,cameraOff:true,
+    isCurrent:()=>current===a&&dwTubeHandle===t&&dwTubeHere()});
+   if(!still())return;
+   const stats=h.set(true);dwTeeShellHandle=h;h=null;
+   state.drivewayVisibleTeeShells={phase:'on',...stats};dirty=true;
+  }catch(e){if(still()){state.drivewayVisibleTeeShells={phase:'held'};state.log('driveway-tee-shell-held',String(e.message||e));}}
+  finally{h?.dispose();if(dwTeeShellJob===j)dwTeeShellJob=null;}
+ })();
+}
+
 function dwTubeFinishStatus(phase='stock'){
  const shown=dwTubeHere();dwTubeUI.panel.hidden=!shown;
  if(!shown){delete state.drivewaySharedTubeFinish;return;}
@@ -3504,8 +3572,10 @@ function dwTubeFinishStatus(phase='stock'){
  dwTubeUI.action.disabled=phase==='checking';dwTubeUI.action.setAttribute('aria-pressed',String(phase==='on'));
  dwTubeUI.note.textContent=phase==='on'?(dwTubeHandle?.status().teeCount===2?'Shared Bronze on 42 tubes and two T-joint bodies. Fittings and controls are unchanged.':'Shared Bronze on 42 tubes; T-joint finish held. Other materials are unchanged.'):phase==='held'?'Shared Bronze did not validate. Previous tube finish kept.':'Previous tube finish shown. Compare the authored Shared Bronze without moving any parts.';
  state.drivewaySharedTubeFinish={phase,...dwTubeHandle?.status(),phase};
+ if(phase==='on')warmDwTeeShell();
 }
 function releaseDwTubeFinish(hide=false){
+ dropDwTeeShell();
  const job=dwTubeJob;dwTubeJob=null;job?.abort();
  const t=dwTubeHandle;dwTubeHandle=null;
  try{if(t){const r=t.release();if(!r.restored)state.log('dw-tube-bronze-restored-where-owned','A newer finish owned a receiver; it was not overwritten.');dirty=true;}}
@@ -3651,6 +3721,7 @@ function restoreGLUpperRightPlateReturn(pair){
  return true;
 }
 async function selectWall(wall){
+ releaseDwRed();
  v17Border.release();
  releaseGLUpperGap();releaseGRUpperSupports();
  releaseHouseSeats31(true);
@@ -4041,6 +4112,7 @@ select.onchange=()=>{
  selectWall(select.value);
 };
 addEventListener('pagehide',()=>{
+ releaseDwRed();
  v17Border.release(); navigating=true;releaseGLUpperGap();releaseGRUpperSupports();releaseGRBeadBatch();releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
  try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseSeats31(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
@@ -4125,7 +4197,7 @@ $('#reset').addEventListener('click',offDwSteam);
 dwPreference.addEventListener('change',()=>{if(dwSteamBlocked())offDwSteam();else dwSteamLabel('off');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)offDwSteam();});
 canvas.addEventListener('webglcontextlost',offDwSteam);
-canvas.addEventListener('webglcontextlost',()=>{releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);});
+canvas.addEventListener('webglcontextlost',()=>{releaseDwRed();releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);});
 
 
 
