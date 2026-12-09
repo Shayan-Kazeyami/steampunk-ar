@@ -411,6 +411,7 @@ function atGarageRightRest(doNow,restorePose=true){
  }
 }
 function releaseGarageRight82(){
+ steamOffByChoice=null;grOpticsManualOffOwner=null;grDefaultOpticsJob=null;
  dropGRExtraFinishes();
  releaseCenterDepth(true);
  releaseWheelReview(true);
@@ -526,8 +527,8 @@ grReduced.addEventListener('change',wheelReviewEnvironment);
 document.addEventListener('visibilitychange',wheelReviewEnvironment);
 
 const steamNeedleClips=Object.freeze(['a11','a12']);
-let grSteam=null,steamStarted=null,steamStamp=null,steamPackage=null,steamVersion=0,steamPending=false;
-const steamOff='Steam and gauges are opt-in. Physical outlet fit is unverified.';
+let grSteam=null,steamStarted=null,steamStamp=null,steamPackage=null,steamVersion=0,steamPending=false,steamOffByChoice=null,steamCause=null;
+const steamOff='Projected steam preview only. Physical outlet fit is unverified.';
 function labelSteam(message=steamOff){
  const visible=!wantStock&&state.wallId==='garage-right'&&current;
  steamUI.play.hidden=!visible;steamUI.note.hidden=!visible;
@@ -536,7 +537,7 @@ function labelSteam(message=steamOff){
  steamUI.play.setAttribute('aria-pressed',String(Boolean(grSteam)));
  steamUI.note.textContent=message;
  if(visible&&wheelReview)steamUI.note.textContent='Restore the valve wheels before starting projected steam.';
- if(visible)state.grSteam={active:!!grSteam,projectionOnly:true,readback:steamStamp};
+ if(visible)state.grSteam={active:!!grSteam,projectionOnly:true,readback:steamStamp,startCause:steamCause};
  else delete state.grSteam;
  if(visible)wheelReviewStatus();
 }
@@ -547,7 +548,7 @@ function endSteam({resume=true,quiet=false}={}){
   if(resume&&current&&state.wallId==='garage-right'&&clipT>0)
     for(const id of steamNeedleClips)if(current.motion.clipIds.includes(id))current.motion.applyClip(id,clipT);
  }
- steamStarted=null;steamStamp=null;dirty=true;
+ steamStarted=null;steamStamp=null;steamCause=null;dirty=true;
  if(!quiet){labelSteam();updateGarageRightControls();}
 }
 function advanceSteam(now){
@@ -561,8 +562,10 @@ function advanceSteam(now){
   state.log('gr-steam-held',String(e.message||e));
  }
 }
-async function startSteam(){
+async function startSteam(cause='manual'){
  if(navigating||wantStock||wheelReview||wheelReviewLoad||steamUI.play.disabled||grSteam||steamPending)return;
+ if(cause!=='manual'&&(!autoHere()||autoVisit?.owner!==current||autoVisit.phase!=='playing'||
+  state.frames<=autoVisit.frame||steamOffByChoice===current))return;
  const a=current,serial=++steamVersion;
  steamPending=true;labelSteam('Checking the signed R38 steam and needle owners.');
  try{
@@ -582,7 +585,7 @@ async function startSteam(){
   grSteam=mountGarageRightSteamGauges({T,assembly:a,manifest,sceneSHA:map.sceneSHA256,
     bankPins:Object.fromEntries(Object.entries(map.byWall['garage-right']).map(([k,v])=>[k,v.sha256])),
     wallId:state.wallId,mode:'camera-off-3d',projectionOnly:true,materialProof:state.grScreenshotMaterials});
-  steamPending=false;steamStarted=performance.now();
+  steamPending=false;steamStarted=performance.now();steamCause=cause;
   labelSteam('WIP projected steam drives the two signed gauges. Physical outlet fit is unverified.');
   updateGarageRightControls();dirty=true;
  }catch(e){
@@ -591,7 +594,7 @@ async function startSteam(){
   state.log('gr-steam-held',String(e.message||e));
  }
 }
-steamUI.play.onclick=()=>{if(grSteam)endSteam();else void startSteam();};
+steamUI.play.onclick=()=>{if(grSteam){steamOffByChoice=current;endSteam();}else{steamOffByChoice=null;void startSteam('manual');}};
 
 const grSparkUI={toggle:$('#gr-spark-toggle'),note:$('#gr-spark-note')};
 let grSparkController=null,grSparkStart=null,grSparkLoad=null,grSparkNonce=0,grSparkChecking=false,grSparkWanted=false,grSparkProfile=null;
@@ -651,11 +654,11 @@ grSparkUI.toggle.onclick=()=>{
 };
 
 
-// Independent opt-in Garage Right glow. Nothing is imported or requested by initial wall loading.
+// Signed Garage Right glow. Default review starts after a rendered frame, not in wall loading.
 const grOpticsUI={button:$('#gr-optics-toggle'),note:$('#gr-optics-note')};
 const grOpticsLocal='./garage-right-v16/one-pass-optics/';
 const grOpticsModulePin='3e32599ecd0e1b3c51ffa49d2abf9c0aeb57c2ae2110e3136c45c5df98c232b3',grOpticsRegistryPin='29273d0feb4414ecc1b06e00cfb93134ef5ed2950ce82ca208ad96f8f3de260a';
-let grOpticsLease=null,grOpticsAttempt=null,grOpticsHold=null,grOpticsSignedCurve=null;
+let grOpticsLease=null,grOpticsAttempt=null,grOpticsHold=null,grOpticsSignedCurve=null,grOpticsManualOffOwner=null,grDefaultOpticsJob=null;
 function renderGrOpticsUI(){
  const show=Boolean(grBlinkAllowed());
  const phase=grOpticsLease?'on':grOpticsAttempt?'loading':grOpticsHold?'held':'off';
@@ -731,7 +734,25 @@ async function switchGarageRightOptics(){
   state.log('gr-optics-held',String(e.message||e));resumeBlinkForOptics(resume);
  }finally{renderGrOpticsUI();}
 }
-grOpticsUI.button.onclick=()=>void switchGarageRightOptics();
+grOpticsUI.button.onclick=()=>{
+ if(!grBlinkAllowed()||grOpticsAttempt)return;
+ grOpticsManualOffOwner=grOpticsLease?current:null;
+ void switchGarageRightOptics();
+};
+function startGarageRightDefaultOpticsAndSteam(){
+ const owner=current, visit=autoVisit;
+ const valid=()=>Boolean(owner&&autoHere()&&!autoBlocked()&&state.wallId==='garage-right'&&
+  owner===current&&visit===autoVisit&&visit?.phase==='playing'&&state.frames>visit.frame);
+ const steam=()=>{if(valid()&&steamOffByChoice!==owner)void startSteam(visit.request);};
+ if(!valid())return;
+ if(!grOpticsLease&&!grOpticsAttempt&&!grOpticsHold&&grBlinkAllowed()&&grOpticsManualOffOwner!==owner){
+  const work={owner,promise:switchGarageRightOptics()};
+  grDefaultOpticsJob=work;
+  void work.promise.finally(()=>{if(grDefaultOpticsJob===work)grDefaultOpticsJob=null;});
+ }
+ if(grDefaultOpticsJob?.owner===owner)void grDefaultOpticsJob.promise.then(steam);
+ else steam(); // signed original glass is a valid fallback after an opt-out or a held review.
+}
 
 
 const grBlinkUI={button:$('#gr-blink-toggle'),note:$('#gr-blink-note')};
@@ -892,7 +913,7 @@ function dropGarageRightGears(){
 function afterGarageRightPaint(now){
  afterGRExtraFinishFirstPaint();
  warmGarageLeftOpenFrame();warmGLWheel09();
- warmGarageLeftSeats();
+ warmGarageLeftSeats();warmGLPhysicalReview();
  warmClearedGarageGearMotion();
  if(!grPending)return;
  if(grPending.pair!==current||grReduced.matches||document.hidden){grPending=null;return;}
@@ -926,7 +947,10 @@ async function admitGarageLeftLoopClock(){
  }catch{return false;}
 }
 
-const glWheel09Wanted=new URLSearchParams(location.search).get('glWheel09')==='clearance';
+const glDefaultReviewParams=new URLSearchParams(location.search);
+const glVerifiedOff=glDefaultReviewParams.get('glVerified')==='off';
+let glDefaultsSuppressed=false;
+const glWheel09Wanted=!glVerifiedOff&&glDefaultReviewParams.get('glWheel09')!=='stock';
 const glWheel09Path='./garage-left-v16/gl-lower-clock-wheel09.mjs?v=phase-r1';
 const glWheel09SHA='efd4e8846b1593a647f5e1fe85c171e4b38528ae2686ac4e3af4784abbd159f9';
 let glWheel09=null,glWheel09Attempt=null;
@@ -936,7 +960,7 @@ function dropGLWheel09(){
  const old=glWheel09;glWheel09=null;old?.dispose();delete state.glWheel09Review;dirty=true;
 }
 function warmGLWheel09(){
- if(!glWheel09Wanted||glWheel09Blocked()||wantStock||map?.variant!=='compact'||state.wallId!=='garage-left'||
+ if(!glWheel09Wanted||glDefaultsSuppressed||glWheel09Blocked()||wantStock||map?.variant!=='compact'||state.wallId!=='garage-left'||
     state.phase!=='ready'||!current||!state.renderedTriangles||!glLoopReady||glWheel09Attempt?.owner===current)return;
  const job={owner:current,ac:new AbortController()};glWheel09Attempt=job;
  const ok=()=>glWheel09Attempt===job&&current===job.owner&&!navigating&&!job.ac.signal.aborted&&!glWheel09Blocked();
@@ -1715,6 +1739,7 @@ function startAutoMotion(now,why){
   if(grBlinkAllowed()&&(why==='play'||grBlinkAutoClaim!==current)){
    grBlinkAutoClaim=current;void startGarageRightWindowBlink();
   }
+  startGarageRightDefaultOpticsAndSteam();
  }
  syncAutoMotion();
 }
@@ -1795,14 +1820,15 @@ function align(){
  camera.lookAt(focus);camera.updateProjectionMatrix();dirty=true;
 }
 
-const wantsGarageLeftDialPair=new URLSearchParams(location.search).get('glDials')==='paired';
+const wantsGarageLeftDialPair=!glVerifiedOff&&glDefaultReviewParams.get('glDials')!=='stock';
 let glDialController=null,glDialClaim=null,glDialModule=null;
 function dropGarageLeftDialPair(){
+ dropGLPhysicalGauge();
  const h=glDialController;glDialController=null;glDialClaim=null;delete state.glDialReview;
  try{h?.dispose();}catch(e){state.log('gl-dial-dispose-held',String(e.message||e));}
 }
 function warmGarageLeftDialPair(){
- if(!wantsGarageLeftDialPair||!glLoopReady||wantStock||map.variant!=='compact'||state.wallId!=='garage-left'||state.phase!=='ready'||
+ if(!wantsGarageLeftDialPair||glDefaultsSuppressed||!glLoopReady||wantStock||map.variant!=='compact'||state.wallId!=='garage-left'||state.phase!=='ready'||
     !current||!state.renderedTriangles||glDialClaim===current)return;
  const a=current;glDialClaim=a;
  const valid=()=>!navigating&&current===a&&glDialClaim===a;
@@ -1845,6 +1871,7 @@ function glSeatsStatus(phase,message){
  state.glUprightSeats={phase,...glSeatLease?.status()};
 }
 function releaseGarageLeftSeats(hide=false){
+ if(hide)closeGLPhysicalReview();else dropGLPhysicalGauge();
  glSeatJob?.abort();glSeatJob=null;
  const h=glSeatLease;glSeatLease=null;
  try{h?.dispose();}catch(e){state.log('gl-upright-cleanup-held',String(e.message||e));}
@@ -1861,10 +1888,10 @@ function warmGarageLeftSeats(){
  function compatibleDeps(){
   if(!glLoopReady||!equal(a.motion.clipIds,['a2','a3','a4']))return false;
   if(wantsOpenFramePilot&&(open?.id!=='n3947'||open?.projectedCenterXYUnchanged!==true))return false;
-  if(wantsGarageLeftDialPair&&(dials?.phase!=='on'||!equal(dials?.targets,['n657','n658'])))return false;
+  if(wantsGarageLeftDialPair&&!glDefaultsSuppressed&&dials?.phase!=='held'&&(dials?.phase!=='on'||!equal(dials?.targets,['n657','n658'])))return false;
   return true;
  }
- if((wantsOpenFramePilot&&!open)||(wantsGarageLeftDialPair&&!dials))return;
+ if((wantsOpenFramePilot&&!open)||(wantsGarageLeftDialPair&&!glDefaultsSuppressed&&!dials))return;
  if(!compatibleDeps()){glSeatHeldPair=a;glSeatsStatus('held');return;}
  const job=new AbortController();glSeatJob=job;glSeatsStatus('checking');
  const valid=()=>garageLeftSeatsHere()&&current===a&&glSeatJob===job&&!job.signal.aborted&&glSeatsWanted;
@@ -1895,7 +1922,87 @@ glSeatUI.toggle.onclick=()=>{
 };
 
 
-
+const glPhysicalQuery=glDefaultReviewParams;
+const glPhysicalFeatures=[
+ {id:'studs',key:'glClockStudsReview',url:'./garage-left-v16/gl-gold-studs-instanced.mjs',hash:'e7d526e9c27dfb24c50ee6f1fec28b73f97498b8da3e0581f73c875e81a2b44a',
+  allowed:!glVerifiedOff&&glPhysicalQuery.get('glStuds')!=='stock',label:'Instance the 12 gold studs',restore:'Restore the original studs'},
+ {id:'gauge',key:'glRightGaugeMountReview',url:'./garage-left-v16/gl-gauge-right-seat.mjs',hash:'070e2cdc9e3907d97f83b5c92a2bed14797ea9891866f77e78f55648a3c3c9ef',
+  allowed:!glVerifiedOff&&glPhysicalQuery.get('glGaugeMount')!=='stock',label:'Seat the right gauge on the brace',restore:'Restore the original gauge position'}
+];
+function validGLPhysicalDeps(f){
+ return f.id!=='gauge'||(glSeatLease&&state.glUprightSeats?.phase==='on'&&glDialController&&state.glDialReview?.phase==='on'&&
+  equal(state.glDialReview.targets,['n657','n658']));
+}
+function syncGLPhysicalUI(f){
+ if(!f.button)return;
+ const ready=garageLeftSeatsHere()&&!inLoop&&!!state.renderedTriangles;
+ f.row.hidden=!ready;
+ const stateKey=!ready?'hidden':f.handle?'on':f.job?'checking':f.blocked?'held':validGLPhysicalDeps(f)?'stock':'dependency';
+ if(f.uiKey===stateKey)return;f.uiKey=stateKey;
+ f.button.disabled=stateKey==='hidden'||stateKey==='dependency';
+ f.button.setAttribute('aria-pressed',String(stateKey==='on'));
+ f.button.textContent=stateKey==='on'?f.restore:stateKey==='checking'?'Keep the original':stateKey==='held'?'Retry: '+f.label:f.label;
+ f.note.textContent=stateKey==='dependency'?'Enable the exact dial pair and seat the 32 rivets first.':
+  stateKey==='held'?'The checked geometry was unavailable; original kept.':stateKey==='checking'?'Checking exact geometry…':'';
+}
+for(const f of glPhysicalFeatures)if(f.allowed){
+ f.wanted=true;
+ const row=document.createElement('div'),b=document.createElement('button'),n=document.createElement('span');
+ row.className='buttonset';row.hidden=true;b.id='gl-physical-'+f.id+'-toggle';b.type='button';
+ n.id='gl-physical-'+f.id+'-note';n.setAttribute('role','status');b.setAttribute('aria-describedby',n.id);
+ row.append(b,n);glSeatUI.panel.append(row);Object.assign(f,{row,button:b,note:n});
+ b.onclick=()=>{
+  if(!garageLeftSeatsHere()||!validGLPhysicalDeps(f))return;
+  f.wanted=!!f.blocked||!(f.handle||f.job||f.wanted);f.blocked=false;
+  if(!f.wanted)endGLPhysicalFeature(f);else warmGLPhysicalReview();
+ };
+}
+function endGLPhysicalFeature(f,{restoreWanted=false,hold=false}={}){
+ if(!f.allowed)return;
+ const old=f.handle;f.handle=null;f.job?.abort();f.job=null;f.blocked=hold;
+ if(restoreWanted)f.wanted=true;
+ delete state[f.key];
+ try{old?.dispose();}catch(e){state.log('gl-'+f.id+'-dispose-held',String(e.message||e));}
+ if(old)dirty=true;syncGLPhysicalUI(f);
+}
+function dropGLPhysicalGauge(){
+ if(glPhysicalFeatures[1].allowed)endGLPhysicalFeature(glPhysicalFeatures[1]);
+}
+function closeGLPhysicalReview(){glDefaultsSuppressed=false;for(const f of glPhysicalFeatures)endGLPhysicalFeature(f,{restoreWanted:true});}
+function resetGLPhysicalReview(){for(const f of glPhysicalFeatures){f.wanted=false;endGLPhysicalFeature(f);}}
+function warmGLPhysicalReview(){
+ for(const f of glPhysicalFeatures){
+  if(!f.allowed)continue;syncGLPhysicalUI(f);
+  if(!f.wanted||f.blocked||f.job||f.handle||inLoop||!garageLeftSeatsHere()||!state.renderedTriangles||!validGLPhysicalDeps(f))continue;
+  const a=current,gen=generation,ac=new AbortController();f.job=ac;
+  const live=()=>current===a&&gen===generation&&garageLeftSeatsHere()&&!inLoop&&f.wanted&&!ac.signal.aborted;
+  const valid=()=>live()&&f.job===ac&&validGLPhysicalDeps(f);
+  state[f.key]={phase:'loading'};syncGLPhysicalUI(f);
+  void (async()=>{
+   let h=null;
+   try{
+    const r=await fetch(f.url,{cache:'no-store',signal:AbortSignal.any([ac.signal,AbortSignal.timeout(6500)])});
+    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'GL '+f.id+' module unavailable');
+    const raw=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',raw))===f.hash,'GL '+f.id+' module integrity');
+    if(!valid())return;
+    const u=URL.createObjectURL(new Blob([raw],{type:'application/javascript'}));let m;
+    try{m=await import(u);}finally{URL.revokeObjectURL(u);}
+    if(!valid())return;
+    const args={T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall['garage-left'],cameraOff:state.result?.cameraOff===true};
+    h=f.id==='studs'?await m.prepareGLStudInstanceTrial({...args,alive:live}):
+     await m.prepareGLRightGaugeSeat({...args,dialProof:state.glDialReview,rivetProof:state.glUprightSeats});
+    if(!valid()){h.dispose();return;}
+    h.set(true);f.handle=h;state[f.key]={phase:'on',...(f.id==='studs'?h.report():h.read())};dirty=true;
+   }catch(e){h?.dispose();if(valid()){f.blocked=true;state[f.key]={phase:'held'};state.log('gl-'+f.id+'-held',String(e.message||e));}}
+   finally{if(f.job===ac){f.job=null;syncGLPhysicalUI(f);}}
+  })();
+ }
+}
+function syncGLPhysicalStuds(){
+ const f=glPhysicalFeatures[0],h=f.handle;if(!h)return;
+ try{h.sync(camera);state[f.key]={phase:'on',...h.report()};}
+ catch(e){endGLPhysicalFeature(f,{hold:true});state[f.key]={phase:'held'};state.log('gl-studs-held',String(e.message||e));}
+}
 
 function view(mode){
  orbit={yaw:mode==='angle'?.36:0,pitch:mode==='angle'?.19:0,zoom:1,mode};
@@ -2110,7 +2217,7 @@ function nwReviewStatus(phase){
  nwReview.button.textContent=phase==='on'?'Restore original pipe draws':phase==='loading'?'Cancel pipe review':'Review pipe batching';
  nwReview.note.textContent=phase==='on'?'101 static pipe pieces use shared draws and keep their original texture placement. Narrow motion and metal finishes are unchanged.':
   phase==='loading'?'Checking all 101 original pipe pieces and their texture coordinates.':
-  phase==='held'?'Pipe batching could not be verified. The original mesh draws are shown.':'Optional 3D comparison. The original rendering is on by default.';
+  phase==='held'?'Pipe batching could not be verified. The original mesh draws are shown.':'Original pipe draws are shown.';
  if(active)state.narrowNW09Review={phase,...(nwReviewLease?.report()??{}),cameraOff:true};
  else delete state.narrowNW09Review;
 }
@@ -2164,6 +2271,61 @@ async function readNarrowNW09Plan(signal){
 }
 
 
+const ncbFolder='./narrow-collar-bronze-review/';
+const ncbSHA='b463166ca28da790dd710049a3760353c6cc80be452dd8afacb223f187b23b3a';
+const ncbUI=(()=>{
+ const s=document.createElement('section');s.id='narrow-collar-bronze';s.className='wip-panel';s.hidden=true;
+ s.setAttribute('aria-label','Original Narrow collar finishes');
+ const p=document.createElement('p');p.setAttribute('role','status');p.id='narrow-collar-bronze-note';
+ const b=document.createElement('button');b.id='narrow-collar-bronze-toggle';b.type='button';b.setAttribute('aria-describedby',p.id);
+ s.append(p,b);$('#stage').after(s);return {s,p,b};
+})();
+let ncbJob=null,ncbLease=null,ncbVisit=null,ncbFailed=false;
+function ncbShow(visible=nwReady()){
+ ncbUI.s.hidden=!visible;ncbUI.b.disabled=!visible;
+ const phase=ncbLease?'on':ncbJob?'loading':ncbFailed?'held':'off';
+ ncbUI.b.textContent=phase==='on'?'Restore previous collars':phase==='loading'?'Cancel collar check':'Use original bronze';
+ ncbUI.b.setAttribute('aria-pressed',String(phase==='on'));
+ ncbUI.p.textContent=phase==='on'?'The three collars share their original bronze finish.':phase==='loading'?'Checking the original collars and their bronze texture.':
+  phase==='held'?'The original bronze did not validate. Previous collars are shown.':'Previous collar material is shown.';
+ if(visible)state.narrowCollarBronze={...ncbLease?.report(),phase,cameraOff:true};
+ else delete state.narrowCollarBronze;
+}
+function dropNarrowCollarBronze(hide=false){
+ const job=ncbJob,h=ncbLease;ncbJob=null;ncbLease=null;ncbFailed=false;
+ job?.abort();h?.dispose();if(h)dirty=true;
+ if(hide)ncbVisit=null;
+ ncbShow(hide?false:undefined);
+}
+async function startNarrowCollarBronze(){
+ if(!nwReady()||ncbJob||ncbLease)return;
+ const pair=current,g=generation,j=new AbortController();ncbJob=j;ncbVisit=pair;ncbFailed=false;ncbShow();
+ const valid=()=>ncbJob===j&&pair===current&&g===generation&&nwReady()&&!j.signal.aborted;
+ let h=null;
+ try{
+  const r=await fetch(ncbFolder+'narrow-collar-bronze-r2.mjs',{cache:'no-store',redirect:'error',
+   signal:AbortSignal.any([j.signal,AbortSignal.timeout(10000)])});
+  check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Narrow collar source not available');
+  const b=await r.arrayBuffer();
+  check(hex(await crypto.subtle.digest('SHA-256',b))===ncbSHA,'Narrow collar module changed');
+  if(!valid())return;
+  const uri=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));let m;
+  try{m=await import(uri);}finally{URL.revokeObjectURL(uri);}
+  if(!valid())return;
+  h=await m.prepareNarrowAuthoredCollars({T,assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+   bankPins:map.byWall.narrow,cameraOff:true,assetsURL:new URL(ncbFolder,location.href).href});
+  if(!valid())return;
+  h.set(true);check(equal(h.report().receivers,['n4174/keeper-mesh','n4175/keeper-mesh','n4176/keeper-mesh']),'Narrow collar roster changed');
+  ncbLease=h;h=null;dirty=true;ncbShow();
+ }catch(e){
+  if(valid()){ncbJob=null;ncbFailed=true;ncbShow();state.log('narrow-collar-bronze-held',String(e.message||e));}
+ }finally{h?.dispose();if(ncbJob===j)ncbJob=null;}
+}
+function warmNarrowCollarBronze(){
+ if(nwReady()&&current!==ncbVisit&&state.draws>0&&state.renderedTriangles>0)void startNarrowCollarBronze();
+}
+ncbUI.b.onclick=()=>{if(ncbLease||ncbJob)dropNarrowCollarBronze();else void startNarrowCollarBronze();};
+
 const nrSeat={panel:$('#narrow-seat-review'),button:$('#narrow-seat-toggle'),note:$('#narrow-seat-note')};
 const nrSeatSHA='141ff48a652673b74e6479404e0f586a325a3a7c0724caba0f8c6fe8380f73f7';
 let nrSeatLease=null,nrSeatJob=null;
@@ -2174,7 +2336,7 @@ function narrowSeatStatus(phase){
  nrSeat.button.textContent=phase==='on'?'Restore original rivet spacing':phase==='loading'?'Cancel rivet check':'Review seated rivets';
  nrSeat.note.textContent=phase==='on'?'26 rivet heads now meet their original rails. Pipe, wheel, rim and finishes are unchanged.':
     phase==='loading'?'Checking the original rivet heads and rail surfaces.':
-    phase==='held'?'Seat check did not match. Original rivet spacing is shown.':'Optional 3D check. Original rivet spacing is shown.';
+    phase==='held'?'Seat check did not match. Original rivet spacing is shown.':'Original rivet spacing is shown.';
  if(active)state.narrowSeatReview={phase,...(nrSeatLease?.report()??{}),cameraOff:true};
  else delete state.narrowSeatReview;
 }
@@ -2268,7 +2430,7 @@ document.addEventListener('visibilitychange',ncEnvironment);
 
 function refresh(now){
  requestAnimationFrame(refresh);
- if(narrowRepeatReviewFlag&&narrowRepeatControl.s.hidden===narrowRepeatCapable())markRepeatUI();
+ if(narrowRepeatControl.s.hidden===narrowRepeatCapable())markRepeatUI();
  if(!renderer)return;
  if(renderer.getContext().isContextLost()){if(state.phase==='ready')clearRenderFps('idle');return;}
  const rect=canvas.getBoundingClientRect(),dp=Math.min(1.5,window.devicePixelRatio||1);
@@ -2298,13 +2460,13 @@ function refresh(now){
  tickNarrowCorners(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  updateNWReviewCamera();
- if(narrowRepeatReviewFlag&&narrowRepeatLease)narrowRepeatLease.updateCull(camera);
- renderer.render(scene,camera);dirty=false;revs++;
+ if(narrowRepeatLease)narrowRepeatLease.updateCull(camera);
+ syncGLPhysicalStuds();renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
    warmGarageLeftDialPair();
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);afterGarageRightPaint(now);afterSideFxPaint();warmHouseCornerFinish();
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);afterSideFxPaint();warmHouseCornerFinish();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
@@ -2408,7 +2570,7 @@ function tickDriveway(now){
 }
 function stop(){clipT=0;clipStart=null;setClipLabel('Play motion');}
 async function selectWall(wall){
- clearAutoVisit();offRepeatReview();
+ dropNarrowCollarBronze(true);narrowDefaultsVisit=null;clearAutoVisit();offRepeatReview();
   releaseRightPair(true);
  releaseDwTubeFinish(true);
  releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);
@@ -2567,7 +2729,7 @@ async function selectWall(wall){
     if(dwGearHere())dwGearStatus('off');
     if(id==='left-side'){leftFitStatus('off');ls031Status('off');}
     if(id==='right-side')rightPairStatus('off');
-    if(id==='driveway')restoreDriveway();
+    if(id==='driveway'){restoreDriveway();startDefaultDrivewayRepeats();}
     if(id==='garage-right'){
       if(wantStock)gr82Status('stock','Stock 3D fallback. The 82 reviewed materials, backwall restoration and continuous gear and sparks overrides are not applied.');
       else gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
@@ -2762,7 +2924,7 @@ btn.reset.onclick=()=>{
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){releaseNarrowCorners();if(nrSeatJob)releaseNarrowSeat();if(nwReviewJob)releaseNWReview();narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
  else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;releaseCenterDepth();releaseWheelReview();cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
- else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glSeatsWanted=false;releaseGarageLeftSeats();}dirty=true;}
+ else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glDefaultsSuppressed=true;resetGLPhysicalReview();glSeatsWanted=false;releaseGarageLeftSeats();dropGarageLeftDialPair();dropGLWheel09();}dirty=true;}
 };
 select.onchange=()=>{
  if(map?.variant==='exact'){
@@ -2869,30 +3031,33 @@ canvas.addEventListener('webglcontextlost',()=>releaseDwTubeFinish(true));
 
 
 
-// Detached test only; no ordinary 3D path uses the new shader.
-const narrowRepeatReviewFlag=new URL(location.href).searchParams.get('geometry-repeats')==='detached-exact';
-const narrowRepeatCapable=()=>narrowRepeatReviewFlag&&!navigating&&state.phase==='ready'&&['driveway','narrow'].includes(state.wallId)&&renderer?.capabilities?.isWebGL2&&map?.variant==='compact';
+// Verified static repeated parts only; no shared geometry or texture payload is replaced.
+const exactRepeatChoice=new URL(location.href).searchParams.get('geometry-repeats');
+let drivewayRepeatsWanted=exactRepeatChoice!=='stock';
+const narrowRepeatCapable=()=>Boolean(!navigating&&!wantStock&&state.phase==='ready'&&state.result?.cameraOff===true&&
+ (state.wallId==='driveway'||state.wallId==='narrow'&&nwReady())&&renderer?.capabilities?.isWebGL2&&map?.variant==='compact');
 let narrowRepeatRequest=null,narrowRepeatLease=null,narrowRepeatMessage='';
-const narrowRepeatControl=narrowRepeatReviewFlag?(()=>{
+const narrowRepeatControl=(()=>{
  const s=document.createElement('section');s.id='exact-repeat-review';s.className='wip-panel';s.hidden=true;
- const title=document.createElement('h2');title.className='eyebrow';title.textContent='Detached repeated parts review';
+ const title=document.createElement('h2');title.className='eyebrow';title.textContent='Repeated geometry';
  const text=document.createElement('p');text.id='exact-repeat-note';text.setAttribute('role','status');
  const button=document.createElement('button');button.id='exact-repeat-toggle';button.type='button';button.setAttribute('aria-describedby',text.id);s.append(title,text,button);
  $('#dw-steam-review').after(s);
- return {s,text,button};
-})():null;
+ return {s,text,button,title};
+})();
 function markRepeatUI(){
  if(!narrowRepeatControl)return;
  const c=narrowRepeatControl,can=narrowRepeatCapable();
  c.s.hidden=!can;
  if(!can){delete state.exactRepeatReview;return;}
  const f=narrowRepeatLease?.report();
- c.button.textContent=f?'Restore stock repeated parts':narrowRepeatRequest?'Cancel repeat check':'Review exact repeated parts';
- c.button.setAttribute('aria-pressed',String(!!f));c.text.textContent=narrowRepeatMessage||(f?f.placements.length+' authored placements share '+f.groups+' draws at full view. Stock placements, pose and finish remain. No download change.':'Camera-free detached tests only. Original parts restore in one click.');
+ const drive=state.wallId==='driveway';
+ c.title.textContent=drive?'Driveway repeated-part optimization':'Narrow repeated-part optimization';
+ c.button.textContent=f?'Restore stock repeated parts':narrowRepeatRequest?'Cancel repeat check':drive?'Apply verified repeated parts':'Review exact repeated parts';
+ c.button.setAttribute('aria-pressed',String(!!f));c.text.textContent=narrowRepeatMessage||(f?f.placements.length+' authored placements share '+f.groups+' draws at full view. Stock placements, pose and finish remain. No download change.':drive?'Eight verified repeating border pieces can share two draws. Restore the original submission any time.':'Six verified repeating pieces can share three draws. Restore the original submission any time.');
  state.exactRepeatReview={phase:f?'on':narrowRepeatRequest?'loading':'off',...(f??{})};
 }
 function offRepeatReview(reset=true){
- if(!narrowRepeatReviewFlag)return;
  const ac=narrowRepeatRequest,x=narrowRepeatLease;narrowRepeatRequest=null;narrowRepeatLease=null;ac?.abort();x?.dispose();
  if(reset)narrowRepeatMessage='';
  if(x)dirty=true;
@@ -2919,12 +3084,17 @@ async function onRepeatReview(){
   l?.dispose();if(narrowRepeatRequest===ac){narrowRepeatMessage='The current repeated parts did not match. Stock kept.';offRepeatReview(false);state.log('repeat-seat-held',String(e?.message||e));}
  }
 }
-if(narrowRepeatControl){
- narrowRepeatControl.button.onclick=()=>{if(narrowRepeatLease||narrowRepeatRequest)offRepeatReview();else void onRepeatReview();};
- window.addEventListener('pagehide',()=>offRepeatReview(),{capture:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)offRepeatReview();});
- canvas.addEventListener('webglcontextlost',()=>offRepeatReview());
+function startDefaultDrivewayRepeats(){
+ if(state.wallId==='driveway'&&drivewayRepeatsWanted&&!document.hidden&&narrowRepeatCapable()&&!narrowRepeatMessage)void onRepeatReview();
 }
+narrowRepeatControl.button.onclick=()=>{
+ const active=Boolean(narrowRepeatLease||narrowRepeatRequest);
+ if(state.wallId==='driveway')drivewayRepeatsWanted=!active;
+ if(active)offRepeatReview();else void onRepeatReview();
+};
+window.addEventListener('pagehide',()=>offRepeatReview(),{capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)offRepeatReview();else startDefaultDrivewayRepeats();});
+canvas.addEventListener('webglcontextlost',()=>offRepeatReview());
 
 
 const grExtraFinishUI={
@@ -3074,6 +3244,16 @@ for(const kind of Object.keys(grExtraFinishUI)){
  };
 }
 
+let narrowDefaultsVisit=null;
+function warmNarrowGeometryDefaults(){
+ if(!nwReady()||current===narrowDefaultsVisit||state.draws<1||state.renderedTriangles<1)return;
+ narrowDefaultsVisit=current;
+ if(!nrSeatJob&&!nrSeatLease)void nrSeat.button.onclick();
+ if(!nwReviewJob&&!nwReviewLease)void nwReview.button.onclick();
+ if(!narrowRepeatRequest&&!narrowRepeatLease)void onRepeatReview();
+}
+canvas.addEventListener('webglcontextlost',()=>dropNarrowCollarBronze(true));
+window.addEventListener('pagehide',()=>dropNarrowCollarBronze(true),{capture:true});
 try{
  banner('loading','Checking the V16 package…');
  [map,reviewReceipt]=await Promise.all([readJSON('./bank-pack/meta/bank-map.v16.json'),readJSON('./scene.v16.demo.receipt.json')]);
