@@ -26,7 +26,8 @@ export async function stageGRSG10BoltFinish({pair,manifest,loader,sourceURL,scen
   const url=new URL(sourceURL);
   assert(url.origin===location.origin&&url.pathname.endsWith('/gr-sg10-wip78-crop-uv1.glb'),'unexpected asset path');
   const r=await fetch(url,{signal,cache:'no-store'});
-  assert(r.ok&&Number(r.headers.get('content-length')||170708)===170708,'asset missing or size changed');
+  // HTTP Content-Length can be compressed; verify the decoded bytes and their signed hash below.
+  assert(r.ok,'signed asset missing');
   const b=await r.arrayBuffer();
   assert(b.byteLength===170708&&hex(await crypto.subtle.digest('SHA-256',b))===sourceSHA,'asset bytes changed');
   let gltf=null,geo=null,mat=null,active=false,retired=false;

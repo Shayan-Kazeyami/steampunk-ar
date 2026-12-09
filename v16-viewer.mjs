@@ -1224,7 +1224,7 @@ function warmGRFastenerFinish(){
   try{
    const signal=AbortSignal.any([job.signal,AbortSignal.timeout(8000)]);
    const dir=new URL('./garage-right-v16/sg10-fastener-finish/',import.meta.url);
-   const r=await fetch(new URL('gr-sg10-cropped-bolts.mjs',dir),{cache:'no-store',signal});
+   const r=await fetch(new URL('gr-sg10-cropped-bolts.mjs?v=decoded-body-r1',dir),{cache:'no-store',signal});
    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Signed fastener module did not load');
    const bytes=await r.arrayBuffer();
    check(hex(await crypto.subtle.digest('SHA-256',bytes))===grFastenerModulePin,'Signed fastener module hash changed');
