@@ -1492,7 +1492,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;releaseGRBeadBatch();releaseGRInnerSeams();generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;releaseGRBeadBatch();releaseGRInnerSeams();generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseSeats31(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -2188,6 +2188,68 @@ function onMotionFinish(wall){
  if(autoScope()&&autoVisit?.owner===current&&autoVisit.phase==='playing'&&state.wallId===wall){
   autoVisit.phase='complete';syncAutoMotion();
  }
+}
+
+const houseSeatPins=['house-rail-seat/house-31-rivet-seat.mjs',25510,'12915e050f9d10b114ee58c0fdfa14cd52da8fcabd465f7c1e83bd3f775af01c'];
+const houseSeatUI=(()=>{
+ const panel=document.createElement('section');panel.id='house-rail-seat-panel';panel.className='wip-panel';panel.hidden=true;
+ panel.setAttribute('aria-label','House rail-fastener seating comparison');
+ const copy=document.createElement('div');copy.className='wip-copy';
+ const note=document.createElement('p');note.id='house-rail-seat-note';note.setAttribute('role','status');copy.append(note);
+ const buttons=document.createElement('div');buttons.className='buttonset';
+ const toggle=document.createElement('button');toggle.id='house-rail-seat-toggle';toggle.type='button';toggle.disabled=true;
+ toggle.setAttribute('aria-describedby',note.id);toggle.setAttribute('aria-pressed','false');
+ buttons.append(toggle);panel.append(copy,buttons);$('#stage').after(panel);
+ return {panel,note,toggle};
+})();
+let hseatClaim=null,hseatLease=null,hseatHold=false,hseatVisit=null;
+function hseatStatus(hide=false){
+ const shown=!hide&&hsHere(),active=Boolean(hseatLease),phase=active?'on':hseatClaim?'checking':hseatHold?'held':'off';
+ houseSeatUI.panel.hidden=!shown;houseSeatUI.toggle.disabled=!shown||phase==='checking';
+ houseSeatUI.toggle.setAttribute('aria-pressed',String(active));
+ houseSeatUI.toggle.textContent=active?'Restore original fastener seats':phase==='checking'?'Checking rail fastenersâ€¦':'Seat 31 rail fasteners';
+ houseSeatUI.note.textContent=active?'31 fasteners now meet their original rail. Only their depth has changed.':
+  phase==='held'?'The original rail could not be verified. Stock fastener positions are shown.':
+  phase==='checking'?'Checking the original rail and exact stock fasteners.':'Original fastener positions are shown. No other mounts changed.';
+ if(shown)state.houseRailSeatReview={...hseatLease?.report(),phase,cameraOff:true};
+ else delete state.houseRailSeatReview;
+}
+function releaseHouseSeats31(hide=false){
+ const claim=hseatClaim,h=hseatLease;hseatClaim=null;hseatLease=null;hseatHold=false;
+ if(hide)hseatVisit=null;
+ claim?.abort();h?.dispose();if(h)dirty=true;
+ hseatStatus(hide);
+}
+async function switchHouseSeats31(){
+ if(!hsHere()||hseatClaim&&!hseatLease)return;
+ if(hseatLease){releaseHouseSeats31();return;}
+ const pair=current,g=generation,c=new AbortController();hseatClaim=c;hseatVisit=pair;hseatHold=false;hseatStatus();
+ const valid=()=>current===pair&&g===generation&&hseatClaim===c&&hsHere()&&!c.signal.aborted;
+ let h=null;
+ try{
+  const [url,len,pin]=houseSeatPins;
+  const r=await fetch(new URL(url,import.meta.url),{cache:'no-store',redirect:'error',signal:AbortSignal.any([c.signal,AbortSignal.timeout(10000)])});
+  check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'House rail asset did not load');
+  const b=await r.arrayBuffer();
+  check(b.byteLength===len&&hex(await crypto.subtle.digest('SHA-256',b))===pin,'House rail asset changed');
+  if(!valid())return;
+  const u=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));let mod;
+  try{mod=await import(u);}finally{URL.revokeObjectURL(u);}
+  if(!valid())return;
+  h=await mod.prepareHouseRailRivetSeating({T,assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+   banks:map.byWall.house,cameraOff:true,redraw:()=>{dirty=true;},still:valid});
+  if(!valid())return;
+  const proof=h.set(true);check(proof.count===31&&!proof.invalidSeat&&proof.placedTrisDelta===0&&proof.drawDelta===0,'Incomplete rail seat receipt');
+  hseatLease=h;h=null;dirty=true;hseatStatus();
+ }catch(e){if(valid()){hseatClaim=null;hseatHold=true;hseatStatus();state.log('house-rail-seat-held',String(e.message||e));}}
+ finally{h?.dispose();}
+}
+houseSeatUI.toggle.onclick=()=>void switchHouseSeats31();
+const hseatWanted=new URLSearchParams(location.search).get('houseSeats')!=='stock';
+function warmHouseSeats31(){
+ if(!hsHere()||current===hseatVisit||hseatClaim||hseatLease||state.draws<1||state.renderedTriangles<1)return;
+ if(!hseatWanted){hseatVisit=current;hseatStatus();return;}
+ void switchHouseSeats31();
 }
 
 function boundsFor(obj){
@@ -2975,7 +3037,7 @@ function refresh(now){
    warmGarageLeftDialPair();
    warmGLRightDialSource();
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);warmDefaultCenterDepth();afterSideFxPaint();warmHouseCornerFinish();warmGLStructure();warmGLBrace();
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);warmDefaultCenterDepth();afterSideFxPaint();warmHouseCornerFinish();warmHouseSeats31();warmGLStructure();warmGLBrace();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
@@ -3203,6 +3265,7 @@ function restoreGLUpperRightPlateReturn(pair){
  return true;
 }
 async function selectWall(wall){
+ releaseHouseSeats31(true);
  releaseGRBeadBatch();
  releaseGRInnerSeams();
  releaseGLBrace();releaseGLStructure();
@@ -3218,7 +3281,7 @@ async function selectWall(wall){
   while(queued){
    const {id,generation:start}=queued;queued=null;
     releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});
-   releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});releaseGarageLeftSeats(true);dropGarageLeftDialPair();releaseLS031(true);current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseSeats31(true);releaseHouseHistory(true);clearWip({hide:true});releaseGarageLeftSeats(true);dropGarageLeftDialPair();releaseLS031(true);current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
@@ -3579,7 +3642,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);lock(true);select.disabled=true;
+     navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseSeats31(true);releaseHouseHistory(true);lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -3589,7 +3652,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;releaseGRBeadBatch();releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
- try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseSeats31(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
