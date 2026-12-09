@@ -30,7 +30,45 @@ async function prepareNarrowPrintBorder(pair,assertLatest){
   cameraOff:true,assetsURL:new URL('./narrow-rim-tile/',import.meta.url).href,banks:Object.fromEntries(Object.entries(map.byWall.narrow).map(([k,p])=>[k,p.sha256]))});
 }
 
+let narrowDarkMiddle=null,narrowDarkMiddleModule=null;
+const narrowDarkMiddleSHA='61274095a44112622e6488513bfc07c72bdc0b905d2e5e4b61c6c263640e8052';
+function dropNarrowDarkMiddle(){
+ const h=narrowDarkMiddle;narrowDarkMiddle=null;delete state.narrowDarkMiddle;
+ try{h?.dispose();}catch(e){state.log('narrow-dark-middle-cleanup-warning',String(e.message||e));}
+}
+async function prepareNarrowDarkMiddle(pair,center,assertLatest){
+ if(map.variant!=='compact')return null;
+ narrowDarkMiddleModule??=fetch('./narrow-dark-middle.mjs',{cache:'no-store',signal:AbortSignal.timeout(5500)}).then(async r=>{
+  check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Narrow dark middle module did not load');
+  const b=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',b))===narrowDarkMiddleSHA,'Narrow dark middle module changed');
+  const src=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));
+  try{return await import(src);}finally{URL.revokeObjectURL(src);}
+ }).catch(e=>{narrowDarkMiddleModule=null;throw e;});
+ const {prepareNarrowTexturedMiddle}=await narrowDarkMiddleModule;assertLatest();
+ return prepareNarrowTexturedMiddle({T,assembly:pair,liner:center,sceneSHA:reviewReceipt.sceneSHA256,bankSHA:map.byWall.narrow.fallback.sha256,
+  cameraOff:true,assetsURL:new URL('./narrow-middle-tile/',import.meta.url).href});
+}
+
+let narrowClipInsets=null,narrowClipInsetsModule=null;
+const narrowClipInsetsSHA='713b0cb082c26fcb98c2c59e1b398f517f91d4751e5f291e2d7623ed0ddd6f90';
+function dropNarrowClipInsets(){
+ const h=narrowClipInsets;narrowClipInsets=null;delete state.narrowClipInsets;
+ try{h?.dispose();}catch(e){state.log('narrow-clip-insets-cleanup-warning',String(e.message||e));}
+}
+async function prepareNarrowClips(pair,liner,darkController,assertLatest){
+ narrowClipInsetsModule??=fetch('./narrow-mid-clip-insets.mjs',{cache:'no-store',signal:AbortSignal.timeout(5500)}).then(async r=>{
+  check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Narrow clip-inset module did not load');
+  const b=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',b))===narrowClipInsetsSHA,'Narrow clip-inset module hash changed');
+  const src=URL.createObjectURL(new Blob([b],{type:'application/javascript'}));
+  try{return await import(src);}finally{URL.revokeObjectURL(src);}
+ }).catch(e=>{narrowClipInsetsModule=null;throw e;});
+ const {prepareNarrowClipInsets}=await narrowClipInsetsModule;assertLatest();
+ return prepareNarrowClipInsets({T,assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankPins:map.byWall.narrow,cameraOff:true,liner,darkController});
+}
+
 function dropNarrowCenter(){
+ dropNarrowClipInsets();
+ dropNarrowDarkMiddle();
  dropNarrowBorder();
  narrowCenter?.dispose();narrowCenter=null;delete state.narrowCenterBorder;
 }
@@ -624,7 +662,7 @@ async function selectWall(wall){
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
-   let pair=null,grController=null,eightyTwo=null,dwController=null,narrowController=null,centerController=null,rimController=null,stageKey='geometry',lastProgress=0;
+   let pair=null,grController=null,eightyTwo=null,dwController=null,narrowController=null,centerController=null,rimController=null,darkController=null,clipInsetController=null,stageKey='geometry',lastProgress=0;
    const latest=()=>start===generation&&!attempt.signal.aborted&&!navigating;
    const assertLatest=()=>{if(!latest())throw new DOMException('Superseded preview','AbortError');};
    const run=(label,ms,work)=>runSceneStage({label,budgetMs:ms,signal:attempt.signal,work,releaseLate:disposeLease,onCleanupError:e=>state.log('late-dispose-error',String(e))});
@@ -692,9 +730,32 @@ async function selectWall(wall){
       try{disposeLease(rimController);}catch(err){state.log('narrow-border-cleanup-warning',String(err));}
       rimController=null;
       state.log('narrow-border-held',String(e.message||e));
+       }
+       if(centerController&&rimController){
+        try{
+         darkController=await run('Narrow dark middle check',8500,()=>prepareNarrowDarkMiddle(pair,centerController,assertLatest));
+         assertLatest();darkController?.set(true);
+        }catch(e){
+         assertLatest();
+         try{disposeLease(darkController);}catch(err){state.log('narrow-dark-middle-cleanup-warning',String(err));}
+         darkController=null;state.log('narrow-dark-middle-held',String(e.message||e));
+        }
+       }
+      }
+     if(id==='narrow'&&darkController){
+      try{
+       clipInsetController=await run('Narrow mid-height clip insets',6500,()=>prepareNarrowClips(pair,centerController,darkController,assertLatest));
+       assertLatest();clipInsetController?.set(true);
+      }catch(e){
+       assertLatest();
+       try{disposeLease(clipInsetController);}catch(err){state.log('narrow-clip-insets-cleanup-warning',String(err));}
+       clipInsetController=null;state.log('narrow-clip-insets-held',String(e.message||e));
+      }
      }
-    }
-    narrowCenter=centerController;narrowCompletion=narrowController;narrowBorder=rimController;
+     narrowClipInsets=clipInsetController;
+     if(id==='narrow')state.narrowClipInsets=clipInsetController?{phase:'active',...clipInsetController.report()}:{phase:'held'};
+     narrowCenter=centerController;narrowCompletion=narrowController;narrowBorder=rimController;narrowDarkMiddle=darkController;
+     if(id==='narrow')state.narrowDarkMiddle=darkController?{phase:'active',...darkController.report()}:{phase:'held'};
     if(id==='narrow')state.narrowPrintBorder=rimController?{phase:'active',...rimController.report()}:{phase:'held'};
     dw=dwController;grGear=grController;gr82Controller=eightyTwo;gr82Active=Boolean(eightyTwo);
     current=pair;scene.add(pair.anchor);materialControlsFor(id);view('front');lock(false);
@@ -717,7 +778,7 @@ async function selectWall(wall){
    }catch(e){
      attempt.abort(e);
      if(pair&&current!==pair){
-      for(const x of [rimController,centerController,narrowController,dwController,eightyTwo,grController,pair])try{disposeLease(x);}catch(err){state.log('attempt-cleanup-error',String(err));}
+      for(const x of [clipInsetController,darkController,rimController,centerController,narrowController,dwController,eightyTwo,grController,pair])try{disposeLease(x);}catch(err){state.log('attempt-cleanup-error',String(err));}
      }
      if(start!==generation||navigating)continue;
      const msg=String(e.message||e);
