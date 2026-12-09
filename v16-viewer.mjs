@@ -1886,7 +1886,7 @@ function refresh(now){
  if(glOpenFrame&&clipStart===null&&state.glOpenFrameReview.phase==='playing')state.glOpenFrameReview.phase='paused';
   advanceSteam(now);advanceGarageRightSparks(now);
  advanceGarageRightWindowBlink(now);
- tickGRClockHands(now);tickSideFx(now);tickG38Trial(now);tickDwGearTrial(now);tickWheelReview(now);tickHouseHistory(now);
+ tickGRClockHands(now);tickSideFx(now);tickG38Trial(now);tickDwGearTrial(now);tickWheelReview(now);tickDwSteam(now);tickHouseHistory(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  updateNWReviewCamera();
  renderer.render(scene,camera);dirty=false;revs++;
@@ -2303,6 +2303,79 @@ canvas.addEventListener('pointermove',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>drag=null);
 canvas.addEventListener('wheel',e=>{if(!current)return;e.preventDefault();orbit.zoom=T.MathUtils.clamp(orbit.zoom*Math.exp(e.deltaY*.001),.3,5);align();},{passive:false});
+
+const dwSteamUI={panel:$('#dw-steam-review'),play:$('#dw-steam-play'),reset:$('#dw-steam-reset'),note:$('#dw-steam-note')};
+const dwSteamPath='./driveway-v16/driveway-archive-collar-steam.mjs';
+const dwSteamPin='3459f87d18e2c2a7a106fc254afbf69ca47a7b3051f06559f44b45ebd2bda18e';
+let dwSteamScene=null,dwSteamRequest=null,dwSteamLease=null,dwSteamAt=null,dwSteamT=0,dwSteamPhase='off';
+const dwSteamHere=()=>Boolean(current&&state.phase==='ready'&&state.wallId==='driveway'&&map?.variant==='compact'&&!navigating&&!wantStock);
+const dwSteamBlocked=()=>dwPreference.matches||document.hidden;
+function dwSteamLabel(phase,issue){
+ dwSteamPhase=phase;
+ const here=dwSteamHere(),active=Boolean(dwSteamLease);
+ dwSteamUI.panel.hidden=!here;
+ dwSteamUI.play.disabled=!here||dwSteamBlocked();
+ dwSteamUI.play.textContent=phase==='playing'?'Pause collar steam':phase==='paused'?'Resume collar steam':phase==='loading'?'Cancel steam review':'Review two collar plumes';
+ dwSteamUI.play.setAttribute('aria-pressed',String(phase==='playing'));
+ dwSteamUI.reset.hidden=!active;dwSteamUI.reset.disabled=!active;
+ dwSteamUI.note.textContent=dwSteamBlocked()?'Off while reduced motion is on or the tab is hidden.':issue??(active?'Decorative collar steam only. No sparks, no physical outlet claim.':'Optional camera-off review: two original collar steam effects. No sparks.');
+ if(!here){delete state.drivewayCollarSteam;return;}
+ state.drivewayCollarSteam={phase,seconds:dwSteamT,...(dwSteamLease?.read()??{})};
+}
+function offDwSteam(){
+ dwSteamRequest?.abort();dwSteamRequest=null;
+ if(dwSteamLease){try{dwSteamLease.dispose();}catch(e){state.log('driveway-collar-steam-cleanup',String(e.message||e));}dwSteamLease=null;dirty=true;}
+ dwSteamScene=null;dwSteamAt=null;dwSteamT=0;dwSteamLabel('off');
+}
+function tickDwSteam(now){
+ if(!dwSteamHere()||dwSteamBlocked()||(dwSteamScene&&dwSteamScene!==current)){
+  if(dwSteamLease||dwSteamRequest||dwSteamPhase!=='off'||!dwSteamUI.panel.hidden!==dwSteamHere())offDwSteam();
+  return;
+ }
+ if(!dwSteamLease&&dwSteamPhase==='off'&&dwSteamUI.panel.hidden)dwSteamLabel('off');
+ if(!dwSteamLease||dwSteamPhase!=='playing')return;
+ if(dwSteamAt===null)dwSteamAt=now;
+ dwSteamT+=(now-dwSteamAt)*.001;dwSteamAt=now;
+ try{
+  dwSteamLease.sample(dwSteamT);
+  state.drivewayCollarSteam={phase:'playing',...dwSteamLease.read()};
+  dirty=true;
+ }catch(e){offDwSteam();dwSteamLabel('held','Could not verify this steam review; stock left unchanged.');state.log('driveway-collar-steam-held',String(e.message||e));}
+}
+async function startDwSteam(){
+ if(!dwSteamHere()||dwSteamBlocked()||dwSteamRequest||dwSteamLease)return;
+ const pin=dwSteamScene=current,req=new AbortController();dwSteamRequest=req;
+ const keep=()=>dwSteamRequest===req&&!req.signal.aborted&&current===pin&&dwSteamHere()&&!dwSteamBlocked();
+ dwSteamLabel('loading');const timeout=setTimeout(()=>req.abort(Error('steam review timeout')),8500);
+ try{
+  const r=await fetch(dwSteamPath,{cache:'no-store',redirect:'error',signal:req.signal});
+  check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Steam review module missing');
+  const b=await r.arrayBuffer();
+  check(hex(await crypto.subtle.digest('SHA-256',b))===dwSteamPin,'Steam review module hash changed');
+  if(!keep())return;
+  const u=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));let plugin;
+  try{plugin=await import(u);}finally{URL.revokeObjectURL(u);}
+  if(!keep())return;
+  dwSteamLease=plugin.mountDrivewayCollarSteam({T,pair:pin,manifest,variant:map.variant,sceneSHA:map.sceneSHA256,bankPins:map.byWall.driveway,cameraOff:state.result?.cameraOff});
+  dwSteamAt=null;dwSteamT=0;dwSteamLabel('playing');dirty=true;
+ }catch(e){
+  if(dwSteamRequest===req){offDwSteam();dwSteamLabel('held','Steam review cannot mount; stock kept.');state.log('driveway-collar-steam-held',String(e.message||e));}
+ }finally{clearTimeout(timeout);if(dwSteamRequest===req)dwSteamRequest=null;}
+}
+dwSteamUI.play.onclick=()=>{
+ if(dwSteamBlocked()||!dwSteamHere())return;
+ if(dwSteamRequest){offDwSteam();return;}
+ if(!dwSteamLease){void startDwSteam();return;}
+ dwSteamAt=null;
+ dwSteamLabel(dwSteamPhase==='playing'?'paused':'playing');
+};
+dwSteamUI.reset.onclick=offDwSteam;
+$('#reset').addEventListener('click',offDwSteam);
+dwPreference.addEventListener('change',()=>{if(dwSteamBlocked())offDwSteam();else dwSteamLabel('off');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)offDwSteam();});
+canvas.addEventListener('webglcontextlost',offDwSteam);
+
+
 try{
  banner('loading','Checking the V16 package…');
  [map,reviewReceipt]=await Promise.all([readJSON('./bank-pack/meta/bank-map.v16.json'),readJSON('./scene.v16.demo.receipt.json')]);
