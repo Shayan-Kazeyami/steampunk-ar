@@ -7,7 +7,7 @@ const same=(a,b,t=0)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<=t);
 const hash=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(a.buffer,a.byteOffset,a.byteLength))),x=>x.toString(16).padStart(2,'0')).join('');
 const onlyMesh=o=>o?.children.filter(z=>z.isMesh);
 const expand=r=>r.flatMap(([a,n])=>Array.from({length:n},(_,i)=>a+i));
-export async function stageGarageRightWheelReview({T,pair,manifest,sceneSHA,bankSHA,cameraOff=false,still=()=>false}){
+export async function stageGarageRightWheelReview({T,pair,manifest,sceneSHA,bankSHA,cameraOff=false,projectedPreview=false,still=()=>false}){
  need(T.REVISION==='158'&&cameraOff&&pair?.stats?.wallId==='garage-right'&&sceneSHA===proof.pins.scene&&bankSHA===proof.pins.keeper,'wrong wall or signed bank');
  const root=pair.nodes.get('n470');
  need(root&&!root[token],'missing wall or duplicate owner');
@@ -28,6 +28,8 @@ export async function stageGarageRightWheelReview({T,pair,manifest,sceneSHA,bank
   rows.push({n,seat,draw,s,stock,material:draw.material,rest:seat.matrix.clone().multiply(draw.matrix)});
  }
  need(rows[0].stock===rows[1].stock&&rows[0].material===rows[1].material&&still()&&!root[token],'stock shared geometry/red lease changed during checks');
+ // In the signed projection n457 intersects its fixed shaft. Validate both stock seats, but never split or move n457 while steam is on.
+ if(projectedPreview)rows.splice(1,1);
  const stock=rows[0].stock,old=stock.index.array,rimList=expand(proof.rim),fixedList=expand(proof.fixed);
  need(old.length===43656&&rimList.length===6738&&fixedList.length===7814&&new Set([...rimList,...fixedList]).size===14552,'invalid wheel partition');
  function derived(faces){
@@ -56,7 +58,7 @@ export async function stageGarageRightWheelReview({T,pair,manifest,sceneSHA,bank
    part.matrix.elements[14]+=proof.trial.shift/h.n.scale.z;
    part.matrixWorldNeedsUpdate=true;
   }
-  return [degree,-degree];
+  return projectedPreview?[degree]:[degree,-degree];
  }
  const handle=Object.freeze({
   start(){
@@ -73,9 +75,10 @@ export async function stageGarageRightWheelReview({T,pair,manifest,sceneSHA,bank
    }catch(e){drop();throw e;}
   },
   sample,dispose:drop,
-  proof:Object.freeze({nodes:proof.rows.map(s=>s.id),sharedRetainedFaces:7814,sharedRimFaces:6738,
+  acceptsStockSplit(draw,original){const h=rows[0];return Boolean(projectedPreview&&active&&!disposed&&h.s.id==="n456"&&h.draw===draw&&h.stock===original&&draw.geometry===fixed&&h.part?.geometry===rim&&h.part?.parent===h.n&&h.part.material===h.material&&draw.material===h.material);},
+  proof:Object.freeze({nodes:rows.map(h=>h.s.id),sharedRetainedFaces:7814,sharedRimFaces:6738,
     shift:proof.trial.shift,axis:proof.trial.axis,maxDegrees:proof.trial.largestAngleDegrees,
-    signedHistoricalValveMotion:false,requiresSteamOff:true,cameraOff:true})
+    signedHistoricalValveMotion:false,requiresSteamOff:!projectedPreview,projectionOnly:projectedPreview,cameraOff:true})
  });
  root[token]=handle;return handle;
 }

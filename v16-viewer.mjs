@@ -428,17 +428,51 @@ async function prepareGRMarkedMetal(pair,wallId,assertLatest){
   return held;
  }catch(err){held?.dispose();state.log('gr-marked-metal-held',String(err.message||err));return null;}
 }
+// The original archive and compact bank share the exact eight p1 UV0 payloads.
+// The legacy 82 recipe affects the role before this local rollback of its flat assignment.
+const grClipInsetsWanted=new URLSearchParams(location.search).get('grClipInserts')!=='previous';
+function prepareGRClipInsets(pair){
+ if(!grClipInsetsWanted)return null;
+ const draw=(id,p=0)=>pair.nodes.get(id)?.children.filter(o=>o.isMesh)?.[p];
+ const flat=pair.resolvePrimitive('m119',0,195)?.material;
+ const donor=draw('n443')?.material, witness=draw('n444')?.material;
+ check(flat?.name==='V15 | Perimeter Dark Metal'&&donor&&donor===witness&&donor.name==='Dark Metal Marked.001'&&
+  donor.map?.name==='c6bba483d399584c4cc96fd07bfbc7ed032eb219542611b4a3b9b5683635efa8'&&donor.map.channel===0&&
+  donor.normalMap?.name==='3600444ab2a175bbb086cad16d37c40fe1c33b20060e4ad699eb2a63106e2393'&&donor.normalMap.channel===0&&
+  donor.roughnessMap?.name==='e870b6fe61f5c85e7448ea1511e47aa9eef35ba2a1021b68f57406d63063c550'&&
+  donor.metalnessMap?.source===donor.roughnessMap?.source,'Signed GR clip inset material donor changed');
+ const roster=manifest.walls['garage-right'].objects;
+ const receivers=Array.from({length:8},(_,i)=>{
+  const id='n'+(447+i), asset='m'+(124+i), node=roster.find(r=>r.id===id), live=draw(id,1);
+  const source=pair.resolvePrimitive(asset,1,3), geo=live?.geometry, uv=geo?.attributes.uv;
+  check(node?.mesh===asset&&node.name==='Plane.08'+(i+1)&&live&&live.material===flat&&source.material===donor&&
+   geo===source.geometry&&geo.index.count===12&&uv?.count===6,'The signed GR clip inset no longer matches '+id);
+  return {id,live,geo,uv};
+ });
+ let on=false;
+ function set(active){
+  if(active===on)return on?8:0;
+  if(active){
+   check(receivers.every(q=>draw(q.id,1)===q.live&&q.live.material===flat&&q.live.geometry===q.geo&&q.geo.attributes.uv===q.uv),'GR clip inset role or chart drifted');
+   for(const q of receivers)q.live.material=donor;
+  }else for(const q of receivers)if(q.live.material===donor)q.live.material=flat;
+  on=active;dirty=true;return on?8:0;
+ }
+ return {set,get count(){return on?8:0;},dispose(){set(false);}};
+}
 function gr82Status(phase,message){
  const s=state.wallId==='garage-right';
  gr82.panel.hidden=!s;document.body.classList.toggle('gr82-visible',s);
  if(s&&gr82Active&&gr82Controller?.markedMetalCount===3)message+=' Three original marked-metal surfaces restored.';
+ if(s&&gr82Active&&gr82Controller?.clipInsetCount===8)message+=' Eight clip insets use the original texture.';
  gr82.note.textContent=message;
  gr82.button.disabled=!s||!gr82Controller;
  gr82.button.textContent=gr82Active?'Restore stock materials':'Show screenshot materials';
  gr82.button.setAttribute('aria-pressed',String(gr82Active));
  if(s)state.grScreenshotMaterials={phase,message,applied:gr82Active?82:0,expected:82,roles:gr82Roles,stockGlass:true,
   backwallApplied:gr82Active?(gr82Controller?.backwallCount??0):0,
-  markedMetalApplied:gr82Active?(gr82Controller?.markedMetalCount??0):0};
+  markedMetalApplied:gr82Active?(gr82Controller?.markedMetalCount??0):0,
+  clipInsetFinish:gr82Active?(gr82Controller?.clipInsetCount??0):0};
  else delete state.grScreenshotMaterials;
 }
 async function prepareGarageRight82(pair,wallId,assertLatest){
@@ -470,7 +504,14 @@ async function prepareGarageRight82(pair,wallId,assertLatest){
   check(a.materialChanges===82&&a.unapproved===0&&a.geometryOrTransformChanges===0&&a.matrixMismatch===0,'82 screenshot transaction incomplete');
   let backwall=await prepareGRBackwall(pair,wallId,assertLatest);
   let markedMetal=await prepareGRMarkedMetal(pair,wallId,assertLatest);
-  try{assertLatest();}catch(e){try{markedMetal?.dispose();}finally{backwall?.dispose();}throw e;}
+  let clipInsets=null;
+  const setClipInsets=on=>{
+   try{return clipInsets?.set(on)??0;}catch(err){
+    clipInsets?.dispose();clipInsets=null;state.log('gr-clip-insets-held',String(err.message||err));return 0;
+   }
+  };
+  try{assertLatest();clipInsets=prepareGRClipInsets(pair);setClipInsets(true);}catch(err){state.log('gr-clip-insets-held',String(err.message||err));}
+  try{assertLatest();}catch(e){try{clipInsets?.dispose();}finally{try{markedMetal?.dispose();}finally{backwall?.dispose();}}throw e;}
   const setMarkedMetal=on=>{
    try{return markedMetal?.set(on)??0;}catch(err){
     markedMetal?.dispose();markedMetal=null;state.log('gr-marked-metal-held',String(err.message||err));return 0;
@@ -485,27 +526,29 @@ async function prepareGarageRight82(pair,wallId,assertLatest){
   return {
    get backwallCount(){return backwall?.owners.length??0;},
    get markedMetalCount(){return markedMetal?.owners.length??0;},
+   get clipInsetCount(){return clipInsets?.count??0;},
    steamMaterialReady(a){
     const donor=a===pair?pair.resolvePrimitive('m33',0,6).material:null;
     return Boolean(donor&&backwall?.owners.length===3&&mats.length===5&&mats.every((e,i)=>{
      const actual=pair.nodes.get(e.node)?.children.filter(x=>x.isMesh)?.[e.prim];
-     return !!actual&&actual===e.draw&&actual.material===e.material&&actual.geometry===e.geometry&&
+     return !!actual&&actual===e.draw&&actual.material===e.material&&(actual.geometry===e.geometry||(e.node==="n456/keeper-mesh"&&wheelReview?.acceptsStockSplit(actual,e.geometry)))&&
        (i<2?e.material?.name==='M04 Authored red | exact GR wheel paint':e.material===donor);
     })&&mats[0].material===mats[1].material);
    },
    set(enabled){
     // Keep the signed 82 controller's global stock-material audit unchanged.
     // Other material leases are put at stock only during this synchronous audit.
+    setClipInsets(false);
     setMarkedMetal(false);
     backwall?.set(false);
     const official=handle.set(enabled);
     if(enabled&&backwall)try{backwall.set(true);}catch(err){
      backwall.dispose();backwall=null;state.log('gr-backwall-material-held',String(err.message||err));
     }
-    if(enabled)setMarkedMetal(true);
+    if(enabled){setMarkedMetal(true);setClipInsets(true);}
     return official;
    },
-   dispose(){try{markedMetal?.dispose();}finally{try{backwall?.dispose();}finally{handle.dispose();}}},
+   dispose(){try{clipInsets?.dispose();}finally{try{markedMetal?.dispose();}finally{try{backwall?.dispose();}finally{handle.dispose();}}}},
   };
  }catch(err){
   try{handle?.dispose();}catch{}
@@ -580,19 +623,19 @@ const steamSHA='db318a68908c4ef87cf313b4fba058cb71ba84672b5818987c9ebf3566b02b39
 
 // Independent detached Garage Right wheel motion. The signed projected steam lease needs both stock wheels.
 const wheelReviewButton=$('#gr-wheel-review'),wheelReviewNote=$('#gr-wheel-note');
-const wheelReviewPin='9680e5f75f6f6d8aaa888c68a834b6546f63d192c337f6c580714ee794d075b3';
-let wheelReview=null,wheelReviewLoad=null,wheelReviewAt=null,wheelReviewReason=null;
+const wheelReviewPin='34450d290a553fa92371db020d89e245fa186ed2462384abe22a7814a5fa0174';
+let wheelReview=null,wheelReviewLoad=null,wheelReviewAt=null,wheelReviewReason=null,previewWheelSuppressed=null;
 const wheelReviewHere=()=>!wantStock&&current&&state.wallId==='garage-right'&&state.phase==='ready'&&gr82Active&&gr82Controller?.backwallCount===3;
 const wheelReviewQuiet=()=>grReduced.matches||document.hidden;
 function wheelReviewStatus(reason=null){
  if(reason)wheelReviewReason=reason;
  const show=Boolean(wheelReviewHere());
  wheelReviewButton.hidden=!show;wheelReviewNote.hidden=!show;
- wheelReviewButton.disabled=!show||wheelReviewQuiet()||Boolean(grSteam)||steamPending;
- wheelReviewButton.textContent=wheelReview?'Stop wheel review':wheelReviewLoad?'Cancel wheel check':'Review valve wheels';
+ wheelReviewButton.disabled=!show||wheelReviewQuiet()||steamPending;
+ wheelReviewButton.textContent=grSteam?(wheelReview?'Pause right valve':wheelReviewLoad?'Cancel valve check':'Play right valve'):wheelReview?'Stop wheel review':wheelReviewLoad?'Cancel wheel check':'Review valve wheels';
  wheelReviewButton.setAttribute('aria-pressed',String(Boolean(wheelReview)));
  if(!show){delete state.grWheelReview;return;}
- const text=wheelReviewReason??(grSteam||steamPending?'Stop the projected steam before reviewing the valve wheels.':
+ const text=wheelReviewReason??(grSteam||steamPending?(wheelReview?'Right valve turning; left valve stays still to avoid the plume crossing its shaft. Steam is projected.':'Right valve is paused. Left valve stays still while projected steam is on.'):
   wheelReviewQuiet()?'Wheel review is disabled while reduced motion is on or the tab is hidden.':
   wheelReview?'Two rims turning; fixed shafts and housings stay put. Projected steam is off.':
   'Optional wheel clearance test. Fixed steam outlets are not verified.');
@@ -606,10 +649,11 @@ function releaseWheelReview(hidden=false){
  else wheelReviewStatus();
 }
 async function startWheelReview(){
- if(!wheelReviewHere()||wheelReviewQuiet()||grSteam||steamPending||wheelReview||wheelReviewLoad)return;
+ if(!wheelReviewHere()||wheelReviewQuiet()||steamPending||wheelReview||wheelReviewLoad)return;
+ const projecting=Boolean(grSteam),steamLease=grSteam;
  const pair=current,a=new AbortController();wheelReviewReason=null;wheelReviewLoad=a;wheelReviewStatus();labelSteam();
- const setAllowed=()=>pair===current&&wheelReviewHere()&&!navigating&&!wheelReviewQuiet()&&!grSteam&&!steamPending&&!a.signal.aborted;
- const still=()=>setAllowed()&&(wheelReviewLoad===a||wheelReview?.proof.nodes.length===2);
+ const setAllowed=()=>pair===current&&wheelReviewHere()&&!navigating&&!wheelReviewQuiet()&&grSteam===steamLease&&!steamPending&&!a.signal.aborted;
+ const still=()=>setAllowed()&&(wheelReviewLoad===a||wheelReview?.proof.nodes.length===(projecting?1:2));
  let h=null;
  try{
   const r=await fetch('./garage-right-v16/gr-valve-wheel-clearance-review.mjs',{cache:'no-store',redirect:'error',signal:AbortSignal.any([a.signal,AbortSignal.timeout(9000)])});
@@ -618,7 +662,7 @@ async function startWheelReview(){
   const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));let mod;
   try{mod=await import(u);}finally{URL.revokeObjectURL(u);}
   check(still()&&gr82Controller.steamMaterialReady(pair),'The original red and backwall bindings are not active');
-  h=await mod.stageGarageRightWheelReview({T,pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankSHA:map.byWall['garage-right'].keeper.sha256,cameraOff:true,still});
+  h=await mod.stageGarageRightWheelReview({T,pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankSHA:map.byWall['garage-right'].keeper.sha256,cameraOff:true,projectedPreview:projecting,still});
   if(!still()){h.dispose();return;}
   // Validate every seat before changing any geometry; animate only this separate owner.
   h.start();wheelReview=h;h=null;wheelReviewLoad=null;wheelReviewAt=null;dirty=true;
@@ -636,7 +680,7 @@ function tickWheelReview(now){
   releaseWheelReview();wheelReviewStatus('Wheel review stopped. Stock wheels restored.');state.log('gr-wheel-review-held',String(e.message||e));labelSteam();
  }
 }
-wheelReviewButton.onclick=()=>{if(wheelReview||wheelReviewLoad){releaseWheelReview();labelSteam();}else void startWheelReview();};
+wheelReviewButton.onclick=()=>{if(wheelReview||wheelReviewLoad){if(grSteam)previewWheelSuppressed=current;releaseWheelReview();labelSteam();}else{previewWheelSuppressed=null;void startWheelReview();}};
 function wheelReviewEnvironment(){
  if(!wheelReviewHere())return;
  if(wheelReviewQuiet())releaseWheelReview();else wheelReviewStatus();
@@ -651,16 +695,17 @@ const steamOff='Projected steam preview only. Physical outlet fit is unverified.
 function labelSteam(message=steamOff){
  const visible=!wantStock&&state.wallId==='garage-right'&&current;
  steamUI.play.hidden=!visible;steamUI.note.hidden=!visible;
- steamUI.play.disabled=!visible||Boolean(wheelReview||wheelReviewLoad)||steamPending||grReduced.matches||document.hidden||!(gr82Active&&gr82Controller?.steamMaterialReady(current));
+ steamUI.play.disabled=!visible||(!grSteam&&Boolean(wheelReview||wheelReviewLoad))||steamPending||grReduced.matches||document.hidden||!(gr82Active&&gr82Controller?.steamMaterialReady(current));
  steamUI.play.textContent=grSteam?'Stop WIP steam':'Try WIP steam';
  steamUI.play.setAttribute('aria-pressed',String(Boolean(grSteam)));
  steamUI.note.textContent=message;
- if(visible&&wheelReview)steamUI.note.textContent='Restore the valve wheels before starting projected steam.';
+ if(visible&&wheelReview&&!grSteam)steamUI.note.textContent='Restore the valve wheels before starting projected steam.';
  if(visible)state.grSteam={active:!!grSteam,projectionOnly:true,readback:steamStamp,startCause:steamCause};
  else delete state.grSteam;
  if(visible)wheelReviewStatus();
 }
 function endSteam({resume=true,quiet=false}={}){
+ if(grSteam&&(wheelReview||wheelReviewLoad))releaseWheelReview();
  steamVersion++;steamPending=false;
  if(grSteam){
   grSteam.dispose();grSteam=null;
@@ -707,6 +752,7 @@ async function startSteam(cause='manual'){
   steamPending=false;steamStarted=performance.now();steamCause=cause;
   labelSteam('WIP projected steam drives the two signed gauges. Physical outlet fit is unverified.');
   updateGarageRightControls();dirty=true;
+  if(previewWheelSuppressed!==current)void startWheelReview();
  }catch(e){
   if(serial!==steamVersion)return;
   endSteam();labelSteam('Steam unavailable; original gauge tracks kept.');
@@ -976,6 +1022,53 @@ function readRemainingGRGears(){
  return grRemainingDependency;
 }
 let clearedGarageGearsModule=null;
+function mountGRCorners({T,assembly,manifest,sceneSHA,bank}){
+ if(assembly?.stats?.wallId!=='garage-right'||sceneSHA!=='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1'||bank.keeper?.sha256!=='c8d2c3061c54077d3814a0c9322fcc4a298144fe390c191c7658cd0254efc3c5')throw Error('Corner fit: wrong wall or bank');
+ const ids=['n225','n226','n227','n228'],r=ids.map(id=>{const o=assembly.nodes.get(id+'/keeper-mesh/1');const m=o?.children?.[0];
+ if(!m?.isMesh||o.children.length!==1||m.geometry?.index?.count!==16503||m.parent!==o||!assembly.nodes.get(id+'/keeper-mesh/0'))throw Error('Corner fit: hierarchy mismatch');return {m,rest:m.matrix.clone(),auto:m.matrixAutoUpdate,stock:m.geometry};});
+ const src=r[0].stock;if(!r.every(d=>d.stock===src))throw Error('Corner fit: shared source changed');
+ // Source coordinates use the authored central hub apex, not the box midpoint. Preserve all visible stock vertices and every original UV.
+ const cx=.000167860751,cy=.000061689978, scale=.1802153853613;
+ const cf=src.getAttribute('position'), zTarget=-.00172/scale,nvert=cf.count;
+ const ring=[],circle=new Set();let trimmed=0;
+ for(let i=0;i<nvert;i++){const x=cf.getX(i),y=cf.getY(i),z=cf.getZ(i),rr=Math.hypot(x-cx,y-cy);
+ if(rr*scale>.00342&&rr*scale<.00348&&Math.abs(z*scale-.00086966)<.000003){const key=Math.round(x*1e5)+':'+Math.round(y*1e5);if(!circle.has(key)){ring.push({i,x,y,a:Math.atan2(y-cy,x-cx)});circle.add(key);}}}
+ ring.sort((a,b)=>a.a-b.a);if(ring.length!==36)throw Error('Corner fit: hub ring changed: '+ring.length);
+ const count=ring.length,extra=count*2+1,newgeo=new T.BufferGeometry(),backZ=-.0055526/scale;
+ for(const [key,a] of Object.entries(src.attributes)){const k=a.itemSize,out=new Float32Array((nvert+extra)*k);
+ const read=(i,j)=>[a.getX,a.getY,a.getZ,a.getW][j].call(a,i);
+ for(let i=0;i<nvert;i++){for(let j=0;j<k;j++)out[i*k+j]=read(i,j);if(key==='position'&&out[i*k+2]*scale<-.007){out[i*k+2]=zTarget;trimmed++;}}
+ for(let i=0;i<extra;i++){let q=ring[i%count];for(let j=0;j<k;j++)out[(nvert+i)*k+j]=read(q.i,j);
+ if(key==='position'){out[(nvert+i)*k]=i===extra-1?cx:q.x;out[(nvert+i)*k+1]=i===extra-1?cy:q.y;out[(nvert+i)*k+2]=i<count?cf.getZ(q.i):backZ;}
+ if(key==='normal'){out[(nvert+i)*k]=i===extra-1?0:Math.cos(q.a);out[(nvert+i)*k+1]=i===extra-1?0:Math.sin(q.a);out[(nvert+i)*k+2]=i===extra-1?-1:0;}}
+ newgeo.setAttribute(key,new T.Float32BufferAttribute(out,k));}
+ if(trimmed!==524)throw Error('Corner fit: rear vertices changed '+trimmed);
+ const idx=Array.from(src.index.array);for(let i=0;i<count;i++){const j=(i+1)%count,a=nvert+i,b=nvert+j,c=nvert+count+i,d=nvert+count+j;idx.push(a,c,b,b,c,d,nvert+2*count,d,c);}
+ newgeo.setIndex(idx);newgeo.computeBoundingBox();newgeo.computeBoundingSphere();
+ const a=new T.Matrix4().makeTranslation(cx,cy,0),b=new T.Matrix4().makeTranslation(-cx,-cy,0),rot=new T.Matrix4(),tmp=new T.Matrix4();
+ for(const x of r){x.m.geometry=newgeo;x.m.matrixAutoUpdate=false;}
+ let closed=false;const reset=()=>{if(!closed)for(const x of r){x.m.matrix.copy(x.rest);x.m.matrixWorldNeedsUpdate=true;}};
+ const sample=t=>{if(closed||!Number.isFinite(t)||t<0)return;if(!t){reset();return;}for(const [i,x] of r.entries()){rot.makeRotationZ((i%2?-1:1)*(t%16)*67.5*Math.PI/180);tmp.copy(a).multiply(rot).multiply(b);
+ x.m.matrix.copy(x.rest).multiply(tmp);x.m.matrixWorldNeedsUpdate=true;}};
+ return {nodes:ids.map(x=>x+'/keeper-mesh/1'),sample,reset,dispose(){if(closed)return;reset();for(const x of r){x.m.geometry=x.stock;x.m.matrixAutoUpdate=x.auto;}newgeo.dispose();closed=true;}};
+}
+
+
+function withCornerGarageGears(primary,assembly){
+ if(wantStock||!wantsClearedGarageGears||map.variant!=='compact')return primary;
+ let corners=null,attempted=false,closed=false;
+ return Object.freeze({get nodes(){return corners?[...primary.nodes,...corners.nodes]:primary.nodes;},
+ prepareRemaining(still){return primary.prepareRemaining?.(still);}, inspectRemaining(){return primary.inspectRemaining?.()??null;},
+ prepareExtra(still){primary.prepareExtra?.(still);
+   if(closed||attempted||!still()||!state.result?.cameraOff||state.phase!=='ready'||!state.draws||grReduced.matches||document.hidden)return;
+   attempted=true;
+   try{corners=mountGRCorners({T,assembly,manifest,sceneSHA:reviewReceipt.sceneSHA256,bank:map.byWall['garage-right']});dirty=true;updateGarageRightControls();}
+   catch(e){state.log('gr-corner-gears-held',String(e.message||e));}
+ },
+ sample(t){corners?.sample(t);return primary.sample(t);},reset(){try{corners?.reset();}finally{primary.reset();}},
+ dispose(){if(closed)return;closed=true;try{corners?.dispose();}finally{primary.dispose();}}});
+}
+
 function withClearedGarageGears(primary,assembly){
  if(!wantsClearedGarageGears||map.variant!=='compact')return primary;
  let extra=null,remaining=null,closed=false,attempted=false,remainingAsked=false;
@@ -1039,7 +1132,7 @@ async function garageRightGears(pair,wallId,assertLatest){
   pair.reset();
   const signed=mountPass10GarageRightCogs({T,assembly:pair,manifest,verifiedManifestSHA256:reviewReceipt.sceneSHA256,packet,
    wallId,exclusiveClipIds:['a0','a1']});
-  return withClearedGarageGears(signed,pair);
+  return withCornerGarageGears(withClearedGarageGears(signed,pair),pair);
  }catch(e){
   state.log('gr-gear-held',String(e.message||e),{wall:wallId});
   return null;
@@ -1052,7 +1145,7 @@ function updateGarageRightControls(){
  if(block){grMotionStatus('reduced-or-hidden','Garage Right motion is off while reduced motion is on or the tab is hidden.');return;}
  if(!grGear){grMotionStatus('fallback','Continuous Garage Right gears are unavailable. Stock player kept.');return;}
  const active=clipStart!==null;
- const gearNote=grGear.nodes.length>5?grGear.nodes.length+' (five existing, '+(grGear.nodes.length-5)+' newly sampled clearance-passed)':grGear.nodes.length===5?'Five (two signed, three cleared)':'Two signed';
+ const gearNote=String(grGear.nodes.length);
  grMotionStatus(active?'playing':clipT>0?'paused':'ready',active?
  (grSteam?gearNote+' gears are playing. The two gauges follow the WIP steam trial.':gearNote+' gears are playing. Existing authored gauge tracks are unchanged.'):
  gearNote+' gears are available.');
