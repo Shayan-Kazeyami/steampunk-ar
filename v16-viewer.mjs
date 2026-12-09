@@ -232,6 +232,114 @@ grMarkedUI.button.onclick=()=>{
 };
 
 
+// Kept inline and scoped: the exact sealed camera-off depth proof makes no additional requests.
+const prepareGR61RailRivetSeats=(()=>{
+
+/** Independent camera-off Garage Right mount review. No scanner, shader, motion or bank edits. */
+const proof={"scene":"0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1","banks":{"keeper":"c8d2c3061c54077d3814a0c9322fcc4a298144fe390c191c7658cd0254efc3c5","v07_sources":"6d4f767bf6d64efb841c0608d0556a4d990b4917856a2832b58177f9eb423df6","fallback":"81e32cbcb31831befe26d8b0546f2e806ab79d5b2fb2e73fd57f493a1d8d7e3a","g016":"2a160a9751e1d249d9169a7d7401f05eb73a9e642beec6847215f6ebb3feacf8","v11_watch_g042":"aa894b719b9ca633252e2006b3fa425fb1391a1a5c5505037055f32fb638a1ae"},"meshes":{"m12":{"position":"562c50fb6d27b49910106c55597c4fdf4ef5f36d32b254c8c970311283f6abeb","index":"5bb83aa0064c1ae3754aea36d61a509a3ed008db5cae7b2200559625a670f558"},"kg21":{"position":"953ccf2c0652fc6b0672029be86bf09c8eb78c6a353953c1b7d73a20a9a769ee","index":"545ee3985d605e85d4d0414935d88bac0553195c0f74156e17e34ebf7514a7ae"}},"supports":{"n445":["m122",[{"position":"1e2c07f80a1beaf5c48fe759f7e97d9dc11970eee1b89e1c4d2f4d0c14a8dea7","index":"2226e8cf4f3ae676598fc6f68dcc8a6c53d22ecffd9612a3e59083862e91d94c"},{"position":"b8d9de9f2880159c6b4d9be5dcf8f65a431b95a0d15d4142af39e3fb5f9ee91e","index":"11635a373f5ea68cd485278d65c7266a42cff45748c19f3f76bc133e81d132ec"},{"position":"cc10ddffd46ab0d3468d5b05ca718050313ccea9209e3d82ff9c5aeddcc98299","index":"34f17dd2acbdc06675fb84c96f114570bcda4e7679c863bd1d1848ab7e66c64c"}]],"n443":["m120",[{"position":"d13c359567b2c42044d9ce4bea2387e54e473e7149b416dcf599a4ee6b2ae566","index":"765df92d210712ea37d41d550efd0f4a8c6e25bc18e105becb10c3d9142f0cb7"},{"position":"ff95ffcefb0292237c1cfb111c1f070ef8f4cdd4afab07c49a6f7b7add4dbc99","index":"a55571c9db30026e44ac0bdd7674d9c597d8254732feb18418f3aaf8a5b4f418"}]],"n444":["m121",[{"position":"98d7ae24a7f53b74f024a11addb874ea11e14060ea01d507ba290982e5bd99bc","index":"3ffe10b8d1b6724f666d5b5faed053b88cb6c35a29d083980330ff0936ba333b"},{"position":"9033a30f7f022311a811750d9d9dc5ad04d99eaa8afa19b6d1e669e5e48fb2cd","index":"a55571c9db30026e44ac0bdd7674d9c597d8254732feb18418f3aaf8a5b4f418"}]]},"moves":[["n105",{"id":"n105","name":"GR11 | Border 073 | rivet 01","parent":"n470","pose":{"translation":[-0.16649413108825684,-0.39310193061828613,0.1484743356704712],"rotation":[0,0,-1,7.529161649699745e-08],"scale":[0.4144219160079956,0.41442182660102844,0.41442182660102844]},"mesh":"m12"},null,-0.004504050278730782],["n106",{"id":"n106","name":"GR11 | Border 073 | rivet 02","parent":"n470","pose":{"translation":[-0.16649413108825684,-0.362051784992218,0.1484743356704712],"rotation":[0,0,-1,7.936485246773373e-08],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004504050278730782],["n107",{"id":"n107","name":"GR11 | Border 073 | rivet 03","parent":"n470","pose":{"translation":[-0.16649414598941803,-0.3310016393661499,0.14847432076931],"rotation":[0,0,-1,7.5645765207355e-08],"scale":[0.4144219160079956,0.41442176699638367,0.41442182660102844]},"mesh":"m12"},null,-0.004504035377569588],["n108",{"id":"n108","name":"GR11 | Border 073 | rivet 04","parent":"n470","pose":{"translation":[-0.16649414598941803,-0.2999514937400818,0.14847432076931],"rotation":[0,0,-1,7.045999694810234e-08],"scale":[0.4144219160079956,0.41442176699638367,0.41442182660102844]},"mesh":"m12"},null,-0.004504035377569588],["n109",{"id":"n109","name":"GR11 | Border 073 | rivet 05","parent":"n470","pose":{"translation":[-0.16649414598941803,-0.26890137791633606,0.1484743058681488],"rotation":[0,0,-1,5.389732038452166e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004504020476408395],["n110",{"id":"n110","name":"GR11 | Border 073 | rivet 06","parent":"n470","pose":{"translation":[-0.16649416089057922,-0.23785123229026794,0.1484743058681488],"rotation":[0,0,-1,5.389732038452166e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004504020476408395],["n111",{"id":"n111","name":"GR11 | Border 073 | rivet 07","parent":"n470","pose":{"translation":[-0.16649416089057922,-0.20680108666419983,0.1484742909669876],"rotation":[0,0,-1,6.960964071822673e-08],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004504005575247201],["n112",{"id":"n112","name":"GR11 | Border 073 | rivet 08","parent":"n470","pose":{"translation":[-0.16649416089057922,-0.1757509410381317,0.1484742909669876],"rotation":[0,0,-1,1.2357750733826833e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004504005575247201],["n113",{"id":"n113","name":"GR11 | Border 073 | rivet 09","parent":"n470","pose":{"translation":[-0.16649417579174042,-0.1447008103132248,0.14847427606582642],"rotation":[0,0,-1,1.2357750733826833e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503990674086007],["n114",{"id":"n114","name":"GR11 | Border 073 | rivet 10","parent":"n470","pose":{"translation":[-0.16649417579174042,-0.11365067958831787,0.14847427606582642],"rotation":[0,0,-1,1.2357750733826833e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503990674086007],["n115",{"id":"n115","name":"GR11 | Border 073 | rivet 11","parent":"n470","pose":{"translation":[-0.16649417579174042,-0.08260053396224976,0.14847426116466522],"rotation":[0,0,-1,1.2357750733826833e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503975772924813],["n116",{"id":"n116","name":"GR11 | Border 073 | rivet 12","parent":"n470","pose":{"translation":[-0.16649417579174042,-0.05155038833618164,0.14847426116466522],"rotation":[0,0,-1,1.2357750733826833e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503975772924813],["n117",{"id":"n117","name":"GR11 | Border 073 | rivet 13","parent":"n470","pose":{"translation":[-0.1664941906929016,-0.020500242710113525,0.14847424626350403],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503960871763619],["n118",{"id":"n118","name":"GR11 | Border 073 | rivet 14","parent":"n470","pose":{"translation":[-0.1664941906929016,0.01054990291595459,0.14847424626350403],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503960871763619],["n119",{"id":"n119","name":"GR11 | Border 073 | rivet 15","parent":"n470","pose":{"translation":[-0.1664941906929016,0.041600048542022705,0.14847423136234283],"rotation":[0,0,-1,1.9385400662486063e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503945970602425],["n120",{"id":"n120","name":"GR11 | Border 073 | rivet 16","parent":"n470","pose":{"translation":[-0.1664942055940628,0.07265019416809082,0.14847423136234283],"rotation":[0,0,-1,1.9385402083571535e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503945970602425],["n123",{"id":"n123","name":"GR11 | Border 074 | rivet 03","parent":"n470","pose":{"translation":[0.1658116728067398,-0.33100178837776184,0.14847432076931],"rotation":[0,0,-1,7.045999694810234e-08],"scale":[0.4144219160079956,0.41442176699638367,0.41442182660102844]},"mesh":"m12"},null,-0.004504035377569588],["n125",{"id":"n125","name":"GR11 | Border 074 | rivet 05","parent":"n470","pose":{"translation":[0.1658116728067398,-0.26890161633491516,0.1484743058681488],"rotation":[0,0,-1,6.960963361279937e-08],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004504020476408395],["n126",{"id":"n126","name":"GR11 | Border 074 | rivet 06","parent":"n470","pose":{"translation":[0.1658116579055786,-0.23785154521465302,0.1484743058681488],"rotation":[0,0,-1,5.389732393723534e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004504020476408395],["n127",{"id":"n127","name":"GR11 | Border 074 | rivet 07","parent":"n470","pose":{"translation":[0.1658116579055786,-0.20680147409439087,0.1484742909669876],"rotation":[0,0,-1,6.960963361279937e-08],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004504005575247201],["n128",{"id":"n128","name":"GR11 | Border 074 | rivet 08","parent":"n470","pose":{"translation":[0.1658116579055786,-0.17575141787528992,0.1484742909669876],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004504005575247201],["n129",{"id":"n129","name":"GR11 | Border 074 | rivet 09","parent":"n470","pose":{"translation":[0.16581164300441742,-0.14470131695270538,0.14847427606582642],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503990674086007],["n130",{"id":"n130","name":"GR11 | Border 074 | rivet 10","parent":"n470","pose":{"translation":[0.16581164300441742,-0.11365124583244324,0.14847427606582642],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503990674086007],["n131",{"id":"n131","name":"GR11 | Border 074 | rivet 11","parent":"n470","pose":{"translation":[0.16581164300441742,-0.0826011598110199,0.14847426116466522],"rotation":[0,0,-1,1.2357750733826833e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503975772924813],["n132",{"id":"n132","name":"GR11 | Border 074 | rivet 12","parent":"n470","pose":{"translation":[0.16581164300441742,-0.051551103591918945,0.14847426116466522],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503975772924813],["n133",{"id":"n133","name":"GR11 | Border 074 | rivet 13","parent":"n470","pose":{"translation":[0.16581162810325623,-0.020501017570495605,0.14847424626350403],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503960871763619],["n134",{"id":"n134","name":"GR11 | Border 074 | rivet 14","parent":"n470","pose":{"translation":[0.16581162810325623,0.010549068450927734,0.14847424626350403],"rotation":[0,0,-1,9.215217744440451e-08],"scale":[0.4144219160079956,0.4144219160079956,0.41442182660102844]},"mesh":"m12"},null,-0.004503960871763619],["n135",{"id":"n135","name":"GR11 | Border 074 | rivet 15","parent":"n470","pose":{"translation":[0.16581162810325623,0.0415990948677063,0.14847423136234283],"rotation":[0,0,-1,1.9385400662486063e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503945970602425],["n136",{"id":"n136","name":"GR11 | Border 074 | rivet 16","parent":"n470","pose":{"translation":[0.16581161320209503,0.07264921069145203,0.14847423136234283],"rotation":[0,0,-1,1.9385400662486063e-07],"scale":[0.4144219160079956,0.4144218862056732,0.41442182660102844]},"mesh":"m12"},null,-0.004503945970602425],["n137",{"id":"n137","name":"GR11 | Border 075 | rivet 01","parent":"n470","pose":{"translation":[0.008082523941993713,-0.39310193061828613,0.16813737154006958],"rotation":[0,0,-1,7.529161649699745e-08],"scale":[0.28939393162727356,0.2893938720226288,0.2893938720226288]}},{"id":"n137/keeper-mesh","name":"GR11 | Border 075 | rivet 01 | shared V01 mesh","parent":"n137","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166484383474365],["n138",{"id":"n138","name":"GR11 | Border 075 | rivet 02","parent":"n470","pose":{"translation":[0.00808251928538084,-0.3621588349342346,0.16813737154006958],"rotation":[0,0,-1,8.604543211276905e-08],"scale":[0.28939393162727356,0.28939390182495117,0.2893938720226288]}},{"id":"n138/keeper-mesh","name":"GR11 | Border 075 | rivet 02 | shared V01 mesh","parent":"n138","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166484383474365],["n139",{"id":"n139","name":"GR11 | Border 075 | rivet 03","parent":"n470","pose":{"translation":[0.008082514628767967,-0.3312157094478607,0.1681373566389084],"rotation":[0,0,-1,7.830222159554978e-08],"scale":[0.28939393162727356,0.2893938720226288,0.2893938720226288]}},{"id":"n139/keeper-mesh","name":"GR11 | Border 075 | rivet 03 | shared V01 mesh","parent":"n139","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416646948231317],["n140",{"id":"n140","name":"GR11 | Border 075 | rivet 04","parent":"n470","pose":{"translation":[0.008082509972155094,-0.3002726137638092,0.1681373566389084],"rotation":[0,0,-1,3.67414578761327e-08],"scale":[0.28939393162727356,0.2893938422203064,0.2893938720226288]}},{"id":"n140/keeper-mesh","name":"GR11 | Border 075 | rivet 04 | shared V01 mesh","parent":"n140","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416646948231317],["n141",{"id":"n141","name":"GR11 | Border 075 | rivet 05","parent":"n470","pose":{"translation":[0.008082505315542221,-0.2693295180797577,0.1681373417377472],"rotation":[0,0,-1,2.7916190248333805e-08],"scale":[0.28939393162727356,0.2893938422203064,0.2893938720226288]}},{"id":"n141/keeper-mesh","name":"GR11 | Border 075 | rivet 05 | shared V01 mesh","parent":"n141","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166454581151978],["n142",{"id":"n142","name":"GR11 | Border 075 | rivet 06","parent":"n470","pose":{"translation":[0.008082500658929348,-0.23838640749454498,0.1681373417377472],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n142/keeper-mesh","name":"GR11 | Border 075 | rivet 06 | shared V01 mesh","parent":"n142","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166454581151978],["n143",{"id":"n143","name":"GR11 | Border 075 | rivet 07","parent":"n470","pose":{"translation":[0.008082496002316475,-0.20744331181049347,0.168137326836586],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n143/keeper-mesh","name":"GR11 | Border 075 | rivet 07 | shared V01 mesh","parent":"n143","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166439679990784],["n144",{"id":"n144","name":"GR11 | Border 075 | rivet 08","parent":"n470","pose":{"translation":[0.008082491345703602,-0.17650018632411957,0.168137326836586],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n144/keeper-mesh","name":"GR11 | Border 075 | rivet 08 | shared V01 mesh","parent":"n144","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166439679990784],["n145",{"id":"n145","name":"GR11 | Border 075 | rivet 09","parent":"n470","pose":{"translation":[0.008082486689090729,-0.14555709064006805,0.1681373119354248],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n145/keeper-mesh","name":"GR11 | Border 075 | rivet 09 | shared V01 mesh","parent":"n145","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416642477882959],["n146",{"id":"n146","name":"GR11 | Border 075 | rivet 10","parent":"n470","pose":{"translation":[0.008082482032477856,-0.11461400985717773,0.1681373119354248],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n146/keeper-mesh","name":"GR11 | Border 075 | rivet 10 | shared V01 mesh","parent":"n146","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416642477882959],["n147",{"id":"n147","name":"GR11 | Border 075 | rivet 11","parent":"n470","pose":{"translation":[0.008082477375864983,-0.08367088437080383,0.1681372970342636],"rotation":[0,0,-1,6.574747857257535e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n147/keeper-mesh","name":"GR11 | Border 075 | rivet 11 | shared V01 mesh","parent":"n147","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166409877668396],["n148",{"id":"n148","name":"GR11 | Border 075 | rivet 12","parent":"n470","pose":{"translation":[0.00808247271925211,-0.05272778868675232,0.1681372970342636],"rotation":[0,0,-1,6.574754962684892e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n148/keeper-mesh","name":"GR11 | Border 075 | rivet 12 | shared V01 mesh","parent":"n148","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166409877668396],["n149",{"id":"n149","name":"GR11 | Border 075 | rivet 13","parent":"n470","pose":{"translation":[0.008082468062639236,-0.021784693002700806,0.16813728213310242],"rotation":[0,0,-1,6.574747857257535e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n149/keeper-mesh","name":"GR11 | Border 075 | rivet 13 | shared V01 mesh","parent":"n149","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166394976507202],["n150",{"id":"n150","name":"GR11 | Border 075 | rivet 14","parent":"n470","pose":{"translation":[0.008082463406026363,0.009158402681350708,0.16813728213310242],"rotation":[0,0,-1,6.574754962684892e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n150/keeper-mesh","name":"GR11 | Border 075 | rivet 14 | shared V01 mesh","parent":"n150","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166394976507202],["n151",{"id":"n151","name":"GR11 | Border 075 | rivet 15","parent":"n470","pose":{"translation":[0.00808245874941349,0.040101557970047,0.16813726723194122],"rotation":[0,0,-1,4.187487334661455e-08],"scale":[0.28939393162727356,0.28939369320869446,0.2893938720226288]}},{"id":"n151/keeper-mesh","name":"GR11 | Border 075 | rivet 15 | shared V01 mesh","parent":"n151","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416638007534601],["n152",{"id":"n152","name":"GR11 | Border 075 | rivet 16","parent":"n470","pose":{"translation":[0.008082454092800617,0.07104465365409851,0.16813726723194122],"rotation":[0,0,-1,4.187487334661455e-08],"scale":[0.28939393162727356,0.28939369320869446,0.2893938720226288]}},{"id":"n152/keeper-mesh","name":"GR11 | Border 075 | rivet 16 | shared V01 mesh","parent":"n152","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416638007534601],["n153",{"id":"n153","name":"GR11 | Border 076 | rivet 01","parent":"n470","pose":{"translation":[-0.008252859115600586,-0.39310193061828613,0.16813737154006958],"rotation":[0,0,-1,7.529161649699745e-08],"scale":[0.28939393162727356,0.2893938720226288,0.2893938720226288]}},{"id":"n153/keeper-mesh","name":"GR11 | Border 076 | rivet 01 | shared V01 mesh","parent":"n153","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166484383474365],["n154",{"id":"n154","name":"GR11 | Border 076 | rivet 02","parent":"n470","pose":{"translation":[-0.008252863772213459,-0.3621588349342346,0.16813737154006958],"rotation":[0,0,-1,8.604543211276905e-08],"scale":[0.28939393162727356,0.28939390182495117,0.2893938720226288]}},{"id":"n154/keeper-mesh","name":"GR11 | Border 076 | rivet 02 | shared V01 mesh","parent":"n154","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166484383474365],["n155",{"id":"n155","name":"GR11 | Border 076 | rivet 03","parent":"n470","pose":{"translation":[-0.008252868428826332,-0.3312157094478607,0.1681373566389084],"rotation":[0,0,-1,7.830222159554978e-08],"scale":[0.28939393162727356,0.2893938720226288,0.2893938720226288]}},{"id":"n155/keeper-mesh","name":"GR11 | Border 076 | rivet 03 | shared V01 mesh","parent":"n155","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416646948231317],["n156",{"id":"n156","name":"GR11 | Border 076 | rivet 04","parent":"n470","pose":{"translation":[-0.008252873085439205,-0.3002726137638092,0.1681373566389084],"rotation":[0,0,-1,3.67414578761327e-08],"scale":[0.28939393162727356,0.2893938422203064,0.2893938720226288]}},{"id":"n156/keeper-mesh","name":"GR11 | Border 076 | rivet 04 | shared V01 mesh","parent":"n156","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416646948231317],["n157",{"id":"n157","name":"GR11 | Border 076 | rivet 05","parent":"n470","pose":{"translation":[-0.008252877742052078,-0.2693295180797577,0.1681373417377472],"rotation":[0,0,-1,2.7916190248333805e-08],"scale":[0.28939393162727356,0.2893938422203064,0.2893938720226288]}},{"id":"n157/keeper-mesh","name":"GR11 | Border 076 | rivet 05 | shared V01 mesh","parent":"n157","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166454581151978],["n158",{"id":"n158","name":"GR11 | Border 076 | rivet 06","parent":"n470","pose":{"translation":[-0.008252882398664951,-0.23838640749454498,0.1681373417377472],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n158/keeper-mesh","name":"GR11 | Border 076 | rivet 06 | shared V01 mesh","parent":"n158","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166454581151978],["n159",{"id":"n159","name":"GR11 | Border 076 | rivet 07","parent":"n470","pose":{"translation":[-0.008252887055277824,-0.20744331181049347,0.168137326836586],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n159/keeper-mesh","name":"GR11 | Border 076 | rivet 07 | shared V01 mesh","parent":"n159","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166439679990784],["n160",{"id":"n160","name":"GR11 | Border 076 | rivet 08","parent":"n470","pose":{"translation":[-0.008252891711890697,-0.17650018632411957,0.168137326836586],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n160/keeper-mesh","name":"GR11 | Border 076 | rivet 08 | shared V01 mesh","parent":"n160","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166439679990784],["n161",{"id":"n161","name":"GR11 | Border 076 | rivet 09","parent":"n470","pose":{"translation":[-0.00825289636850357,-0.14555709064006805,0.1681373119354248],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n161/keeper-mesh","name":"GR11 | Border 076 | rivet 09 | shared V01 mesh","parent":"n161","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416642477882959],["n162",{"id":"n162","name":"GR11 | Border 076 | rivet 10","parent":"n470","pose":{"translation":[-0.008252901025116444,-0.11461400985717773,0.1681373119354248],"rotation":[0,0,-1,1.0284801987836545e-07],"scale":[0.28939393162727356,0.28939393162727356,0.2893938720226288]}},{"id":"n162/keeper-mesh","name":"GR11 | Border 076 | rivet 10 | shared V01 mesh","parent":"n162","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416642477882959],["n163",{"id":"n163","name":"GR11 | Border 076 | rivet 11","parent":"n470","pose":{"translation":[-0.008252905681729317,-0.08367088437080383,0.1681372970342636],"rotation":[0,0,-1,6.574747857257535e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n163/keeper-mesh","name":"GR11 | Border 076 | rivet 11 | shared V01 mesh","parent":"n163","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166409877668396],["n164",{"id":"n164","name":"GR11 | Border 076 | rivet 12","parent":"n470","pose":{"translation":[-0.00825291033834219,-0.05272778868675232,0.1681372970342636],"rotation":[0,0,-1,6.574754962684892e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n164/keeper-mesh","name":"GR11 | Border 076 | rivet 12 | shared V01 mesh","parent":"n164","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166409877668396],["n165",{"id":"n165","name":"GR11 | Border 076 | rivet 13","parent":"n470","pose":{"translation":[-0.008252914994955063,-0.021784693002700806,0.16813728213310242],"rotation":[0,0,-1,6.574747857257535e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n165/keeper-mesh","name":"GR11 | Border 076 | rivet 13 | shared V01 mesh","parent":"n165","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166394976507202],["n166",{"id":"n166","name":"GR11 | Border 076 | rivet 14","parent":"n470","pose":{"translation":[-0.008252919651567936,0.009158402681350708,0.16813728213310242],"rotation":[0,0,-1,6.574754962684892e-09],"scale":[0.28939393162727356,0.2893936336040497,0.2893938720226288]}},{"id":"n166/keeper-mesh","name":"GR11 | Border 076 | rivet 14 | shared V01 mesh","parent":"n166","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.024166394976507202],["n167",{"id":"n167","name":"GR11 | Border 076 | rivet 15","parent":"n470","pose":{"translation":[-0.008252924308180809,0.040101557970047,0.16813726723194122],"rotation":[0,0,-1,4.187487334661455e-08],"scale":[0.28939393162727356,0.28939369320869446,0.2893938720226288]}},{"id":"n167/keeper-mesh","name":"GR11 | Border 076 | rivet 15 | shared V01 mesh","parent":"n167","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416638007534601],["n168",{"id":"n168","name":"GR11 | Border 076 | rivet 16","parent":"n470","pose":{"translation":[-0.008252928964793682,0.07104465365409851,0.16813726723194122],"rotation":[0,0,-1,4.187487334661455e-08],"scale":[0.28939393162727356,0.28939369320869446,0.2893938720226288]}},{"id":"n168/keeper-mesh","name":"GR11 | Border 076 | rivet 16 | shared V01 mesh","parent":"n168","mesh":"kg21","pose":{"matrix":[1,0,0,0,0,0.999994695186615,0,0,0,0,0.9999960660934448,0,-4.656612873077393e-10,-6.473138761120545e-08,-7.281339953202348e-08,1]}},-0.02416638007534601]]};
+const token=Symbol.for('steampunk.v16.gr61RivetSeats');
+const need=(a,m)=>{if(!a)throw Error('Garage Right rivet seats: '+m);};
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const sha=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),x=>x.toString(16).padStart(2,'0')).join('');
+const stamp=async g=>({position:await sha(Float32Array.from(g.attributes.position.array)),index:await sha(Uint32Array.from(g.index.array))});
+const pose=(h,p,T)=>p.matrix?!h.matrixAutoUpdate&&eq(h.matrix.toArray(),p.matrix):h.matrixAutoUpdate&&
+ eq(h.position.toArray(),p.translation)&&h.quaternion.equals(new T.Quaternion().fromArray(p.rotation).normalize())&&eq(h.scale.toArray(),p.scale);
+async function prepareGR61RailRivetSeats({T,pair,manifest,sceneSHA,bank,cameraOff,still}){
+ const root=pair.nodes.get('n470'),wall=manifest.walls['garage-right'];
+ need(cameraOff===true&&T.REVISION==='158'&&pair.stats.wallId==='garage-right'&&root?.parent===pair.anchor&&wall.root==='n470'&&
+  sceneSHA===proof.scene&&Object.entries(proof.banks).every(([k,v])=>bank[k]?.sha256===v)&&!root[token]&&still(),'wrong compact Garage Right wall');
+ const byId=new Map(wall.objects.map(x=>[x.id,x])),support=[];
+ for(const [id,[asset,stats]]of Object.entries(proof.supports)){
+  const row=byId.get(id),o=pair.nodes.get(id),draws=o?.children.filter(c=>c.isMesh);
+  need(row.mesh===asset&&o?.parent===pair.nodes.get(row.parent)&&pose(o,row.pose,T)&&draws?.length===stats.length&&
+   eq(await Promise.all(draws.map(x=>stamp(x.geometry))),stats),'signed rail changed: '+id);
+  support.push({o,row,draws,geo:draws.map(c=>c.geometry)});
+ }
+ const dst=[];
+ const src=Object.fromEntries(['m12','kg21'].map(id=>[id,pair.resolvePrimitive(id,0,manifest.assets[id].primitives[0].material)]));
+ for(const [id,q]of Object.entries(src))need(eq(await stamp(q.geometry),proof.meshes[id]),'exact fastener geometry changed '+id);
+ for(const [id,row,keeper,d]of proof.moves){
+  const h=pair.nodes.get(id),p=row.pose,seat=keeper?pair.nodes.get(keeper.id):h,asset=keeper?.mesh??row.mesh;
+  need(still()&&eq(byId.get(id),row)&&h?.parent===root&&h.children.length===1&&pose(h,p,T)&&
+   (!keeper||(eq(byId.get(keeper.id),keeper)&&seat?.parent===h&&pose(seat,keeper.pose,T)))&&seat.children.length===1&&
+   seat.children[0].geometry===src[asset].geometry&&seat.children[0].isMesh&&!seat.children[0].isInstancedMesh&&seat.children[0].visible,
+   'stock rivet transform or ordered draw changed: '+id);
+  const child=seat.children[0];
+  dst.push({id,h,seat,keeper,p,d,base:h.position.z,child,geometry:child.geometry,mat:child.material,childLocal:child.matrix.clone()});
+ }
+ let active=false,closed=false;
+ const status=()=>({reviewOnly:true,axis:'n470 wall-local Z only',active,owners:dst.map(x=>x.id),
+   hold:['n121','n122','n124'],supports:['n445','n443','n444'],minimumModeledClearance:.00004});
+ const stable=()=>support.every(s=>pose(s.o,s.row.pose,T)&&s.o.parent===pair.nodes.get(s.row.parent)&&s.draws.every((x,i)=>x.geometry===s.geo[i]))&&
+  dst.every(r=>r.h.parent===root&&r.child.parent===r.seat&&r.child.geometry===r.geometry&&r.child.material===r.mat&&r.child.matrix.equals(r.childLocal)&&
+   (!r.keeper||(r.seat.parent===r.h&&pose(r.seat,r.keeper.pose,T)))&&r.h.position.x===r.p.translation[0]&&r.h.position.y===r.p.translation[1]&&
+   r.h.position.z===r.base+(active?r.d:0)&&r.h.quaternion.equals(new T.Quaternion().fromArray(r.p.rotation).normalize())&&eq(r.h.scale.toArray(),r.p.scale));
+ const set=on=>{
+  need(!closed&&root[token]===handle&&still()&&stable(),'rivet or support changed after stage');
+  for(const r of dst){r.h.position.z=r.base+(on?r.d:0);r.h.updateMatrix();}
+  active=on;root.updateMatrixWorld(true);return status();
+ };
+ const handle=Object.freeze({set,status,dispose(){
+  if(closed)return;closed=true;
+  for(const r of dst)if(r.h.position.z===r.base+r.d){r.h.position.z=r.base;r.h.updateMatrix();}
+  active=false;if(root[token]===handle)delete root[token];root.updateMatrixWorld(true);
+ }});
+ need(still()&&!root[token]&&stable(),'source rail moved before activation');
+ root[token]=handle;return handle;
+}
+
+ return prepareGR61RailRivetSeats;
+})();
+
+const grRivetUI={button:$('#gr-rivet-depth'),note:$('#gr-rivet-depth-note')};
+const grRivetAutostart=new URLSearchParams(location.search).get('grRivetSeats')!=='stock';
+let grRivetJob=null,grRivetLease=null,grRivetClaim=null,grRivetHeld=false;
+const grRivetHere=()=>Boolean(!navigating&&!wantStock&&map?.variant==='compact'&&
+ state.wallId==='garage-right'&&current?.stats.wallId==='garage-right'&&state.phase==='ready'&&
+ state.result?.cameraOff===true);
+const grRivetAllowed=()=>grRivetHere()&&current===grBlinkPainted&&gr82Active&&gr82Controller?.backwallCount===3;
+function grRivetStatus(hide=false){
+ const shown=!hide&&grRivetHere();
+ grRivetUI.button.hidden=!shown;grRivetUI.note.hidden=!shown;
+ grRivetUI.button.disabled=!shown||!grRivetAllowed();
+ grRivetUI.button.setAttribute('aria-pressed',String(Boolean(grRivetLease)));
+ grRivetUI.button.textContent=grRivetLease?'Restore original rivet depth':grRivetJob?'Cancel rivet check':'Seat 61 rail rivets';
+ grRivetUI.note.textContent=grRivetLease?'61 static rivets seated in depth only. Three near a gear keep their original depth.':
+  grRivetJob?'Checking the exact rail faces and rivets.':grRivetHeld?'Fit could not be verified. Original depths kept.':
+  'Original rivet depth shown. Camera-off 3D preview only.';
+ if(shown)state.grRivetSeats={...grRivetLease?.status(),phase:grRivetLease?'on':grRivetJob?'checking':grRivetHeld?'held':'stock'};
+ else delete state.grRivetSeats;
+}
+function releaseGRRivets(hide=false){
+ if(hide)grRivetClaim=null;else grRivetClaim=current;
+ const lease=grRivetLease;
+ grRivetJob=null;grRivetLease=null;grRivetHeld=false;
+ if(lease){try{lease.dispose();}catch(e){state.log('gr-rivet-seat-cleanup',String(e.message||e));}dirty=true;}
+ grRivetStatus(hide);
+}
+async function startGRRivets(){
+ if(!grRivetAllowed()||grRivetJob||grRivetLease)return;
+ const pair=current,job={};grRivetJob=job;grRivetClaim=pair;grRivetHeld=false;grRivetStatus();
+ const still=()=>grRivetAllowed()&&current===pair&&(grRivetJob===job||(lease!==null&&grRivetLease===lease));
+ let lease=null;
+ try{
+  lease=await prepareGR61RailRivetSeats({T,pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+   bank:map.byWall['garage-right'],cameraOff:true,still});
+  if(!still()){lease.dispose();return;}
+  lease.set(true);grRivetLease=lease;dirty=true;
+ }catch(e){
+  lease?.dispose();if(grRivetJob===job){grRivetHeld=true;state.log('gr-rivet-seat-held',String(e.message||e));}
+ }finally{if(grRivetJob===job){grRivetJob=null;grRivetStatus();}}
+}
+function warmGRRivets(){
+ if(!grRivetAllowed()||grRivetClaim===current)return;
+ if(grRivetAutostart)void startGRRivets();else{grRivetClaim=current;grRivetStatus();}
+}
+grRivetUI.button.onclick=()=>{
+ if(grRivetJob||grRivetLease)releaseGRRivets();
+ else void startGRRivets();
+};
+
 const centerDepthUI={button:$('#gr-center-depth'),note:$('#gr-center-depth-note')};
 const centerDepthDefaultWanted=!['off','stock'].includes(new URLSearchParams(location.search).get('grCenterDepth'));
 let centerDepthLease=null,centerDepthJob=null,centerDepthHold=null,centerDepthClaim=null;
@@ -422,6 +530,7 @@ function atGarageRightRest(doNow,restorePose=true){
 function releaseGarageRight82(){
  steamOffByChoice=null;grOpticsManualOffOwner=null;grDefaultOpticsJob=null;
  dropGRExtraFinishes();
+ releaseGRRivets(true);
  releaseCenterDepth(true);
  releaseWheelReview(true);
  releaseMarkedBronze();
@@ -434,6 +543,7 @@ function releaseGarageRight82(){
 gr82.button.onclick=()=>{
  if(!gr82Controller||!current||state.wallId!=='garage-right')return;
  for(const kind of Object.keys(grExtraFinishState))releaseGRExtraFinish(kind);
+ releaseGRRivets();
  releaseCenterDepth();
  const h=gr82Controller,active=!gr82Active,wasWanted=grSparkWanted;
  releaseWheelReview();
@@ -452,7 +562,7 @@ gr82.button.onclick=()=>{
   const a=atGarageRightRest(()=>h.set(active));
   check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
   gr82Active=active;gr82Status(active?'on':'stock',active?(h.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Stock materials restored.');
-  labelSteam();markedStatus();wheelReviewStatus();centerDepthStatus();grExtraFinishStatus();
+  labelSteam();markedStatus();wheelReviewStatus();centerDepthStatus();grRivetStatus();grExtraFinishStatus();
   if(wasWanted&&!grReduced.matches&&!document.hidden)void startGarageRightSparks();
  }catch(err){
   releaseGarageRight82();centerDepthStatus();gr82Status('held','Screenshot restore unavailable. Stock materials kept.');markedStatus();
@@ -848,12 +958,30 @@ const grMotionStatus=(phase,message)=>{
 // cleared gear installed after a successful camera-free Garage Right frame.
 const wantsClearedGarageGears=new URLSearchParams(location.search).get('grGearReview')!=='off';
 const clearedGarageGearsSHA='1e94d6a12f4ed77135802a4b47c807de244f4dbcf1542b63b258490399766d64';
+const grAdditionalRequested=new URLSearchParams(location.search).get('grAllExterior')!=='off';
+const grReleasedGearIds=Object.freeze(['n5','n24','n4','n6','n25']);
+const grRemainingPin='8dc039b61272cf04217ad6ab137b7a47ff30aedf528e32835087c9d6f96e08fc';
+const grRemainingPacketPin='9bdf7d727d85f6ff3527b8fd193666f3185fc622ecf6b16c188a3dc1ebe4d6e3';
+let grRemainingDependency=null;
+function readRemainingGRGears(){
+ grRemainingDependency??=Promise.all([
+  fetch('./garage-right-v16/gr-remaining-exact-gears.mjs',{cache:'no-store',signal:AbortSignal.timeout(7500)}).then(async r=>{
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Additional gear module missing');
+   const bytes=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',bytes))===grRemainingPin,'Additional gear module hash changed');
+   const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+   try{return await import(u);}finally{URL.revokeObjectURL(u);}
+  }), readJSON('./garage-right-v16/gr-remaining-exact-gears.packet.json',grRemainingPacketPin)
+ ]).catch(err=>{grRemainingDependency=null;throw err;});
+ return grRemainingDependency;
+}
 let clearedGarageGearsModule=null;
 function withClearedGarageGears(primary,assembly){
  if(!wantsClearedGarageGears||map.variant!=='compact')return primary;
- let extra=null,closed=false,attempted=false;
+ let extra=null,remaining=null,closed=false,attempted=false,remainingAsked=false;
  return Object.freeze({
-  get nodes(){return extra?[...primary.nodes,...extra.nodes]:primary.nodes;},
+  get nodes(){return extra?[...primary.nodes,...extra.nodes,...(remaining?.nodes??[])]:primary.nodes;},
+  inspectRemaining(){return remaining?.inspect()??null;},
   prepareExtra(stillHere){
    if(closed||attempted||extra)return;
    attempted=true;
@@ -874,15 +1002,29 @@ function withClearedGarageGears(primary,assembly){
     if(!closed)state.log('gr-extra-gears-held',String(e.message||e));
    });
   },
-  sample(t){extra?.sample(t);return primary.sample(t);},
-  reset(){try{extra?.reset();}finally{primary.reset();}},
-  dispose(){if(closed)return;closed=true;try{extra?.dispose();}finally{primary.dispose();}},
+  prepareRemaining(stillHere){
+   if(!grAdditionalRequested||closed||!extra||remaining||remainingAsked)return;
+   remainingAsked=true;
+   void readRemainingGRGears().then(([{mountGRRemainingGears},packet])=>{
+    if(!stillHere()||closed)return;
+    remaining=mountGRRemainingGears({T,assembly,manifest,verifiedManifestSHA:reviewReceipt.sceneSHA256,
+     verifiedPacketSHA:grRemainingPacketPin,packet,wallId:'garage-right',projection:'camera-off-preview',variant:map.variant,
+     bankRows:map.byWall['garage-right'],signedGear:primary,liveIds:[...primary.nodes,...extra.nodes]});
+    if(clipT>0)remaining.sample(clipT*3);
+    state.grRemainingGears={phase:'on',nodes:[...remaining.nodes],newGearClock:3,strokeDegrees:[-8,2],phaseLockedPair:['n16','n17'],held:packet.clearanceHeld};
+    dirty=true;updateGarageRightControls();
+   }).catch(err=>{if(!closed){state.grRemainingGears={phase:'held'};state.log('gr-remaining-gears-held',String(err.message||err));}});
+  },
+  sample(t){extra?.sample(t);remaining?.sample(t*3);return primary.sample(t);},
+  reset(){try{remaining?.reset();}finally{try{extra?.reset();}finally{primary.reset();}}},
+  dispose(){if(closed)return;closed=true;try{remaining?.dispose();delete state.grRemainingGears;}finally{try{extra?.dispose();}finally{primary.dispose();}}},
  });
 }
 function warmClearedGarageGearMotion(){
  if(state.wallId!=='garage-right'||state.phase!=='ready'||!(state.draws>0&&state.renderedTriangles>0)||grReduced.matches||document.hidden)return;
  const a=current,owner=grGear;
- owner?.prepareExtra?.(()=>a!==null&&current===a&&grGear===owner&&!navigating&&!grReduced.matches&&!document.hidden);
+ const valid=()=>a!==null&&current===a&&grGear===owner&&!navigating&&!grReduced.matches&&!document.hidden;
+ owner?.prepareExtra?.(valid);owner?.prepareRemaining?.(valid);
 }
 
 async function garageRightGears(pair,wallId,assertLatest){
@@ -910,7 +1052,7 @@ function updateGarageRightControls(){
  if(block){grMotionStatus('reduced-or-hidden','Garage Right motion is off while reduced motion is on or the tab is hidden.');return;}
  if(!grGear){grMotionStatus('fallback','Continuous Garage Right gears are unavailable. Stock player kept.');return;}
  const active=clipStart!==null;
- const gearNote=grGear.nodes.length===5?'Five (two signed, three cleared)':'Two signed';
+ const gearNote=grGear.nodes.length>5?grGear.nodes.length+' (five existing, '+(grGear.nodes.length-5)+' newly sampled clearance-passed)':grGear.nodes.length===5?'Five (two signed, three cleared)':'Two signed';
  grMotionStatus(active?'playing':clipT>0?'paused':'ready',active?
  (grSteam?gearNote+' gears are playing. The two gauges follow the WIP steam trial.':gearNote+' gears are playing. Existing authored gauge tracks are unchanged.'):
  gearNote+' gears are available.');
@@ -919,7 +1061,42 @@ function dropGarageRightGears(){
  grPending=null;grGear?.dispose();grGear=null;
  grMotionNote.hidden=true;delete state.grMotion;
 }
+const grInnerSeamsEnabled=!['stock','off'].includes(new URLSearchParams(location.search).get('grInnerSeams'));
+const grInnerSeamsModuleSHA='44f397465e7b5b5f7f50b2c0cb87297aabba4617332b39b708bd1cd6de6f4a31';
+let grInnerSeamsJob=null, grInnerSeamsLease=null,grInnerSeamsClosed=null;
+function releaseGRInnerSeams(hold=false){
+ grInnerSeamsClosed=hold?current:null;
+ grInnerSeamsJob?.abort();grInnerSeamsJob=null;
+ const old=grInnerSeamsLease;grInnerSeamsLease=null;delete state.grInnerSeamsReview;
+ try{old?.dispose();}catch(e){state.log('gr-inner-seam-cleanup',String(e.message||e));}
+ if(old)dirty=true;
+}
+function warmGRInnerSeams(){
+ if(!grInnerSeamsEnabled||grInnerSeamsLease||grInnerSeamsJob||inLoop||navigating||wantStock||map?.variant!=='compact'||
+  state.phase!=='ready'||state.wallId!=='garage-right'||!current||current===grInnerSeamsClosed||!state.renderedTriangles)return;
+ const a=current,gen=generation,ac=new AbortController();grInnerSeamsJob=ac;
+ const alive=()=>current===a&&generation===gen&&!inLoop&&!navigating&&!ac.signal.aborted;
+ state.grInnerSeamsReview={phase:'loading'};
+ void(async()=>{let h;
+  try{
+   const r=await fetch('./garage-right-v16/gr-inner-seam-review.mjs',{cache:'no-store',signal:AbortSignal.any([ac.signal,AbortSignal.timeout(6500)])});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'GR inner seam module read');
+   const b=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',b))===grInnerSeamsModuleSHA,'GR inner seam module changed');
+   if(!alive())return;
+   const src=URL.createObjectURL(new Blob([b],{type:'application/javascript'}));let m;try{m=await import(src);}finally{URL.revokeObjectURL(src);}
+   if(!alive())return;
+   h=await m.prepareGRInnerSeams({T,loader:new GLTFLoader(),modelURL:new URL('./garage-right-v16/gr-inner-seams-relief-crop.glb',import.meta.url),
+    assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankPins:map.byWall['garage-right'],cameraOff:state.result?.cameraOff===true,signal:ac.signal,alive});
+   if(!alive()){h.dispose();return;}
+   h.set(true);grInnerSeamsLease=h;state.grInnerSeamsReview={phase:'on',...h.report()};dirty=true;
+  }catch(e){h?.dispose();if(alive()){grInnerSeamsClosed=a;state.grInnerSeamsReview={phase:'held'};state.log('gr-inner-seam-held',String(e.message||e));}}
+  finally{if(grInnerSeamsJob===ac)grInnerSeamsJob=null;}
+ })();
+}
+
 function afterGarageRightPaint(now){
+ warmGRRivets();
+ warmGRInnerSeams();
  afterGRExtraFinishFirstPaint();
  warmGarageLeftOpenFrame();warmGLWheel09();
  warmGarageLeftSeats();warmGLPhysicalReview();
@@ -1115,7 +1292,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;releaseGRInnerSeams();generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -2010,6 +2187,48 @@ function warmGLStructure(){
 }
 
 
+const glBracePin='512df9a6023dcb5b03f634b6ab0bb4952b226dc64fb873bd113178a2528fb931';
+const glBraceURL=new URL('./garage-left-brace-face26/',import.meta.url);
+const glBraceWanted=glDefaultReviewParams.get('glBrace')!=='stock';
+let glBraceJob=null,glBraceLease=null,glBraceHeld=null;
+function releaseGLBrace(){
+ const job=glBraceJob,lease=glBraceLease;
+ glBraceJob=null;glBraceLease=null;glBraceHeld=null;delete state.glMarkedBrace;
+ job?.abort();
+ try{lease?.dispose();}catch(e){state.log('gl-marked-brace-dispose',String(e.message||e));}
+}
+function warmGLBrace(){
+ if(!glBraceWanted||glDefaultsSuppressed||glVerifiedOff||!garageLeftSeatsHere()||!state.result?.cameraOff||
+   !state.renderedTriangles||glBraceJob||glBraceLease||glBraceHeld===current)return;
+ // The previously qualified upper/backing lease verifies the untouched p0 once. Allow that deferred
+ // lease to finish (or hold) before modifying exactly two p0 faces. The two scopes never replace each other.
+ if(glStructureWanted&&!['on','held'].includes(state.glStructuralFinish?.phase))return;
+ const a=current,g=generation,j=new AbortController(),firstPaintFrame=state.frames;
+ glBraceJob=j;state.glMarkedBrace={phase:'checking',firstPaintFrame};
+ const here=()=>a===current&&g===generation&&glBraceJob===j&&!glDefaultsSuppressed&&garageLeftSeatsHere();
+ const still=()=>here()&&!j.signal.aborted;
+ const timer=setTimeout(()=>j.abort(),14000);
+ void(async()=>{let h;
+  try{
+   const r=await fetch(new URL('gl-exact-diagonal-brace-face26.mjs?v=1',glBraceURL),{cache:'no-store',redirect:'error',signal:j.signal});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'GL exact brace module unavailable');
+   const raw=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',raw))===glBracePin,'GL exact brace module changed');
+   if(!still())return;
+   const u=URL.createObjectURL(new Blob([raw],{type:'application/javascript'}));let mod;
+   try{mod=await import(u);}finally{URL.revokeObjectURL(u);}
+   if(!still())return;
+   h=await mod.prepareGLBraceFace26({T,assembly:a,manifest,banks:map.byWall['garage-left'],cameraOff:true,
+    sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,wallId:'garage-left',still,signal:j.signal,base:glBraceURL,
+    redraw:()=>{dirty=true;}});
+   if(!still())return;
+   h.set(true);glBraceLease=h;h=null;state.glMarkedBrace={phase:'on',firstPaintFrame,...glBraceLease.report()};
+  }catch(e){if(here()){glBraceHeld=a;state.glMarkedBrace={phase:'held',firstPaintFrame};state.log('gl-marked-brace-held',String(e.message||e));}}
+  finally{clearTimeout(timer);h?.dispose();if(glBraceJob===j)glBraceJob=null;}
+ })();
+}
+
+
 const glPhysicalFeatures=[
  {id:'studs',key:'glClockStudsReview',url:'./garage-left-v16/gl-gold-studs-instanced.mjs',hash:'e7d526e9c27dfb24c50ee6f1fec28b73f97498b8da3e0581f73c875e81a2b44a',
   allowed:!glVerifiedOff&&glPhysicalQuery.get('glStuds')!=='stock',label:'Instance the 12 gold studs',restore:'Restore the original studs'},
@@ -2554,7 +2773,7 @@ function refresh(now){
    warmGarageLeftDialPair();
    warmGLRightDialSource();
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);warmDefaultCenterDepth();afterSideFxPaint();warmHouseCornerFinish();warmGLStructure();
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);warmDefaultCenterDepth();afterSideFxPaint();warmHouseCornerFinish();warmGLStructure();warmGLBrace();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
@@ -2677,7 +2896,8 @@ function restoreGLUpperRightPlateReturn(pair){
  return true;
 }
 async function selectWall(wall){
- releaseGLStructure();
+ releaseGRInnerSeams();
+ releaseGLBrace();releaseGLStructure();
  dropNarrowCollarBronze(true);narrowDefaultsVisit=null;clearAutoVisit();offRepeatReview();
   releaseRightPair(true);
  releaseDwTubeFinish(true);
@@ -2845,7 +3065,7 @@ async function selectWall(wall){
     if(id==='garage-right'){
       if(wantStock)gr82Status('stock','Stock 3D fallback. The 82 reviewed materials, backwall restoration and continuous gear and sparks overrides are not applied.');
       else gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
-      updateGarageRightControls();markedStatus();
+      updateGarageRightControls();markedStatus();grRivetStatus();
       grSparkStatus('off','Sparks are off.');labelSteam();wheelReviewStatus();
       grClockStatus('off',grClockBlocked()?'Clock hands are off while reduced motion is on or the tab is hidden.':'Clock hands are ready. Play motion starts at real clock speed.');
       if(!wantStock&&!grReduced.matches&&!document.hidden&&!autoScope())grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
@@ -3035,8 +3255,8 @@ btn.reset.onclick=()=>{
  releaseHouseHistory();releaseG38Trial();releaseDwGearTrial();
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){releaseNarrowCorners();if(nrSeatJob)releaseNarrowSeat();if(nwReviewJob)releaseNWReview();narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
- else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;centerDepthClaim=current;releaseCenterDepth();releaseWheelReview();cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
- else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glDefaultsSuppressed=true;releaseGLStructure();resetGLPhysicalReview();glSeatsWanted=false;releaseGarageLeftSeats();dropGarageLeftDialPair();dropGLWheel09();}dirty=true;}
+ else if(state.wallId==='garage-right'){releaseGRInnerSeams(true);grBlinkAutoClaim=current;centerDepthClaim=current;releaseGRRivets();releaseCenterDepth();releaseWheelReview();cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
+ else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glDefaultsSuppressed=true;releaseGLBrace();releaseGLStructure();resetGLPhysicalReview();glSeatsWanted=false;releaseGarageLeftSeats();dropGarageLeftDialPair();dropGLWheel09();}dirty=true;}
 };
 select.onchange=()=>{
  if(map?.variant==='exact'){
@@ -3054,7 +3274,7 @@ select.onchange=()=>{
  selectWall(select.value);
 };
 addEventListener('pagehide',()=>{
- navigating=true;releaseGLStructure();releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
+ navigating=true;releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
  try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });

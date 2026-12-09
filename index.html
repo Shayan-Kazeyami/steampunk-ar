@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
 <link rel="stylesheet" href="./v16.css?v=stats-fps-v1">
-<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note,#gr-marked-note,#gr-wheel-note,#gr-center-depth-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#gl-upright-seat-toggle{min-height:44px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}#right-pair-review[hidden]{display:none} #right-pair-toggle{min-height:44px}#narrow-nw-review[hidden]{display:none} #narrow-nw-toggle{min-height:44px}#narrow-seat-toggle{min-height:44px}#narrow-seat-review[hidden]{display:none}#narrow-history-review[hidden],#narrow-history-reset[hidden]{display:none}#narrow-history-play,#narrow-history-reset{min-height:44px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note,#gr-marked-note,#gr-wheel-note,#gr-center-depth-note,#gr-rivet-depth-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#gl-upright-seat-toggle{min-height:44px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}#right-pair-review[hidden]{display:none} #right-pair-toggle{min-height:44px}#narrow-nw-review[hidden]{display:none} #narrow-nw-toggle{min-height:44px}#narrow-seat-toggle{min-height:44px}#narrow-seat-review[hidden]{display:none}#narrow-history-review[hidden],#narrow-history-reset[hidden]{display:none}#narrow-history-play,#narrow-history-reset{min-height:44px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
 window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
@@ -125,6 +125,7 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="gr-marked-toggle" type="button" hidden aria-pressed="false" aria-describedby="gr-marked-note" disabled>Show 21 restored finishes</button>
       <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
       <button id="gr-wheel-review" type="button" aria-pressed="false" aria-describedby="gr-wheel-note" hidden disabled>Review valve wheels</button>
+      <button id="gr-rivet-depth" type="button" aria-pressed="false" aria-describedby="gr-rivet-depth-note" hidden disabled>Seat 61 rail rivets</button>
       <button id="gr-center-depth" type="button" aria-pressed="false" aria-describedby="gr-center-depth-note" hidden disabled>Review center gear depth</button>
       <button id="gr-steam-play" type="button" hidden aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
       <button id="gr-blink-toggle" type="button" aria-pressed="false" aria-describedby="gr-blink-note" title="Original Garage Right window-light timing; existing glass stays in place" hidden disabled>Blink windows</button>
@@ -136,6 +137,7 @@ if(navigator.mediaDevices?.getUserMedia){
     <p id="gr-marked-note" role="status" hidden></p>
     <p id="gr-spark-note" role="status">Sparks are off.</p>
     <p id="gr-wheel-note" role="status" hidden></p>
+    <p id="gr-rivet-depth-note" role="status" hidden></p>
     <p id="gr-center-depth-note" role="status" hidden></p>
     <p id="gr-steam-note" role="status" hidden>Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
     <span id="gr-blink-note" role="status" hidden>Optional camera-off window blink.</span>
@@ -171,6 +173,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=v16-gl-finish-gr-depth-r2"></script>
+<script type="module" src="./v16-viewer.mjs?v=v16-gr-rivet-depth-r2"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>
