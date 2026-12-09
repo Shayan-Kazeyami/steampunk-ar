@@ -1,0 +1,216 @@
+{
+  "profile": "Pass10 public source -> V16 Garage Right exact timing, detached QA candidates",
+  "publicReference": "https://shayan-kazeyami.github.io/steampunk-wall-ar/demo/pass-10/garage-right.html",
+  "v16ManifestSHA256": "0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1",
+  "matchedPublicV16Scene": {
+    "sha256": "0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1",
+    "sameExactLocalsAndChannels": true
+  },
+  "v15TrackSHA256": "46682819956b1b53d8ac63d0f025d86b781de64d5c995862978d3e04beedf791",
+  "historicalResourceSHA256": {
+    "pass09-garage-right-mount.mjs": "1b852803458939bbf114dfbff7a3c5c5e053eadab620640a3edd1b797ed7e309",
+    "pass09-garage-right-original-cogs.mjs": "222b1397fa71468a72daf190305fbb1e4d1c8b7eb2e5f2aa0029d321863594e3",
+    "pass09-garage-right-viewer.mjs": "f84032b981a5b2c31d1e3836eeb2cc4a3344ecf5c3f901667b58a9f0a6d83213",
+    "pass10-garage-right.html": "b1240f03025e425a22797f58a23a690cf4400977a09dea1fbd3e9c87c19e1b27"
+  },
+  "wall": "garage-right",
+  "parentId": "n470",
+  "targets": [
+    {
+      "id": "n5",
+      "oldClip": "a0",
+      "frequency_rad_s": 0.6,
+      "worldPivotBeforeC169Parent": [
+        -0.2578633725643158,
+        0.19137050211429596,
+        -0.059984881430864334
+      ],
+      "axisBeforeC169Parent": [
+        8.208962573323527e-08,
+        0.9999999999999428,
+        -3.2819621992044056e-07
+      ],
+      "name": "10 INNER RING V2 - Optimized.034",
+      "parent": "n470",
+      "restPose": {
+        "translation": [
+          -0.2578633725643158,
+          0.05998488515615463,
+          0.19137053191661835
+        ],
+        "rotation": [
+          0.043305329978466034,
+          -0.705779492855072,
+          -0.7057794332504272,
+          0.0433054193854332
+        ],
+        "scale": [
+          0.11208753287792206,
+          0.11208749562501907,
+          0.11208751052618027
+        ]
+      },
+      "childId": "n5/keeper-mesh",
+      "childPose": {
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mesh": "kg03",
+      "meshSource": {
+        "bank": "keeper",
+        "sourceMeshIndex": 2,
+        "primitives": [
+          {
+            "index": 0,
+            "mode": 4,
+            "material": 2
+          }
+        ]
+      },
+      "axisInStableParent": [
+        8.208962573323528e-08,
+        3.281962199204406e-07,
+        0.999999999999943
+      ],
+      "amplitudeRadians": 0.08726646259971647,
+      "v15KeyCount": 250,
+      "v15SceneMatrixError": 2.9054168829946057e-08,
+      "v15ComparedPhaseMaxAbsDegrees": 0.0015624155516598566,
+      "v15Key0AngleErrorDegrees": 0.0,
+      "maxKeyMotionDegrees": 4.99961631969616,
+      "sampleEnd": 10.375,
+      "degreesAtClamp": -0.29067150554064813,
+      "postClampReferenceCanStillMove": true,
+      "referenceAnchorMaxAbsError": 2.980232233218416e-08
+    },
+    {
+      "id": "n24",
+      "oldClip": "a1",
+      "frequency_rad_s": 0.79,
+      "worldPivotBeforeC169Parent": [
+        -0.21818512678146362,
+        0.1641608029603958,
+        -0.04517644643783569
+      ],
+      "axisBeforeC169Parent": [
+        -4.371140532992543e-08,
+        0.9999999999997943,
+        -6.397578772085367e-07
+      ],
+      "name": "10 INNER RING V2.061",
+      "parent": "n470",
+      "restPose": {
+        "translation": [
+          -0.21818512678146362,
+          0.04517639800906181,
+          0.1641608327627182
+        ],
+        "rotation": [
+          0.4999999403953552,
+          -0.5000001192092896,
+          -0.4999998211860657,
+          0.5000001788139343
+        ],
+        "scale": [
+          0.16228803992271423,
+          0.44179150462150574,
+          0.16228806972503662
+        ]
+      },
+      "childId": "n24/keeper-mesh",
+      "childPose": {
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mesh": "kg03",
+      "meshSource": {
+        "bank": "keeper",
+        "sourceMeshIndex": 2,
+        "primitives": [
+          {
+            "index": 0,
+            "mode": 4,
+            "material": 2
+          }
+        ]
+      },
+      "axisInStableParent": [
+        -4.3711405329925434e-08,
+        6.397578772085368e-07,
+        0.9999999999997945
+      ],
+      "amplitudeRadians": 0.08726646259971647,
+      "v15KeyCount": 250,
+      "v15SceneMatrixError": 1.875460851781553e-07,
+      "v15ComparedPhaseMaxAbsDegrees": 0.0027226834885708353,
+      "v15Key0AngleErrorDegrees": 5.915116687509049e-06,
+      "maxKeyMotionDegrees": 4.999785483073439,
+      "sampleEnd": 10.375,
+      "degreesAtClamp": 4.707418123916923,
+      "postClampReferenceCanStillMove": true,
+      "referenceAnchorMaxAbsError": 4.842877388694378e-08
+    }
+  ],
+  "profileRules": {
+    "exclusiveClipIdsToReplace": [
+      "a0",
+      "a1"
+    ],
+    "doNotDrive": [
+      "a11",
+      "a12"
+    ],
+    "noClockMotionInPass10": true,
+    "noGaugeLogicInSidecar": true,
+    "defaultOff": true
+  },
+  "scope": {
+    "GarageRight": "Two original rocking gear seats; exact \u00b15\u00b0 live phase, no new gear or clock animation. V16 already has the finite V15 versions. The V16 preview clamps at 10.375 seconds; both historical motions continue in Pass10.",
+    "Driveway": "a10, n18820 \u2192 visible n18819/kg03, one authored auto-play gear. Four V80 wheel events have explicit trigger authority only and hold separately; no new auto-play gear from V15 kits.",
+    "House": "Current no signed channels. Five historical synchronized gear seats n4218\u2013n4222 held in V15 after published-archive intersect results; current keepers different and need new envelope check and approval. n5117 old .019 was a private, off-by-default \u00b115\u00b0 audition, not authored or public approved. No tracks added."
+  },
+  "activeCurrent": {
+    "garage-right": [
+      "a0",
+      "a1",
+      "a11",
+      "a12"
+    ],
+    "driveway": [
+      "a10"
+    ],
+    "house": []
+  }
+}
