@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
 <link rel="stylesheet" href="./v16.css?v=stats-fps-v1">
-<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
 window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
@@ -48,15 +48,17 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="restore-wb11" disabled type="button">Restore stock</button>
     </div>
   </section>
-  <section id="gr82" class="controls" aria-label="Garage Right screenshot materials" hidden>
+  <section id="gr82" class="controls" aria-label="Garage Right materials and effects" hidden>
     <div class="buttonset">
       <button id="gr82-toggle" type="button" aria-pressed="false" aria-describedby="gr82-note" disabled>Restore stock materials</button>
       <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
-      <button id="gr-steam-play" type="button" aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
+      <button id="gr-steam-play" type="button" hidden aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
+      <button id="gr-blink-toggle" type="button" aria-pressed="false" aria-describedby="gr-blink-note" title="Original Garage Right window-light timing; existing glass stays in place" hidden disabled>Blink windows</button>
     </div>
     <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
     <p id="gr-spark-note" role="status">Sparks are off.</p>
-    <p id="gr-steam-note" role="status">Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
+    <p id="gr-steam-note" role="status" hidden>Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
+    <span id="gr-blink-note" role="status" hidden>Optional camera-off window blink.</span>
   </section>
   <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
     <dl class="stats-grid">
@@ -88,6 +90,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=narrow-and-gr-wip-steam-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=gr-postpaint-steam-clock-and-tempo-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>

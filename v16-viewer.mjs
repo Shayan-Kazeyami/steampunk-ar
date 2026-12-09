@@ -288,7 +288,12 @@ function releaseGarageRight82(){
 gr82.button.onclick=()=>{
  if(!gr82Controller||!current||state.wallId!=='garage-right')return;
  const h=gr82Controller,active=!gr82Active,wasWanted=grSparkWanted;
- endSteam({quiet:true});stopGarageRightSparks();
+ endSteam({quiet:true});
+ // The signed material switch requires the original hand poses, not an active sweep.
+ if(grClockLease||grClockAbort){
+  releaseGRClockHands();grClockStatus('off','Clock hands reset for the material change. Play to start them again.');
+ }
+ stopGarageRightSparks();
  try{
   const a=atGarageRightRest(()=>h.set(active));
   check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
@@ -313,6 +318,7 @@ let grSteam=null,steamStarted=null,steamStamp=null,steamPackage=null,steamVersio
 const steamOff='Steam and gauges are opt-in. Physical outlet fit is unverified.';
 function labelSteam(message=steamOff){
  const visible=!wantStock&&state.wallId==='garage-right'&&current;
+ steamUI.play.hidden=!visible;steamUI.note.hidden=!visible;
  steamUI.play.disabled=!visible||steamPending||grReduced.matches||document.hidden||!(gr82Active&&gr82Controller?.steamMaterialReady(current));
  steamUI.play.textContent=grSteam?'Stop WIP steam':'Try WIP steam';
  steamUI.play.setAttribute('aria-pressed',String(Boolean(grSteam)));
@@ -431,6 +437,74 @@ grSparkUI.toggle.onclick=()=>{
 };
 
 
+// Independent opt-in Garage Right glow. Nothing is imported or requested by initial wall loading.
+const grBlinkUI={button:$('#gr-blink-toggle'),note:$('#gr-blink-note')};
+const grBlinkFallback='81e32cbcb31831befe26d8b0546f2e806ab79d5b2fb2e73fd57f493a1d8d7e3a';
+const grBlinkPath='./garage-right-v16/window-blink/gr-exact-window-mask-one-draw.mjs';
+let grBlinkPainted=null,grBlinkAttempt=null,grBlinkController=null,grBlinkStart=null,grBlinkAutoClaim=null;
+function grBlinkAllowed(){
+ return !navigating&&!wantStock&&state.wallId==='garage-right'&&state.phase==='ready'&&current&&current===grBlinkPainted&&
+   map?.variant==='compact'&&map.byWall['garage-right']?.fallback?.sha256===grBlinkFallback;
+}
+function grBlinkStatus(phase,note='Optional camera-off window blink.'){
+ const show=Boolean(grBlinkAllowed());
+ grBlinkUI.button.hidden=!show;
+ grBlinkUI.button.disabled=!show||phase==='loading'||grReduced.matches||document.hidden;
+ grBlinkUI.button.textContent=phase==='on'?'Stop blink':'Blink windows';
+ grBlinkUI.button.setAttribute('aria-pressed',String(phase==='on'));
+ grBlinkUI.note.hidden=!show||!(phase==='loading'||phase==='held');
+ grBlinkUI.note.textContent=note;
+ if(show)state.grWindowBlink={phase,paneCount:phase==='on'?16:0};
+ else delete state.grWindowBlink;
+}
+function stopGarageRightWindowBlink(retire=false){
+ const active=grBlinkController;
+ grBlinkAttempt?.abort();grBlinkAttempt=null;grBlinkController=null;grBlinkStart=null;
+ if(retire){grBlinkPainted=null;grBlinkAutoClaim=null;}
+ if(active){
+  try{active.dispose();}catch(e){state.log('gr-window-blink-dispose',String(e.message||e));}
+  dirty=true;
+ }
+ grBlinkStatus('off');
+}
+async function startGarageRightWindowBlink(){
+ if(!grBlinkAllowed()||grReduced.matches||document.hidden||grBlinkController||grBlinkAttempt)return;
+ const pair=current,attempt=new AbortController();grBlinkAttempt=attempt;
+ const actualHash=map.byWall['garage-right'].fallback.sha256;
+ const canUse=()=>grBlinkAttempt===attempt&&current===pair&&grBlinkAllowed()&&!grReduced.matches&&!document.hidden&&!attempt.signal.aborted;
+ grBlinkStatus('loading','Checking original window-light cue…');
+ try{
+  const candidate=await runSceneStage({label:'Optional Garage Right window blink',budgetMs:18000,signal:attempt.signal,
+    work:async()=>{
+     const {mountGarageRightOriginalWindowMask}=await import(grBlinkPath);
+     if(!canUse())throw new DOMException('Window blink selection changed','AbortError');
+     return await mountGarageRightOriginalWindowMask({T,assembly:pair,wallId:'garage-right',
+       sceneSHA:reviewReceipt.sceneSHA256,fallbackSHA:actualHash,signal:attempt.signal});
+    },releaseLate:disposeLease,onCleanupError:e=>state.log('gr-window-blink-dispose',String(e.message||e))});
+  if(!canUse()){candidate.dispose();return;}
+  grBlinkController=candidate;grBlinkStart=performance.now();grBlinkAttempt=null;grBlinkStatus('on');dirty=true;
+ }catch(e){
+  if(grBlinkAttempt!==attempt)return;
+  stopGarageRightWindowBlink();grBlinkStatus('held','Window blink unavailable. The existing glass is unchanged.');
+  state.log('gr-window-blink-held',String(e.message||e));
+ }
+}
+function advanceGarageRightWindowBlink(now){
+ if(!grBlinkController||grBlinkStart===null)return;
+ if(!grBlinkAllowed()||grReduced.matches||document.hidden){stopGarageRightWindowBlink();return;}
+ try{
+  const t=Math.max(0,(now-grBlinkStart)/1000);
+  state.grWindowBlink.sample={seconds:t,intensity:grBlinkController.step(t)};dirty=true;
+ }catch(e){
+  stopGarageRightWindowBlink();grBlinkStatus('held','Window blink unavailable. The existing glass is unchanged.');
+  state.log('gr-window-blink-held',String(e.message||e));
+ }
+}
+grBlinkUI.button.onclick=()=>{
+ grBlinkAutoClaim=current; // explicit On/Off owns this visit, including the first-paint interval.
+ if(grBlinkController)stopGarageRightWindowBlink();else void startGarageRightWindowBlink();
+};
+
 const grMotionStatus=(phase,message)=>{
  grMotionNote.hidden=state.wallId!=='garage-right';
  grMotionNote.textContent=message;
@@ -476,6 +550,10 @@ function afterGarageRightPaint(now){
  const {motion,sparks}=grPending;grPending=null;
  if(motion&&grGear){clipStart=now;setClipLabel('Pause motion');updateGarageRightControls();}
  if(sparks){grSparkWanted=true;void startGarageRightSparks();}
+ // This hook is reached after a good GR paint, never from the asset loader.
+ if(grBlinkAllowed()&&grBlinkAutoClaim!==current){
+  grBlinkAutoClaim=current;void startGarageRightWindowBlink();
+ }
 }
 
 let generation=0,renderer,draco,lights,scene,camera,current=null,queued=null,inLoop=false,navigating=false;
@@ -572,7 +650,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();releaseGarageRight82();dropGarageRightGears();state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -681,10 +759,13 @@ function refresh(now){
   dirty=true;
  }
  advanceSteam(now);advanceGarageRightSparks(now);
+ advanceGarageRightWindowBlink(now);
+ tickGRClockHands(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
+  if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
   updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);afterGarageRightPaint(now);
  }
 }
@@ -743,7 +824,7 @@ async function selectWall(wall){
  try{
   while(queued){
    const {id,generation:start}=queued;queued=null;
-   dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
@@ -858,6 +939,7 @@ async function selectWall(wall){
       else gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
       updateGarageRightControls();
       grSparkStatus('off','Sparks are off.');labelSteam();
+      grClockStatus('off',grClockBlocked()?'Clock hands are off while reduced motion is on or the tab is hidden.':'Clock hands are off. Play to start them at real clock speed.');
       if(!wantStock&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
     }
    }catch(e){
@@ -902,9 +984,114 @@ function cancelGarageRightMotion(){
 }
 function garageRightEnvironment(){
  if(state.wallId!=='garage-right'||!current||navigating)return;
- if(grReduced.matches||document.hidden){cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();}
- else{updateGarageRightControls();if(!grSparkController)grSparkStatus('off','Sparks are off.');labelSteam();}
+ if(grReduced.matches||document.hidden){cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();}
+ else{
+  updateGarageRightControls();if(!grSparkController)grSparkStatus('off','Sparks are off.');
+  if(!grBlinkController&&!grBlinkAttempt)grBlinkStatus('off');labelSteam();
+ }
 }
+// The clock hands have no historical Pass 10 action. This control is independent of signed gear/FX playback.
+const grClockURL='./garage-right-v16/gr-clock-hands.mjs';
+const grClockSHA='86b189f20afbc69ae2c9aa1298c298ea8733fbf17da0266cf8e2e0505662b39c';
+const grClockButtons=document.createElement('div');
+grClockButtons.className='buttonset';grClockButtons.id='gr-clock-hands-controls';
+grClockButtons.setAttribute('role','group');
+grClockButtons.setAttribute('aria-label','Garage Right clock hands');
+const grClockToggle=document.createElement('button'),grClockResetButton=document.createElement('button');
+const grClockNote=document.createElement('p');
+grClockNote.id='gr-clock-hands-note';
+grClockNote.setAttribute('role','status');
+grClockNote.setAttribute('aria-live','polite');
+for(const [button,id,label] of [[grClockToggle,'gr-clock-hands-toggle','Play clock hands'],[grClockResetButton,'gr-clock-hands-reset','Reset clock hands']]){
+ button.type='button';button.id=id;button.textContent=label;button.setAttribute('aria-describedby',grClockNote.id);grClockButtons.append(button);
+}
+grClockToggle.setAttribute('aria-pressed','false');
+$('#gr82').append(grClockButtons,grClockNote);
+let grClockLease=null,grClockAbort=null,grClockStart=null,grClockTime=0,grClockPhase='off',grClockEpoch=0;
+const grClockIsHere=()=>current&&state.phase==='ready'&&state.wallId==='garage-right'&&!navigating&&!wantStock&&map?.variant==='compact';
+const grClockBlocked=()=>grReduced.matches||document.hidden;
+function grClockStatus(phase,message){
+ grClockPhase=phase;
+ const available=Boolean(grClockIsHere());
+ grClockButtons.hidden=!available;grClockNote.hidden=!available;
+ grClockToggle.disabled=!available||grClockBlocked()||phase==='checking';
+ grClockResetButton.disabled=!available||!grClockLease||phase==='off';
+ grClockToggle.setAttribute('aria-pressed',String(phase==='playing'));
+ grClockToggle.textContent=phase==='playing'?'Pause clock hands':phase==='paused'?'Resume clock hands':'Play clock hands';
+ grClockNote.textContent=message;
+ if(available)state.grClockHands={phase,elapsed:grClockTime,manualOnly:true,...(grClockLease?.proof??{})};
+ else delete state.grClockHands;
+}
+function resetGRClockHands(message='Clock hands are stopped at their original position.'){
+ if(grClockAbort){grClockAbort.abort();grClockAbort=null;grClockEpoch++;}
+ grClockStart=null;grClockTime=0;grClockLease?.reset();dirty=true;
+ grClockStatus('off',message);
+}
+function releaseGRClockHands(){
+ grClockEpoch++;grClockAbort?.abort();grClockAbort=null;
+ grClockLease?.dispose();grClockLease=null;grClockStart=null;grClockTime=0;grClockPhase='off';
+ grClockButtons.hidden=true;grClockNote.hidden=true;grClockToggle.disabled=true;grClockResetButton.disabled=true;
+ delete state.grClockHands;
+}
+grClockStatus('off','Clock hands are off. Play to start them at real clock speed.');
+async function grabGRClockHands(signal){
+ const r=await fetch(grClockURL,{cache:'no-store',signal});
+ check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Clock hand module did not load');
+ const bytes=await r.arrayBuffer();
+ check(hex(await crypto.subtle.digest('SHA-256',bytes))===grClockSHA,'Clock hand module hash changed');
+ const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+ try{return await import(u);}finally{URL.revokeObjectURL(u);}
+}
+grClockToggle.onclick=async()=>{
+ if(!grClockIsHere()||grClockBlocked()||grClockPhase==='checking')return;
+ if(grClockStart!==null){
+   grClockStart=null;grClockStatus('paused','Clock hands paused.');return;
+ }
+ const pair=current,epoch=++grClockEpoch;
+ let time=grClockTime;
+ try{
+  if(!grClockLease){
+   const ac=new AbortController();grClockAbort=ac;
+   grClockStatus('checking','Checking the original clock-hand meshes and pivot.');
+   const {prepareGarageRightNewClockHands}=await grabGRClockHands(ac.signal);
+   if(epoch!==grClockEpoch||pair!==current||!grClockIsHere()||grClockBlocked())return;
+   const lease=await prepareGarageRightNewClockHands({T,assembly:pair,manifest,animation,
+     sceneSha:map.sceneSHA256,fallbackSha:map.byWall['garage-right']?.fallback?.sha256,cameraOff:state.result?.cameraOff,signal:ac.signal});
+   if(epoch!==grClockEpoch||pair!==current||!grClockIsHere()||grClockBlocked()){lease.dispose();return;}
+   grClockLease=lease;grClockAbort=null;time=0;
+  }
+  if(grClockPhase!=='paused')check(grClockLease.activate({reducedMotion:grReduced.matches,hidden:document.hidden}),'Clock hands not available');
+  grClockTime=time;grClockStart=performance.now()-time*1000;
+  grClockStatus('playing','New clock-hand motion at real clock speed.');dirty=true;
+ }catch(e){
+  if(epoch!==grClockEpoch||pair!==current)return;
+  releaseGRClockHands();grClockStatus('held','Clock hands could not be verified. Left in their original position.');
+  state.log('gr-clock-hands-held',String(e.message||e));
+ }
+};
+grClockResetButton.onclick=()=>resetGRClockHands();
+function tickGRClockHands(now){
+ if(grClockStart===null||!grClockLease)return;
+ if(!grClockIsHere()||grClockBlocked()){resetGRClockHands('Clock hands are stopped while reduced motion is on or the page is hidden.');return;}
+ try{
+  grClockTime=Math.max(grClockTime,(now-grClockStart)/1000);
+  check(grClockLease.sample(grClockTime),'Clock hand playback could not continue');dirty=true;
+  if(state.grClockHands)state.grClockHands.elapsed=grClockTime; // diagnostics only; do not repeat the live-region announcement
+ }catch(e){
+  releaseGRClockHands();grClockStatus('held','Clock hands are held at their original position.');dirty=true;
+  state.log('gr-clock-hands-held',String(e.message||e));
+ }
+}
+function grClockEnvironment(){
+ if(!grClockIsHere())return;
+ if(grClockBlocked())resetGRClockHands('Clock hands are stopped while reduced motion is on or the page is hidden.');
+ else if(grClockPhase==='off')grClockStatus('off','Clock hands are off. Play to start them at real clock speed.');
+}
+grReduced.addEventListener('change',grClockEnvironment);
+document.addEventListener('visibilitychange',grClockEnvironment);
+canvas.addEventListener('webglcontextlost',releaseGRClockHands);
+
+
 grReduced.addEventListener('change',garageRightEnvironment);
 document.addEventListener('visibilitychange',garageRightEnvironment);
 function drivewayEnvironment(){if(state.wallId==='driveway'&&current&&!navigating)restoreDriveway();}
@@ -920,7 +1107,7 @@ document.addEventListener('visibilitychange',narrowEnvironment);
 btn.reset.onclick=()=>{
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
- else if(state.wallId==='garage-right'){cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();}
+ else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();resetGRClockHands();}
  else{stop();current?.reset();dirty=true;}
 };
 select.onchange=()=>{
@@ -930,7 +1117,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;stop();releaseDriveway();releaseGarageRight82();dropGarageRightGears();lock(true);select.disabled=true;
+     navigating=true;stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -940,7 +1127,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;loadAttempt?.abort();dropNarrowCenter();dropNarrowCompletion();stop();
- try{releaseDriveway();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
