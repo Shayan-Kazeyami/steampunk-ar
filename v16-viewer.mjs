@@ -438,6 +438,88 @@ grSparkUI.toggle.onclick=()=>{
 
 
 // Independent opt-in Garage Right glow. Nothing is imported or requested by initial wall loading.
+const grOpticsUI={button:$('#gr-optics-toggle'),note:$('#gr-optics-note')};
+const grOpticsLocal='./garage-right-v16/one-pass-optics/';
+const grOpticsModulePin='3e32599ecd0e1b3c51ffa49d2abf9c0aeb57c2ae2110e3136c45c5df98c232b3',grOpticsRegistryPin='29273d0feb4414ecc1b06e00cfb93134ef5ed2950ce82ca208ad96f8f3de260a';
+let grOpticsLease=null,grOpticsAttempt=null,grOpticsHold=null,grOpticsSignedCurve=null;
+function renderGrOpticsUI(){
+ const show=Boolean(grBlinkAllowed());
+ const phase=grOpticsLease?'on':grOpticsAttempt?'loading':grOpticsHold?'held':'off';
+ grOpticsUI.button.hidden=!show;grOpticsUI.button.disabled=!show||phase==='loading';
+ grOpticsUI.button.textContent=phase==='on'?'Use original glass':phase==='loading'?'Loading one-pass glass…':'Try one-pass glass';
+ grOpticsUI.button.setAttribute('aria-pressed',String(phase==='on'));
+ grOpticsUI.note.hidden=!show||phase==='off';
+ grOpticsUI.note.textContent=phase==='on'?'One-pass glass review. The signed blink uses the same glass draw.':
+   phase==='loading'?'Checking the original glass maps.':phase==='held'?'One-pass glass was not applied. The original glass is unchanged.':'';
+ if(show)state.grOnePassOptics={phase,paneCount:phase==='on'?16:0,reviewOnly:true};
+ else delete state.grOnePassOptics;
+}
+function retireOrResetGrOptics(){
+ grOpticsAttempt?.abort();grOpticsAttempt=null;grOpticsHold=null;
+ const lease=grOpticsLease;grOpticsLease=null;
+ try{lease?.dispose();}catch(e){state.log('gr-optics-cleanup',String(e.message||e));}
+ if(lease)dirty=true;
+ renderGrOpticsUI();
+}
+function blinkIntentForOptics(){
+ return {wanted:Boolean(grBlinkController||grBlinkAttempt),epoch:grBlinkStart};
+}
+function resumeBlinkForOptics(intent){
+ if(intent?.wanted&&!grReduced.matches&&!document.hidden)void startGarageRightWindowBlink(intent.epoch);
+}
+async function switchGarageRightOptics(){
+ if(!grBlinkAllowed()||grOpticsAttempt)return;
+ if(grOpticsLease){
+  const intent=blinkIntentForOptics();
+  stopGarageRightWindowBlink();
+  retireOrResetGrOptics();
+  resumeBlinkForOptics(intent);
+  return;
+ }
+ grOpticsHold=null;
+ const owner=current,attempt=new AbortController();
+ grOpticsAttempt=attempt;let resume=null,holder=null,now=null;
+ const live=()=>grOpticsAttempt===attempt&&current===owner&&grBlinkAllowed()&&!attempt.signal.aborted;
+ renderGrOpticsUI();
+ try{
+  const assetBase=new URL(grOpticsLocal,import.meta.url);
+  holder=await runSceneStage({label:'Garage Right one-pass glass',budgetMs:18000,signal:attempt.signal,
+    work:async()=>{
+     const url=new URL('gr-optics.mjs',assetBase);
+     const b=await fetch(url,{signal:attempt.signal,cache:'no-store',redirect:'error'});
+     check(b.ok&&/javascript|ecmascript/i.test(b.headers.get('content-type')||''),'One-pass glass module unavailable');
+     const source=await b.arrayBuffer();
+     check(hex(await crypto.subtle.digest('SHA-256',source))===grOpticsModulePin,'One-pass glass module changed');
+     const blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+     try{
+      const {installOriginalPaneLook}=await import(blob);
+      if(!live())throw new DOMException('One-pass glass selection changed','AbortError');
+      const items=Array.from({length:16},(_,j)=>{
+       const id='n'+(229+j),host=owner.nodes.get(id),o=host?.children.find(q=>q.isMesh);
+       if(!o)throw Error('Signed aperture missing: '+id);
+       return {id,host,o,g:o.geometry,mat:o.material};
+      });
+      return await installOriginalPaneLook({T,anchor:owner.anchor,items,auth:reviewReceipt.sceneSHA256,
+          assetBase,metaSHA:grOpticsRegistryPin,signal:attempt.signal,stillCurrent:live,
+          beforeCommit(){if(!live())throw new DOMException('One-pass glass selection changed','AbortError');
+            resume=blinkIntentForOptics();
+            const gain=Number.isFinite(resume.epoch)&&grOpticsSignedCurve?grOpticsSignedCurve(Math.max(0,(performance.now()-resume.epoch)/1000))/3:1;
+            stopGarageRightWindowBlink();return gain;}});
+     }finally{URL.revokeObjectURL(blob);}
+    },releaseLate:disposeLease,onCleanupError:e=>state.log('gr-optics-cleanup',String(e.message||e))});
+  if(!live()){holder.dispose();return;}
+  grOpticsLease=holder;holder=null;grOpticsAttempt=null;dirty=true;
+  grBlinkStatus('off');resumeBlinkForOptics(resume);
+ }catch(e){
+  holder?.dispose();
+  if(grOpticsAttempt!==attempt)return;
+  grOpticsAttempt=null;grOpticsHold=true;
+  state.log('gr-optics-held',String(e.message||e));resumeBlinkForOptics(resume);
+ }finally{renderGrOpticsUI();}
+}
+grOpticsUI.button.onclick=()=>void switchGarageRightOptics();
+
+
 const grBlinkUI={button:$('#gr-blink-toggle'),note:$('#gr-blink-note')};
 const grBlinkFallback='81e32cbcb31831befe26d8b0546f2e806ab79d5b2fb2e73fd57f493a1d8d7e3a';
 const grBlinkPath='./garage-right-v16/window-blink/gr-exact-window-mask-one-draw.mjs';
@@ -454,8 +536,9 @@ function grBlinkStatus(phase,note='Optional camera-off window blink.'){
  grBlinkUI.button.setAttribute('aria-pressed',String(phase==='on'));
  grBlinkUI.note.hidden=!show||!(phase==='loading'||phase==='held');
  grBlinkUI.note.textContent=note;
- if(show)state.grWindowBlink={phase,paneCount:phase==='on'?16:0};
+ if(show)state.grWindowBlink={phase,paneCount:phase==='on'?16:0,mode:grOpticsLease?'one-pass-gain':'original-overlay'};
  else delete state.grWindowBlink;
+ renderGrOpticsUI();
 }
 function stopGarageRightWindowBlink(retire=false){
  const active=grBlinkController;
@@ -465,24 +548,29 @@ function stopGarageRightWindowBlink(retire=false){
   try{active.dispose();}catch(e){state.log('gr-window-blink-dispose',String(e.message||e));}
   dirty=true;
  }
+ if(retire)retireOrResetGrOptics();
  grBlinkStatus('off');
 }
-async function startGarageRightWindowBlink(){
+async function startGarageRightWindowBlink(resumeFrom=null){
  if(!grBlinkAllowed()||grReduced.matches||document.hidden||grBlinkController||grBlinkAttempt)return;
- const pair=current,attempt=new AbortController();grBlinkAttempt=attempt;
+ const pair=current,optics=grOpticsLease,attempt=new AbortController();grBlinkAttempt=attempt;
  const actualHash=map.byWall['garage-right'].fallback.sha256;
- const canUse=()=>grBlinkAttempt===attempt&&current===pair&&grBlinkAllowed()&&!grReduced.matches&&!document.hidden&&!attempt.signal.aborted;
+ const canUse=()=>grBlinkAttempt===attempt&&current===pair&&grOpticsLease===optics&&grBlinkAllowed()&&!grReduced.matches&&!document.hidden&&!attempt.signal.aborted;
  grBlinkStatus('loading','Checking original window-light cue…');
  try{
   const candidate=await runSceneStage({label:'Optional Garage Right window blink',budgetMs:18000,signal:attempt.signal,
     work:async()=>{
-     const {mountGarageRightOriginalWindowMask}=await import(grBlinkPath);
+     const {mountGarageRightOriginalWindowMask,signedWindowIntensity}=await import(grBlinkPath);
      if(!canUse())throw new DOMException('Window blink selection changed','AbortError');
+     grOpticsSignedCurve=signedWindowIntensity;
+     if(optics)return Object.freeze({step(t){const f=signedWindowIntensity(t);optics.setSignedGain(f/3);return f;},dispose(){optics.setSignedGain(1);}});
      return await mountGarageRightOriginalWindowMask({T,assembly:pair,wallId:'garage-right',
        sceneSHA:reviewReceipt.sceneSHA256,fallbackSHA:actualHash,signal:attempt.signal});
     },releaseLate:disposeLease,onCleanupError:e=>state.log('gr-window-blink-dispose',String(e.message||e))});
   if(!canUse()){candidate.dispose();return;}
-  grBlinkController=candidate;grBlinkStart=performance.now();grBlinkAttempt=null;grBlinkStatus('on');dirty=true;
+  grBlinkController=candidate;grBlinkStart=Number.isFinite(resumeFrom)?resumeFrom:performance.now();
+  if(optics)candidate.step(Math.max(0,(performance.now()-grBlinkStart)/1000));
+  grBlinkAttempt=null;grBlinkStatus('on');dirty=true;
  }catch(e){
   if(grBlinkAttempt!==attempt)return;
   stopGarageRightWindowBlink();grBlinkStatus('held','Window blink unavailable. The existing glass is unchanged.');
@@ -511,6 +599,47 @@ const grMotionStatus=(phase,message)=>{
  state.grMotion={phase,message,wall:state.wallId,continuous:grGear?[...grGear.nodes]:[],
    exclusiveClipIds:grGear?['a0','a1']:[]};
 };
+// The verified pair still owns the first paint and shares its clock with any
+// cleared gear installed after a successful camera-free Garage Right frame.
+const wantsClearedGarageGears=new URLSearchParams(location.search).get('grGearReview')!=='off';
+const clearedGarageGearsSHA='1e94d6a12f4ed77135802a4b47c807de244f4dbcf1542b63b258490399766d64';
+let clearedGarageGearsModule=null;
+function withClearedGarageGears(primary,assembly){
+ if(!wantsClearedGarageGears||map.variant!=='compact')return primary;
+ let extra=null,closed=false,attempted=false;
+ return Object.freeze({
+  get nodes(){return extra?[...primary.nodes,...extra.nodes]:primary.nodes;},
+  prepareExtra(stillHere){
+   if(closed||attempted||extra)return;
+   attempted=true;
+   clearedGarageGearsModule??=fetch('./garage-right-v16/gr-additional-cleared-gears.mjs?v=cleared-r1',{cache:'no-store',signal:AbortSignal.timeout(6300)}).then(async response=>{
+    check(response.ok&&/javascript|ecmascript/i.test(response.headers.get('content-type')||''),'Cleared gear module did not load');
+    const raw=await response.arrayBuffer();
+    check(hex(await crypto.subtle.digest('SHA-256',raw))===clearedGarageGearsSHA,'Cleared gear module hash changed');
+    const ref=URL.createObjectURL(new Blob([raw],{type:'application/javascript'}));
+    try{return await import(ref);}finally{URL.revokeObjectURL(ref);}
+   }).catch(e=>{clearedGarageGearsModule=null;throw e;});
+   void clearedGarageGearsModule.then(({mountGarageRightExtraGears})=>{
+    if(closed)return;
+    if(!stillHere()){attempted=false;return;}
+    extra=mountGarageRightExtraGears({T,assembly,manifest,signedSceneSHA:reviewReceipt.sceneSHA256,compactPins:map.byWall['garage-right'],cameraOff:true});
+    dirty=true;
+    updateGarageRightControls();
+   }).catch(e=>{
+    if(!closed)state.log('gr-extra-gears-held',String(e.message||e));
+   });
+  },
+  sample(t){extra?.sample(t);return primary.sample(t);},
+  reset(){try{extra?.reset();}finally{primary.reset();}},
+  dispose(){if(closed)return;closed=true;try{extra?.dispose();}finally{primary.dispose();}},
+ });
+}
+function warmClearedGarageGearMotion(){
+ if(state.wallId!=='garage-right'||state.phase!=='ready'||!(state.draws>0&&state.renderedTriangles>0)||grReduced.matches||document.hidden)return;
+ const a=current,owner=grGear;
+ owner?.prepareExtra?.(()=>a!==null&&current===a&&grGear===owner&&!navigating&&!grReduced.matches&&!document.hidden);
+}
+
 async function garageRightGears(pair,wallId,assertLatest){
  if(wallId!=='garage-right')return null;
  try{
@@ -521,8 +650,9 @@ async function garageRightGears(pair,wallId,assertLatest){
   const [{mountPass10GarageRightCogs},packet]=await grGearDependency;
   assertLatest();
   pair.reset();
-  return mountPass10GarageRightCogs({T,assembly:pair,manifest,verifiedManifestSHA256:reviewReceipt.sceneSHA256,packet,
+  const signed=mountPass10GarageRightCogs({T,assembly:pair,manifest,verifiedManifestSHA256:reviewReceipt.sceneSHA256,packet,
    wallId,exclusiveClipIds:['a0','a1']});
+  return withClearedGarageGears(signed,pair);
  }catch(e){
   state.log('gr-gear-held',String(e.message||e),{wall:wallId});
   return null;
@@ -535,15 +665,17 @@ function updateGarageRightControls(){
  if(block){grMotionStatus('reduced-or-hidden','Garage Right motion is off while reduced motion is on or the tab is hidden.');return;}
  if(!grGear){grMotionStatus('fallback','Continuous Garage Right gears are unavailable. Stock player kept.');return;}
  const active=clipStart!==null;
+ const gearNote=grGear.nodes.length===5?'Five (two signed, three cleared)':'Two signed';
  grMotionStatus(active?'playing':clipT>0?'paused':'ready',active?
- (grSteam?'Two continuous gears are playing. The two gauges follow the WIP steam trial.':'Two continuous gears are playing. Existing authored gauge tracks are unchanged.'):
- 'Two verified continuous gears are available.');
+ (grSteam?gearNote+' gears are playing. The two gauges follow the WIP steam trial.':gearNote+' gears are playing. Existing authored gauge tracks are unchanged.'):
+ gearNote+' gears are available.');
 }
 function dropGarageRightGears(){
  grPending=null;grGear?.dispose();grGear=null;
  grMotionNote.hidden=true;delete state.grMotion;
 }
 function afterGarageRightPaint(now){
+ warmClearedGarageGearMotion();
  if(!grPending)return;
  if(grPending.pair!==current||grReduced.matches||document.hidden){grPending=null;return;}
  if(!grPending.shown){grPending.shown=true;return;}
@@ -650,7 +782,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseSideFx(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -716,6 +848,100 @@ async function showWip(){
    writeWipState('error','Stock kept · WIP unavailable: '+String(e.message||e));
  }finally{if(wipJob===controller)wipJob=null;}
 }
+
+// Exactly eight retained camera-off cues. Rebound/WIP contacts are not in this package.
+const sideFxUI={panel:$('#side-effects-controls'),button:$('#side-effects-toggle'),note:$('#side-effects-note')};
+const sideFxWalls=Object.freeze({
+ 'left-side':'4 original lamp cues',
+ 'right-side':'3 original lamp cues and 1 steam plume'
+});
+const sideFxBlocked=()=>grReduced.matches||document.hidden;
+const sideFxHere=()=>Boolean(current&&ownSideFxWall()&&state.phase==='ready'&&!navigating&&!wantStock);
+const ownSideFxWall=()=>Object.hasOwn(sideFxWalls,state.wallId);
+let sideFxLease=null,sideFxVisit=null,sideFxLoad=null,sideFxPackage=null;
+let sideFxAt=null,sideFxReadback=null,sideFxPendingPair=null;
+function sideFxStatus(phase){
+ const shown=sideFxHere(),blocked=sideFxBlocked();
+ sideFxUI.panel.hidden=!shown;
+ sideFxUI.button.disabled=!shown||blocked;
+ sideFxUI.button.textContent=phase==='on'?'Stop side effects':phase==='loading'?'Cancel side effects':'Play side effects';
+ sideFxUI.button.setAttribute('aria-pressed',String(phase==='on'));
+ if(!shown){delete state.sideEffects;return;}
+ const description=blocked?'Side effects are off while reduced motion is on or the tab is hidden.':
+  phase==='loading'?'Checking the original side effects.':
+  phase==='held'?'Side effects did not pass their source check. Stock wall kept.':
+  (phase==='on'?'On: ':'Available: ')+sideFxWalls[state.wallId]+'.';
+ sideFxUI.note.textContent=description;
+ state.sideEffects={phase,wall:state.wallId,activeCues:sideFxLease?[...sideFxLease.cues]:[],cameraOff:true};
+}
+function releaseSideFx(hide=false){
+ sideFxPendingPair=null;sideFxVisit=null;sideFxLoad=null;sideFxAt=null;sideFxReadback=null;
+ const lease=sideFxLease;sideFxLease=null;
+ if(lease){try{lease.dispose();}catch(e){state.log('side-effects-cleanup-warning',String(e.message||e));}dirty=true;}
+ if(hide){sideFxUI.panel.hidden=true;sideFxUI.button.disabled=true;delete state.sideEffects;}
+ else sideFxStatus('off');
+}
+async function startSideFx(){
+ if(!sideFxHere()||sideFxBlocked()||sideFxLease||sideFxLoad)return;
+ const a=current,w=state.wallId,claim={};sideFxVisit=sideFxLoad=claim;
+ sideFxStatus('loading');
+ let lease=null;
+ try{
+  sideFxPackage??=Promise.all([
+   fetch('./side-effects-v16/retained-side-fx.mjs',{cache:'no-store',signal:AbortSignal.timeout(8500)}).then(async r=>{
+    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Signed side module did not load');
+    const b=await r.arrayBuffer();
+    check(hex(await crypto.subtle.digest('SHA-256',b))==='909125f0e2cf13e33ace29759b8949e600d5930f59f76b8465381bea84250ba1','Signed side module hash changed');
+    const URLRef=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));
+    try{return await import(URLRef);}finally{URL.revokeObjectURL(URLRef);}
+   }),
+   readJSON('./side-effects-v16/retained-side-receivers.json','ed8f4a35553e0c5f7e5b7f28e46db865d5f689245eec2757f4297a0041071a2b')
+  ]).catch(e=>{sideFxPackage=null;throw e;});
+  const [{mountSideFx},registry]=await sideFxPackage;
+  if(sideFxVisit!==claim||a!==current||!sideFxHere()||sideFxBlocked())return;
+  lease=mountSideFx(T,a,registry,{wall:w,variant:map.variant,observedV16Digest:reviewReceipt.sceneSHA256,
+   expectedBankDigests:Object.fromEntries(Object.entries(map.byWall[w]).map(([k,r])=>[k,r.sha256])),
+   space:'camera-off-preview'});
+  lease.startTimeline();sideFxLease=lease;lease=null;sideFxAt=null;sideFxReadback=null;dirty=true;
+  sideFxStatus('on');
+ }catch(e){
+  lease?.dispose();
+  if(sideFxVisit===claim&&current===a){
+   releaseSideFx();sideFxStatus('held');state.log('side-effects-held',String(e.message||e),{wall:w});
+  }
+ }finally{if(sideFxLoad===claim)sideFxLoad=null;}
+}
+function afterSideFxPaint(){
+ if(!sideFxPendingPair)return;
+ const visit=sideFxPendingPair;sideFxPendingPair=null;
+ if(visit===current&&sideFxHere()&&!sideFxBlocked())void startSideFx();
+}
+function tickSideFx(now){
+ if(!sideFxLease)return;
+ if(!sideFxHere()||sideFxBlocked()){releaseSideFx();return;}
+ try{
+  sideFxAt??=now;
+  const report=sideFxLease.seek(Math.max(0,(now-sideFxAt)*.001)), previous=sideFxReadback;
+  // Live particle positions always need a new frame, including the frame that removes the last particle.
+  if(!previous||report.particles?.steam||previous.particles?.steam||
+     Object.keys(report.lamps).some(k=>report.lamps[k].strength!==previous.lamps[k]?.strength))dirty=true;
+  sideFxReadback=report;state.sideEffects.readback=report;
+ }catch(e){
+  releaseSideFx();sideFxStatus('held');state.log('side-effects-held',String(e.message||e),{wall:state.wallId});
+ }
+}
+function sideFxEnvironment(){
+ if(!sideFxHere())return;
+ if(sideFxBlocked())releaseSideFx();
+ else if(!sideFxLease&&!sideFxLoad)sideFxStatus('off');
+}
+sideFxUI.button.onclick=()=>{
+ sideFxPendingPair=null;
+ if(sideFxLease||sideFxLoad)releaseSideFx();else void startSideFx();
+};
+grReduced.addEventListener('change',sideFxEnvironment);
+document.addEventListener('visibilitychange',sideFxEnvironment);
+
 function boundsFor(obj){
  box=new T.Box3().setFromObject(obj);check(!box.isEmpty(),'Decoded geometry is empty');
  box.getCenter(focus);box.getSize(size);
@@ -760,13 +986,13 @@ function refresh(now){
  }
  advanceSteam(now);advanceGarageRightSparks(now);
  advanceGarageRightWindowBlink(now);
- tickGRClockHands(now);
+ tickGRClockHands(now);tickSideFx(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);afterGarageRightPaint(now);
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);afterGarageRightPaint(now);afterSideFxPaint();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
@@ -824,7 +1050,7 @@ async function selectWall(wall){
  try{
   while(queued){
    const {id,generation:start}=queued;queued=null;
-   dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseSideFx(true);clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
@@ -933,6 +1159,7 @@ async function selectWall(wall){
     state.loadStage={wall:id,key:'ready',stockReview:wantStock&&id==='garage-right'};
     banner('ready',label+(wantStock&&id==='garage-right'?' stock 3D loaded':' loaded'));
     updateNarrowCompletion();
+    if(sideFxHere()){sideFxStatus('off');if(!sideFxBlocked())sideFxPendingPair=current;}
     if(id==='driveway')restoreDriveway();
     if(id==='garage-right'){
       if(wantStock)gr82Status('stock','Stock 3D fallback. The 82 reviewed materials, backwall restoration and continuous gear and sparks overrides are not applied.');
@@ -944,6 +1171,7 @@ async function selectWall(wall){
     }
    }catch(e){
      attempt.abort(e);
+     if(current===pair&&ownSideFxWall())releaseSideFx(true);
      if(pair&&current!==pair){
       for(const x of [clipInsetController,darkController,rimController,centerController,narrowController,dwController,eightyTwo,grController,pair])try{disposeLease(x);}catch(err){state.log('attempt-cleanup-error',String(err));}
      }
@@ -1107,8 +1335,8 @@ document.addEventListener('visibilitychange',narrowEnvironment);
 btn.reset.onclick=()=>{
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
- else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();resetGRClockHands();}
- else{stop();current?.reset();dirty=true;}
+ else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
+ else{releaseSideFx();stop();current?.reset();dirty=true;}
 };
 select.onchange=()=>{
  if(map?.variant==='exact'){
@@ -1117,7 +1345,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();lock(true);select.disabled=true;
+     navigating=true;stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseSideFx(true);lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -1127,7 +1355,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;loadAttempt?.abort();dropNarrowCenter();dropNarrowCompletion();stop();
- try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseSideFx(true);clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

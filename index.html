@@ -40,6 +40,10 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="play" type="button" disabled>Play motion</button><button id="reset" type="button" disabled>Reset motion</button>
     </div>
   </div>
+  <section id="side-effects-controls" class="wip-panel" aria-label="Side wall effects" hidden>
+    <div class="wip-copy"><p id="side-effects-note" role="status">Original side wall effects are available.</p></div>
+    <div class="buttonset"><button id="side-effects-toggle" type="button" aria-pressed="false" aria-describedby="side-effects-note" disabled>Play side effects</button></div>
+  </section>
   <section class="wip-panel" id="wip-panel" aria-label="Optional material review" hidden>
     <div class="wip-copy"><p class="eyebrow">WB11 R3 / Weathered Bronze</p><p id="wip-state" role="status" aria-live="polite">Stock material</p></div>
     <div class="buttonset wip-buttons">
@@ -54,11 +58,13 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
       <button id="gr-steam-play" type="button" hidden aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
       <button id="gr-blink-toggle" type="button" aria-pressed="false" aria-describedby="gr-blink-note" title="Original Garage Right window-light timing; existing glass stays in place" hidden disabled>Blink windows</button>
+       <button id="gr-optics-toggle" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-optics-note">Try one-pass glass</button>
     </div>
     <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
     <p id="gr-spark-note" role="status">Sparks are off.</p>
     <p id="gr-steam-note" role="status" hidden>Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
     <span id="gr-blink-note" role="status" hidden>Optional camera-off window blink.</span>
+     <span id="gr-optics-note" role="status" hidden>Camera-off one-pass glass review.</span>
   </section>
   <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
     <dl class="stats-grid">
@@ -90,6 +96,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=gr-postpaint-steam-clock-and-tempo-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=five-optics-side-exact-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>
