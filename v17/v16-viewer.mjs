@@ -1516,6 +1516,7 @@ function warmGRSatin(){
 }
 
 function afterGarageRightPaint(now){
+ warmDwUpperCornerStuds();
  warmDwRed();
  warmGRSatin();
  warmGLUpperGap();warmGRUpperSupports();
@@ -3574,7 +3575,35 @@ function dwTubeFinishStatus(phase='stock'){
  state.drivewaySharedTubeFinish={phase,...dwTubeHandle?.status(),phase};
  if(phase==='on')warmDwTeeShell();
 }
+const dwUpperCornerStudsWanted=new URLSearchParams(location.search).get('dwUpperStudFinish')!=='stock';
+let dwUpperCornerStudsJob=null,dwUpperCornerStudsLease=null,dwUpperCornerStudsHeld=null;
+function releaseDwUpperCornerStuds(){
+ dwUpperCornerStudsJob?.abort();dwUpperCornerStudsJob=null;dwUpperCornerStudsHeld=null;
+ const h=dwUpperCornerStudsLease;dwUpperCornerStudsLease=null;
+ h?.dispose();if(h)dirty=true;delete state.drivewayUpperCornerStuds;
+}
+function warmDwUpperCornerStuds(){
+ if(!dwUpperCornerStudsWanted||!dwTubeHere()||!dwTubeHandle||state.drivewaySharedTubeFinish?.phase!=='on'||
+   dwUpperCornerStudsJob||dwUpperCornerStudsLease||dwUpperCornerStudsHeld===current)return;
+ const a=current,g=generation,j=new AbortController();dwUpperCornerStudsJob=j;
+ const isCurrent=()=>a===current&&g===generation&&dwTubeHere()&&dwTubeHandle&&!j.signal.aborted&&dwUpperCornerStudsJob===j;
+ void(async()=>{let h;
+  try{
+   const r=await fetch(new URL('./driveway-v16/driveway-upper-corner-studs.mjs',import.meta.url),{cache:'no-store',redirect:'error',signal:AbortSignal.any([j.signal,AbortSignal.timeout(6500)])});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Upper stud module missing');
+   const b=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',b))==='70fff0891574e7a6a9d38937176dd3d08b6433940c995fca27953bdf5c323285','Upper stud module bytes changed');
+   if(!isCurrent())return;
+   const u=URL.createObjectURL(new Blob([b],{type:'application/javascript'}));let m;
+   try{m=await import(u);}finally{URL.revokeObjectURL(u);}
+   h=await m.prepareDrivewayUpperCornerFittings({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankPins:map.byWall.driveway,cameraOff:true,isCurrent});
+   if(!isCurrent())return;state.drivewayUpperCornerStuds={phase:'on',...h.set(true)};dwUpperCornerStudsLease=h;h=null;dirty=true;
+  }catch(e){if(isCurrent()){dwUpperCornerStudsHeld=a;state.drivewayUpperCornerStuds={phase:'held'};state.log('driveway-upper-studs-held',String(e.message||e));}}
+  finally{h?.dispose();if(dwUpperCornerStudsJob===j)dwUpperCornerStudsJob=null;}
+ })();
+}
+
 function releaseDwTubeFinish(hide=false){
+ releaseDwUpperCornerStuds();
  dropDwTeeShell();
  const job=dwTubeJob;dwTubeJob=null;job?.abort();
  const t=dwTubeHandle;dwTubeHandle=null;

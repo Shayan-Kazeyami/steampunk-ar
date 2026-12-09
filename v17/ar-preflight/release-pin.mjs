@@ -1,1 +1,1 @@
-export const manifestPin="2b2fe47f9bb1668d1179cf25d95a015e1115e6d890f7e0b4766f9f1e4db12bc1";
+export const manifestPin="e73ae04d6ad8d1406d00746e2fdbcd2429a6d9c2aa0c07202aa8a745c9ccd5aa";
