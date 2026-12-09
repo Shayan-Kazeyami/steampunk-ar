@@ -120,6 +120,8 @@ if(navigator.mediaDevices?.getUserMedia){
   <section id="gr82" class="controls" aria-label="Garage Right materials and effects" hidden>
     <div class="buttonset">
       <button id="gr82-toggle" type="button" aria-pressed="false" aria-describedby="gr82-note" disabled>Restore stock materials</button>
+      <button id="gr-ivory-face" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-ivory-face-note">Use signed ivory face</button>
+      <button id="gr-valve-sleeves" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-valve-sleeves-note">Use Bronze B sleeves</button>
       <button id="gr-marked-toggle" type="button" hidden aria-pressed="false" aria-describedby="gr-marked-note" disabled>Show 21 restored finishes</button>
       <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
       <button id="gr-wheel-review" type="button" aria-pressed="false" aria-describedby="gr-wheel-note" hidden disabled>Review valve wheels</button>
@@ -129,6 +131,8 @@ if(navigator.mediaDevices?.getUserMedia){
        <button id="gr-optics-toggle" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-optics-note">Try one-pass glass</button>
     </div>
     <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
+    <p id="gr-ivory-face-note" role="status" hidden>Original copper face shown.</p>
+    <p id="gr-valve-sleeves-note" role="status" hidden>Previous fixed sleeve finishes shown.</p>
     <p id="gr-marked-note" role="status" hidden></p>
     <p id="gr-spark-note" role="status">Sparks are off.</p>
     <p id="gr-wheel-note" role="status" hidden></p>
@@ -167,6 +171,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=v16-verified-autoplay-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=v16-material-defaults-and-clock-hands-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>

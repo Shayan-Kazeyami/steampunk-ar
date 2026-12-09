@@ -202,6 +202,7 @@ function markedStatus(){
  state.grMarkedBronze={...grMarkedReport,phase,active:Boolean(grMarkedBronze),cameraOff:true};
 }
 function releaseMarkedBronze(){
+ releaseGRExtraFinish("sleeves");
  const h=grMarkedBronze;grMarkedBronze=null;grMarkedReport=null;
  if(h){try{h.dispose();}catch(e){state.log('gr-marked-cleanup',String(e.message||e));}dirty=true;}
  grMarkedUI.button.hidden=true;grMarkedUI.button.disabled=true;grMarkedUI.note.hidden=true;delete state.grMarkedBronze;
@@ -222,7 +223,7 @@ async function prepareMarkedBronzeLease(pair,signal){
 }
 grMarkedUI.button.onclick=()=>{
  if(!current||state.phase!=='ready'||state.wallId!=='garage-right'||!gr82Active||wantStock)return;
- if(grMarkedBronze){markedChoice(false);releaseMarkedBronze();markedStatus();}
+ if(grMarkedBronze){markedChoice(false);releaseMarkedBronze();markedStatus();grExtraFinishStatus();}
  else{
   markedChoice(true);
   // A fresh load captures the untouched n425 Bronze B before the signed 82 lease.
@@ -410,6 +411,7 @@ function atGarageRightRest(doNow,restorePose=true){
  }
 }
 function releaseGarageRight82(){
+ dropGRExtraFinishes();
  releaseCenterDepth(true);
  releaseWheelReview(true);
  releaseMarkedBronze();
@@ -421,6 +423,7 @@ function releaseGarageRight82(){
 }
 gr82.button.onclick=()=>{
  if(!gr82Controller||!current||state.wallId!=='garage-right')return;
+ for(const kind of Object.keys(grExtraFinishState))releaseGRExtraFinish(kind);
  releaseCenterDepth();
  const h=gr82Controller,active=!gr82Active,wasWanted=grSparkWanted;
  releaseWheelReview();
@@ -439,7 +442,7 @@ gr82.button.onclick=()=>{
   const a=atGarageRightRest(()=>h.set(active));
   check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
   gr82Active=active;gr82Status(active?'on':'stock',active?(h.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Stock materials restored.');
-  labelSteam();markedStatus();wheelReviewStatus();centerDepthStatus();
+  labelSteam();markedStatus();wheelReviewStatus();centerDepthStatus();grExtraFinishStatus();
   if(wasWanted&&!grReduced.matches&&!document.hidden)void startGarageRightSparks();
  }catch(err){
   releaseGarageRight82();centerDepthStatus();gr82Status('held','Screenshot restore unavailable. Stock materials kept.');markedStatus();
@@ -887,6 +890,7 @@ function dropGarageRightGears(){
  grMotionNote.hidden=true;delete state.grMotion;
 }
 function afterGarageRightPaint(now){
+ afterGRExtraFinishFirstPaint();
  warmGarageLeftOpenFrame();warmGLWheel09();
  warmGarageLeftSeats();
  warmClearedGarageGearMotion();
@@ -1454,8 +1458,39 @@ async function maybeHouseSeam(){
 hsUI.toggle.onclick=()=>{if(!hsHere())return;if(hsLease){hsWanted=false;releaseHouseSeam();}else{hsWanted=true;void maybeHouseSeam();}};
 
 
+const hcWanted=new URLSearchParams(location.search).get('houseCornerFinish')!=='stock';
+const hcPath='./house-material-review/house-g036-finish.mjs';
+const hcPin='7b19847e1a51619a0d27dd3c7f4ac2d0d2cfa6eefe2d17029281de034a006385';
+let hcLease=null,hcJob=null,hcHeld=null;
+function releaseHouseCornerFinish(){
+ const j=hcJob;hcJob=null;j?.abort();const h=hcLease;hcLease=null;hcHeld=null;delete state.houseCornerFinish;
+ try{h?.dispose();}catch(e){state.log('house-corner-finish-cleanup',String(e.message||e));}
+ if(h)dirty=true;
+}
+function warmHouseCornerFinish(){
+ if(!hcWanted||!hsHere()||hcLease||hcJob||hcHeld===current||!state.renderedTriangles)return;
+ const a=current,g=generation,j=new AbortController();hcJob=j;
+ const still=()=>a===current&&generation===g&&!j.signal.aborted&&hsHere();
+ state.houseCornerFinish={phase:'checking'};
+ void(async()=>{let h;
+  try{
+   const r=await fetch(hcPath,{cache:'no-store',redirect:'error',signal:AbortSignal.any([j.signal,AbortSignal.timeout(7500)])});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'House casting finish module unavailable');
+   const raw=await r.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',raw))===hcPin,'House casting finish module changed');
+   if(!still())return;
+   const u=URL.createObjectURL(new Blob([raw],{type:'application/javascript'}));let mod;
+   try{mod=await import(u);}finally{URL.revokeObjectURL(u);}
+   if(!still())return;
+   h=mod.prepareHouseCornerFinish({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall.house,cameraOff:true,
+    redraw:()=>{dirty=true;},still});
+   if(!still())return;h.set(true);hcLease=h;h=null;state.houseCornerFinish={phase:'on',...hcLease.report()};
+  }catch(e){if(still()){hcHeld=a;state.houseCornerFinish={phase:'held'};state.log('house-corner-finish-held',String(e.message||e));}}
+  finally{h?.dispose();if(hcJob===j)hcJob=null;}
+ })();
+}
+
 const hbUI={panel:$('#house-bronze-panel'),note:$('#house-bronze-note'),toggle:$('#house-bronze-toggle')};
-let hbLease=null,hbJob=null,hbModule=null;
+let hbLease=null,hbJob=null,hbModule=null,hbWanted=true,hbHeld=null;
 function hbStatus(phase='off'){
  if(!hsHere()){hbUI.panel.hidden=true;delete state.houseChamberBronze;return;}
  hbUI.panel.hidden=false;hbUI.toggle.disabled=phase==='checking';
@@ -1465,6 +1500,7 @@ function hbStatus(phase='off'){
  state.houseChamberBronze={phase,...hbLease?.info()};
 }
 function releaseHouseBronze(hide=false){
+ if(hide)releaseHouseCornerFinish();
  const j=hbJob;hbJob=null;j?.abort();const h=hbLease;hbLease=null;h?.dispose();if(h)dirty=true;
  if(hide){hbUI.panel.hidden=true;delete state.houseChamberBronze;}else hbStatus();
 }
@@ -1490,10 +1526,11 @@ async function startHouseBronze(){
   h=await hbModule.prepareHouseChamberBronze({T,assembly:a,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall.house,wallId:'house',cameraOff:true,liveCheck:valid,signal:j.signal});
   if(!valid())return;
   h.install();hbLease=h;h=null;dirty=true;hbStatus('on');
- }catch(e){if(valid()){hbStatus('held');state.log('house-chamber-bronze-held',String(e.message||e));}}
+ }catch(e){if(valid()){hbHeld=a;hbStatus('held');state.log('house-chamber-bronze-held',String(e.message||e));}}
  finally{h?.dispose();if(hbJob===j)hbJob=null;}
 }
-hbUI.toggle.onclick=()=>{if(hbLease)releaseHouseBronze();else void startHouseBronze();};
+hbUI.toggle.onclick=()=>{if(hbLease){hbWanted=false;releaseHouseBronze();}else{hbWanted=true;hbHeld=null;void startHouseBronze();}};
+function maybeDefaultHouseBronze(){if(hbWanted&&hbHeld!==current&&state.renderedTriangles>0&&hsHere())void startHouseBronze();}
 
 const houseHistoryUI=(()=>{
  const panel=document.createElement('section');panel.id='house-history-controls';panel.className='wip-panel';panel.hidden=true;
@@ -1673,6 +1710,7 @@ function startAutoMotion(now,why){
  }
  if(ownSideFxWall())void startSideFx();
  if(w==='garage-right'){
+  if(!grClockManualOff)void startGRClockHands(why);
   grSparkWanted=true;void startGarageRightSparks();
   if(grBlinkAllowed()&&(why==='play'||grBlinkAutoClaim!==current)){
    grBlinkAutoClaim=current;void startGarageRightWindowBlink();
@@ -1697,7 +1735,7 @@ function pauseAutoMotion(now){
  if(state.wallId==='narrow'&&narrowCompletion?.status().phase==='playing')narrowCompletion.toggle(now);
  if(state.wallId==='driveway'&&dw)dwReport('paused');
  if(state.wallId==='garage-right'){
-  endSteam();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();
+  pauseGRClockHands();endSteam();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();
  }
  if(state.wallId==='left-side'&&leftFitLease)leftFitStatus('paused');
  if(ownSideFxWall())releaseSideFx();
@@ -2256,7 +2294,7 @@ function refresh(now){
  if(glOpenFrame&&clipStart===null&&state.glOpenFrameReview.phase==='playing')state.glOpenFrameReview.phase='paused';tickGLWheel09();
   advanceSteam(now);advanceGarageRightSparks(now);
  advanceGarageRightWindowBlink(now);
- tickGRClockHands(now);tickSideFx(now);tickG38Trial(now);tickDwGearTrial(now);tickWheelReview(now);tickDwSteam(now);tickHouseHistory(now);void maybeHouseSeam();
+ tickGRClockHands(now);tickSideFx(now);tickG38Trial(now);tickDwGearTrial(now);tickWheelReview(now);tickDwSteam(now);tickHouseHistory(now);void maybeHouseSeam();maybeDefaultHouseBronze();
  tickNarrowCorners(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  updateNWReviewCamera();
@@ -2266,13 +2304,66 @@ function refresh(now){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
    warmGarageLeftDialPair();
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);afterGarageRightPaint(now);afterSideFxPaint();
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);afterGarageRightPaint(now);afterSideFxPaint();warmHouseCornerFinish();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
 const dwPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const dwURL='./driveway-v16/driveway-cues.mjs';
 const dwHash='b4ee761e4dd24efb0adfdee3981f222f21d7bd84674938eabd0c7d03defc57e8';
+// 42 original UV-less Driveway shells only. Existing authored base finish; no texture, motion or pose change.
+const dwTubeUI=(()=>{
+ const panel=document.createElement('section');panel.id='dw-tube-finish-panel';panel.className='wip-panel';panel.hidden=true;
+ const title=document.createElement('h2');title.className='eyebrow';title.textContent='Driveway tube material';
+ const note=document.createElement('p');note.id='dw-tube-finish-note';note.setAttribute('role','status');
+ const action=document.createElement('button');action.type='button';action.id='dw-tube-finish-toggle';action.setAttribute('aria-describedby',note.id);
+ panel.append(title,note,action);$('#dw-steam-review').before(panel);return {panel,note,action};
+})();
+let dwTubeHandle=null,dwTubeJob=null,dwTubeModule=null;
+let dwTubeWanted=new URL(location.href).searchParams.get('dwTubeFinish')!=='stock';
+const dwTubeHere=()=>Boolean(!navigating&&!wantStock&&current?.stats.wallId==='driveway'&&state.wallId==='driveway'&&state.phase==='ready'&&map?.variant==='compact'&&state.result?.cameraOff===true);
+function dwTubeFinishStatus(phase='stock'){
+ const shown=dwTubeHere();dwTubeUI.panel.hidden=!shown;
+ if(!shown){delete state.drivewaySharedTubeFinish;return;}
+ dwTubeUI.action.textContent=phase==='on'?'Restore previous tube finish':phase==='checking'?'Checking tube material':'Apply Shared Bronze';
+ dwTubeUI.action.disabled=phase==='checking';dwTubeUI.action.setAttribute('aria-pressed',String(phase==='on'));
+ dwTubeUI.note.textContent=phase==='on'?'Shared Bronze on 42 tubes, not the original procedural wear. Other materials are unchanged.':phase==='held'?'Shared Bronze did not validate. Previous tube finish kept.':'Previous tube finish shown. Compare the authored Shared Bronze without moving any parts.';
+ state.drivewaySharedTubeFinish={phase,...dwTubeHandle?.status(),phase};
+}
+function releaseDwTubeFinish(hide=false){
+ const job=dwTubeJob;dwTubeJob=null;job?.abort();
+ const t=dwTubeHandle;dwTubeHandle=null;
+ try{if(t){const r=t.release();if(!r.restored)state.log('dw-tube-bronze-restored-where-owned','A newer finish owned a receiver; it was not overwritten.');dirty=true;}}
+ catch(e){state.log('dw-tube-bronze-cleanup',String(e?.message||e));}
+ if(hide){dwTubeUI.panel.hidden=true;delete state.drivewaySharedTubeFinish;}else dwTubeFinishStatus('stock');
+}
+async function loadDwTubeFinish(signal){
+ if(dwTubeModule)return dwTubeModule;
+ const x=await fetch(new URL('./driveway-v16/driveway-shared-bronze-tubes.mjs',import.meta.url),{cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(5500)])});
+ check(x.ok&&/javascript|ecmascript/i.test(x.headers.get('content-type')||''),'Driveway Shared Bronze material module did not load');
+ const bytes=await x.arrayBuffer();
+ check(hex(await crypto.subtle.digest('SHA-256',bytes))==='330c08dc9f9a1e40d4b3b15c460599bf2d1d0dc93096e59946fae86e7824ce13','Driveway Shared Bronze module SHA changed');
+ signal.throwIfAborted();
+ const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+ try{dwTubeModule=await import(u);signal.throwIfAborted();return dwTubeModule;}finally{URL.revokeObjectURL(u);}
+}
+function mountDwTubeFinish(mod,pair,still){
+ const h=mod.prepareDrivewaySharedBronzeReview({T,scope:'v16-compact-driveway-authored-tube-finish',cameraOff:state.result?.cameraOff,variant:map.variant,
+   assembly:pair,sceneSHA:reviewReceipt.sceneSHA256,bankPins:map.byWall.driveway,isCurrent:still});
+ check(h,'Driveway scope does not own this exact tube material');
+ try{h.apply();dwTubeHandle=h;dirty=true;}catch(e){h.release();throw e;}
+}
+dwTubeUI.action.onclick=async()=>{
+ if(!dwTubeHere()||dwTubeJob)return;
+ if(dwTubeHandle){dwTubeWanted=false;releaseDwTubeFinish();return;}
+ const owner=current,rev=generation,job=new AbortController();dwTubeJob=job;dwTubeWanted=true;dwTubeFinishStatus('checking');
+ const still=()=>!job.signal.aborted&&owner===current&&rev===generation&&dwTubeHere()&&dwTubeWanted;
+ try{const mod=await loadDwTubeFinish(job.signal);if(!still())return;mountDwTubeFinish(mod,owner,still);dwTubeFinishStatus('on');}
+ catch(e){if(still()){dwTubeFinishStatus('held');state.log('driveway-tube-bronze-held',String(e?.message||e));}}
+ finally{if(dwTubeJob===job)dwTubeJob=null;}
+};
+
+
 const dwChoice=new URL(location.href).searchParams.get('dwCue');
 let dw=null,dwPhase='ready',dwDependency=null;
 function dwReport(phase){
@@ -2319,6 +2410,7 @@ function stop(){clipT=0;clipStart=null;setClipLabel('Play motion');}
 async function selectWall(wall){
  clearAutoVisit();offRepeatReview();
   releaseRightPair(true);
+ releaseDwTubeFinish(true);
  releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);
  generation++;loadAttempt?.abort(new DOMException('Wall changed','AbortError'));
  queued={id:wall,generation};
@@ -2334,6 +2426,7 @@ async function selectWall(wall){
    const attempt=new AbortController();loadAttempt=attempt;
    let pair=null,grController=null,eightyTwo=null,markController=null,markReceipt=null,dwController=null,narrowController=null,centerController=null,rimController=null,darkController=null,clipInsetController=null,stageKey='geometry',lastProgress=0;
    const latest=()=>start===generation&&!attempt.signal.aborted&&!navigating;
+   const dwFinishPreflight=id==='driveway'&&map?.variant==='compact'&&!wantStock&&dwTubeWanted?loadDwTubeFinish(attempt.signal).then(m=>({m}),err=>({err})):null;
    const assertLatest=()=>{if(!latest())throw new DOMException('Superseded preview','AbortError');};
    const run=(label,ms,work)=>runSceneStage({label,budgetMs:ms,signal:attempt.signal,work,releaseLate:disposeLease,onCleanupError:e=>state.log('late-dispose-error',String(e))});
    const stage=(key,headline,desc)=>{
@@ -2457,7 +2550,14 @@ async function selectWall(wall){
       expectedTriangles:stats.triangles,clips:pair.motion.clipIds,bounds:size.toArray(),bankBytes:map.bytesByWall[id],
       decodedInMs:Math.round(performance.now()-startAt)};
     state.loadStage={wall:id,key:'ready',stockReview:wantStock&&id==='garage-right'};
+    let tubePhase='stock';
+    if(dwFinishPreflight){
+     const trial=await dwFinishPreflight;assertLatest();
+     try{if(trial.err)throw trial.err;mountDwTubeFinish(trial.m,pair,()=>latest()&&current===pair);tubePhase='on';}
+     catch(e){releaseDwTubeFinish(true);tubePhase='held';state.log('driveway-tube-bronze-held',String(e?.message||e));}
+    }
     banner('ready',label+(wantStock&&id==='garage-right'?' stock 3D loaded':' loaded'));
+    dwTubeFinishStatus(tubePhase);
     updateNarrowCompletion();
     if(id==='house'){hsStatus(hsWanted?'checking':'off');hbStatus();}
     if(id==='garage-left')glSeatsStatus(glSeatsWanted?'checking':'stock');
@@ -2473,7 +2573,7 @@ async function selectWall(wall){
       else gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
       updateGarageRightControls();markedStatus();
       grSparkStatus('off','Sparks are off.');labelSteam();wheelReviewStatus();
-      grClockStatus('off',grClockBlocked()?'Clock hands are off while reduced motion is on or the tab is hidden.':'Clock hands are off. Play to start them at real clock speed.');
+      grClockStatus('off',grClockBlocked()?'Clock hands are off while reduced motion is on or the tab is hidden.':'Clock hands are ready. Play motion starts at real clock speed.');
       if(!wantStock&&!grReduced.matches&&!document.hidden&&!autoScope())grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
     }
    }catch(e){
@@ -2543,7 +2643,7 @@ for(const [button,id,label] of [[grClockToggle,'gr-clock-hands-toggle','Play clo
 }
 grClockToggle.setAttribute('aria-pressed','false');
 $('#gr82').append(grClockButtons,grClockNote);
-let grClockLease=null,grClockAbort=null,grClockStart=null,grClockTime=0,grClockPhase='off',grClockEpoch=0;
+let grClockLease=null,grClockAbort=null,grClockStart=null,grClockTime=0,grClockPhase='off',grClockEpoch=0,grClockManualOff=false,grClockCause=null;
 const grClockIsHere=()=>current&&state.phase==='ready'&&state.wallId==='garage-right'&&!navigating&&!wantStock&&map?.variant==='compact';
 const grClockBlocked=()=>grReduced.matches||document.hidden;
 function grClockStatus(phase,message){
@@ -2555,21 +2655,29 @@ function grClockStatus(phase,message){
  grClockToggle.setAttribute('aria-pressed',String(phase==='playing'));
  grClockToggle.textContent=phase==='playing'?'Pause clock hands':phase==='paused'?'Resume clock hands':'Play clock hands';
  grClockNote.textContent=message;
- if(available)state.grClockHands={phase,elapsed:grClockTime,manualOnly:true,...(grClockLease?.proof??{})};
+ if(available)state.grClockHands={phase,elapsed:grClockTime,...(grClockLease?.proof??{}),manualOnly:false,startCause:grClockCause};
  else delete state.grClockHands;
+}
+function pauseGRClockHands(){
+ if(grClockAbort){
+  grClockEpoch++;grClockAbort.abort();grClockAbort=null;
+  grClockStatus('off','Clock hands stopped. Play to resume motion.');
+ }else if(grClockStart!==null){
+  grClockStart=null;grClockStatus('paused','Clock hands paused.');
+ }
 }
 function resetGRClockHands(message='Clock hands are stopped at their original position.'){
  if(grClockAbort){grClockAbort.abort();grClockAbort=null;grClockEpoch++;}
- grClockStart=null;grClockTime=0;grClockLease?.reset();dirty=true;
+ grClockStart=null;grClockTime=0;grClockCause=null;grClockLease?.reset();dirty=true;
  grClockStatus('off',message);
 }
 function releaseGRClockHands(){
  grClockEpoch++;grClockAbort?.abort();grClockAbort=null;
- grClockLease?.dispose();grClockLease=null;grClockStart=null;grClockTime=0;grClockPhase='off';
+ grClockLease?.dispose();grClockLease=null;grClockStart=null;grClockTime=0;grClockPhase='off';grClockCause=null;grClockManualOff=false;
  grClockButtons.hidden=true;grClockNote.hidden=true;grClockToggle.disabled=true;grClockResetButton.disabled=true;
  delete state.grClockHands;
 }
-grClockStatus('off','Clock hands are off. Play to start them at real clock speed.');
+grClockStatus('off','Clock hands are ready. Play motion starts at real clock speed.');
 async function grabGRClockHands(signal){
  const r=await fetch(grClockURL,{cache:'no-store',signal});
  check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Clock hand module did not load');
@@ -2578,11 +2686,10 @@ async function grabGRClockHands(signal){
  const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
  try{return await import(u);}finally{URL.revokeObjectURL(u);}
 }
-grClockToggle.onclick=async()=>{
- if(!grClockIsHere()||grClockBlocked()||grClockPhase==='checking')return;
- if(grClockStart!==null){
-   grClockStart=null;grClockStatus('paused','Clock hands paused.');return;
- }
+async function startGRClockHands(cause){
+ if(!grClockIsHere()||grClockBlocked()||grClockPhase==='checking'||grClockStart!==null)return;
+ // Programmatic start comes only from the signed wall's after-paint autoplay.
+ if(cause!=='manual'&&(!autoHere()||autoVisit?.owner!==current||autoVisit.phase!=='playing'||state.frames<=autoVisit.frame))return;
  const pair=current,epoch=++grClockEpoch;
  let time=grClockTime;
  try{
@@ -2597,15 +2704,20 @@ grClockToggle.onclick=async()=>{
    grClockLease=lease;grClockAbort=null;time=0;
   }
   if(grClockPhase!=='paused')check(grClockLease.activate({reducedMotion:grReduced.matches,hidden:document.hidden}),'Clock hands not available');
-  grClockTime=time;grClockStart=performance.now()-time*1000;
-  grClockStatus('playing','New clock-hand motion at real clock speed.');dirty=true;
+  grClockTime=time;grClockStart=performance.now()-time*1000;grClockCause=cause;
+  grClockStatus('playing','Clock hands are moving at real clock speed.');dirty=true;
  }catch(e){
   if(epoch!==grClockEpoch||pair!==current)return;
   releaseGRClockHands();grClockStatus('held','Clock hands could not be verified. Left in their original position.');
   state.log('gr-clock-hands-held',String(e.message||e));
  }
+}
+grClockToggle.onclick=()=>{
+ if(!grClockIsHere()||grClockBlocked()||grClockPhase==='checking')return;
+ if(grClockStart!==null){grClockManualOff=true;pauseGRClockHands();return;}
+ grClockManualOff=false;void startGRClockHands('manual');
 };
-grClockResetButton.onclick=()=>resetGRClockHands();
+grClockResetButton.onclick=()=>{grClockManualOff=true;resetGRClockHands();};
 function tickGRClockHands(now){
  if(grClockStart===null||!grClockLease)return;
  if(!grClockIsHere()||grClockBlocked()){resetGRClockHands('Clock hands are stopped while reduced motion is on or the page is hidden.');return;}
@@ -2621,7 +2733,7 @@ function tickGRClockHands(now){
 function grClockEnvironment(){
  if(!grClockIsHere())return;
  if(grClockBlocked())resetGRClockHands('Clock hands are stopped while reduced motion is on or the page is hidden.');
- else if(grClockPhase==='off')grClockStatus('off','Clock hands are off. Play to start them at real clock speed.');
+ else if(grClockPhase==='off')grClockStatus('off','Clock hands are ready. Play motion starts at real clock speed.');
 }
 grReduced.addEventListener('change',grClockEnvironment);
 document.addEventListener('visibilitychange',grClockEnvironment);
@@ -2668,7 +2780,7 @@ select.onchange=()=>{
  selectWall(select.value);
 };
 addEventListener('pagehide',()=>{
- navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
+ navigating=true;releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
  try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
@@ -2752,6 +2864,7 @@ $('#reset').addEventListener('click',offDwSteam);
 dwPreference.addEventListener('change',()=>{if(dwSteamBlocked())offDwSteam();else dwSteamLabel('off');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)offDwSteam();});
 canvas.addEventListener('webglcontextlost',offDwSteam);
+canvas.addEventListener('webglcontextlost',()=>releaseDwTubeFinish(true));
 
 
 
@@ -2813,6 +2926,153 @@ if(narrowRepeatControl){
  canvas.addEventListener('webglcontextlost',()=>offRepeatReview());
 }
 
+
+const grExtraFinishUI={
+ clock:[$('#gr-ivory-face'),$('#gr-ivory-face-note')],
+ sleeves:[$('#gr-valve-sleeves'),$('#gr-valve-sleeves-note')]
+};
+const grExtraFinishState={
+ clock:{job:null,lease:null,claimed:false,held:null},
+ sleeves:{job:null,lease:null,claimed:false,held:null}
+};
+const grExtraFinishPinnedScene='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
+let grExtraFinishPainted=null;
+function grExtraFinishHere(){
+ return !navigating&&!wantStock&&state.wallId==='garage-right'&&state.phase==='ready'&&
+ current&&map?.variant==='compact'&&state.result?.cameraOff===true&&
+ reviewReceipt.sceneSHA256===grExtraFinishPinnedScene&&
+ Object.entries(gr82Banks).every(([k,v])=>map.byWall['garage-right']?.[k]?.sha256===v);
+}
+function grExtraFinishAvailable(kind){
+ return grExtraFinishHere()&&grBlinkPainted===current&&gr82Active&&
+  (kind!=='sleeves'||Boolean(grMarkedBronze&&state.grMarkedBronze?.active&&state.grMarkedBronze.ids?.length===21));
+}
+function grExtraFinishStatus(){
+ const shown=Boolean(grExtraFinishHere());
+ for(const [kind,[b,note]] of Object.entries(grExtraFinishUI)){
+  const a=grExtraFinishState[kind], isDial=kind==='clock';
+  b.hidden=!shown;note.hidden=!shown;b.disabled=!a.lease&&!grExtraFinishAvailable(kind);
+  b.setAttribute('aria-pressed',String(Boolean(a.lease)));
+  b.textContent=a.lease?(isDial?'Restore copper face':'Restore previous sleeves'):
+   a.job?(isDial?'Cancel ivory face':'Cancel bronze sleeves'):(isDial?'Use signed ivory face':'Use Bronze B sleeves');
+  note.textContent=a.lease?(isDial?'Original dial coverage with signed ivory. Numerals and hands are unchanged.':
+   'Two fixed sleeves share existing Bronze B. The red handles are unchanged.'):
+   a.job?'Checking exact source and receiver.':a.held?'Source check held; the previous finish is shown.':
+   shown&&!gr82Active?'Enable the reviewed materials first.':
+   shown&&!isDial&&!grMarkedBronze?'Enable the 21 restored finishes for the exact Bronze B source.':
+   (isDial?'Original copper face shown.':'Previous fixed sleeve finishes shown.');
+  if(!shown)continue;
+  state.grExtraFinishes??={};
+  state.grExtraFinishes[kind]={phase:a.lease?'on':a.job?'checking':a.held?'held':'off',
+   owners:a.lease?.proof?.owners??(isDial&&a.lease?[a.lease.proof.ownerNode]:[]),cameraOff:true};
+ }
+ if(!shown)delete state.grExtraFinishes;
+}
+function releaseGRExtraFinish(kind,resetVisit=false){
+ const a=grExtraFinishState[kind];
+ a.job?.abort();a.job=null;
+ if(a.lease){try{a.lease.dispose();}catch(e){state.log('gr-extra-finish-cleanup',String(e.message||e));}a.lease=null;dirty=true;}
+ a.held=null;
+ if(resetVisit)a.claimed=false;
+}
+function dropGRExtraFinishes(){
+ grExtraFinishPainted=null;
+ for(const kind of Object.keys(grExtraFinishState))releaseGRExtraFinish(kind,true);
+ delete state.grExtraFinishes;
+ for(const [b,n] of Object.values(grExtraFinishUI)){b.hidden=true;b.disabled=true;n.hidden=true;}
+}
+async function prepareGRSignedSiblingSleeves(pair,signal){
+ const donorIds=['n438','n439'];
+ const useIds=['n437/keeper-mesh','n440/keeper-mesh'];
+ const suffixes=['.053','.065','.052','.066'];
+ const rows=manifest.walls['garage-right'].objects;
+ const asset=manifest.assets.kg12;
+ check(asset?.bank==='keeper'&&asset.sourceMeshIndex===11&&asset.primitives.length===1&&asset.primitives[0].material===8,'Unexpected sleeve asset routing');
+ const ids=[...donorIds,...useIds];
+ const rowsFor=ids.map((id,i)=>{
+  const r=rows.find(v=>v.id===id), h=pair.nodes.get(id), draw=h?.children[0];
+  check(r?.mesh==='kg12'&&r.name.includes('pipe_chamber_small_metal'+suffixes[i])&&
+   r.parent===(i<2?'n470':id.split('/')[0])&&h?.parent===pair.nodes.get(r.parent)&&
+   h.children.length===1&&draw?.isMesh&&!draw.isInstancedMesh&&!draw.isSkinnedMesh&&draw.geometry.index.count===3456,
+   'Unexpected fixed sleeve receiver '+id);
+  return {draw,geo:draw.geometry,mat:draw.material,host:h,hostPose:h.matrix.clone(),pose:draw.matrix.clone()};
+ });
+ const [d0,d1,t0,t1]=rowsFor,targets=[t0,t1];
+ const stock=pair.resolvePrimitive('kg12',0,8);
+ const sig=async a=>hex(await crypto.subtle.digest('SHA-256',a));
+ const known=['022b35d925b2713457af0bab188df6d310d808463896deffafb7267912969876','69cd50ca7af3769e0365ec37f8ca20afd35da52185fd321556df44ff3bba5500','a326878457073e0b5fc52c3962c8694a07e3c180c463684c88a989ef4982c9fd','7c5f94ef21e1ae56af952789573b0eb12598d418fecfac5dc66fa6eba5c98522'];
+ const approvedUV2='a17ea5040ef70b8c72484209dc282b93b5ae85399c800a02ac1f20b1c0db8023';
+ check(d0.mat===d1.mat&&d0.mat.name==='STEAMPUNK | Shared Bronze B'&&targets.every(x=>x.mat===stock.material&&x.geo===stock.geometry&&x.mat.name==='modular_pipes_pvc'),'Missing shared signed Bronze B or guarded stock sleeve');
+ await Promise.all(rowsFor.map(async row=>{
+  const a=row.geo.attributes;
+  const h=await Promise.all([a.position.array,a.normal.array,a.uv.array,Uint32Array.from(row.geo.index.array)].map(sig));
+  check(h.every((x,i)=>x===known[i]),'Fixed sleeve geometry or original UV0 changed');
+  if(row===d0||row===d1)check(await sig(a.uv2.array)===approvedUV2,'Signed sleeve UV2 chart changed');
+ }));
+ signal.throwIfAborted();
+ const still=x=>x.draw.parent===x.host&&x.host.matrix.equals(x.hostPose)&&x.draw.matrix.equals(x.pose);
+ let active=false;
+ return {proof:{owners:useIds,donors:donorIds},
+  apply(){
+   signal.throwIfAborted();
+   check(!active&&rowsFor.every(x=>still(x)&&x.draw.geometry===x.geo&&x.draw.material===x.mat),'Fixed sleeve visuals drifted');
+   for(const x of targets){x.draw.geometry=d0.geo;x.draw.material=d0.mat;}
+   active=true;
+  },
+  dispose(){
+   if(!active)return;
+   active=false;
+   for(const x of targets){
+    if(x.draw.geometry===d0.geo)x.draw.geometry=x.geo;
+    if(x.draw.material===d0.mat)x.draw.material=x.mat;
+   }
+  }};
+}
+async function prepareGRSignedIvoryFace(pair,signal){
+ const dir='./garage-right-v16/clock-ivory-review/';
+ const packet=await Promise.all(['gr-clock-ivory.mjs','GWC_Dial_04_Opacity.source.jpg'].map(path=>
+  fetch(dir+path,{signal,cache:'no-store',redirect:'error'})));
+ check(packet.every(x=>x.ok)&&/javascript|ecmascript/i.test(packet[0].headers.get('content-type')||'')&&/image\/jpeg/i.test(packet[1].headers.get('content-type')||''),'Signed ivory files did not load');
+ const [code,maskBytes]=await Promise.all(packet.map(x=>x.arrayBuffer()));
+ check(hex(await crypto.subtle.digest('SHA-256',code))==='e29ee789b961455fd8f4dff9edb54696c410546f5e40df884285bd116e0ec1cb','Signed ivory module changed');
+ signal.throwIfAborted();
+ const blob=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));let mod;
+ try{mod=await import(blob);}finally{URL.revokeObjectURL(blob);}
+ return mod.prepareV16GarageRightIvory({T,assembly:pair,manifest,signal,maskBytes});
+}
+async function startGRExtraFinish(kind){
+ const a=grExtraFinishState[kind];
+ if(a.lease||a.job||!grExtraFinishAvailable(kind))return;
+ const pair=current,job=new AbortController();a.job=job;a.claimed=true;a.held=null;grExtraFinishStatus();
+ const same=()=>a.job===job&&current===pair&&grExtraFinishAvailable(kind)&&!job.signal.aborted;
+ const timeout=setTimeout(()=>job.abort('source-check timeout'),8000);
+ let h;
+ try{
+  h=await (kind==='clock'?prepareGRSignedIvoryFace:prepareGRSignedSiblingSleeves)(pair,job.signal);
+  if(!same()){h.dispose();return;}
+  h.apply();a.lease=h;a.job=null;dirty=true;
+ }catch(e){
+  h?.dispose();
+  if(a.job===job){a.job=null;a.held=String(e.message||e);state.log('gr-extra-finish-held',a.held,{finish:kind});}
+ }finally{
+  clearTimeout(timeout);
+  if(a.job===job)a.job=null;
+  if(current===pair)grExtraFinishStatus();
+ }
+}
+function afterGRExtraFinishFirstPaint(){
+ if(!grExtraFinishHere()||grBlinkPainted!==current)return;
+ if(grExtraFinishPainted!==current){grExtraFinishPainted=current;grExtraFinishStatus();}
+ for(const kind of Object.keys(grExtraFinishState))if(!grExtraFinishState[kind].claimed&&grExtraFinishAvailable(kind))void startGRExtraFinish(kind);
+}
+for(const kind of Object.keys(grExtraFinishUI)){
+ grExtraFinishUI[kind][0].onclick=()=>{
+  const a=grExtraFinishState[kind];
+  a.claimed=true;
+  if(a.lease||a.job){releaseGRExtraFinish(kind);grExtraFinishStatus();}
+  else void startGRExtraFinish(kind);
+ };
+}
 
 try{
  banner('loading','Checking the V16 package…');
