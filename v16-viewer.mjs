@@ -559,9 +559,9 @@ async function prepareGarageRight82(pair,wallId,assertLatest){
 function atGarageRightRest(doNow,restorePose=true){
  // The signed original audits frozen transforms: make the lease check at verified rest,
  // then put the last sampled pose back synchronously before the next rendered frame.
- const t=clipT, pair=current;
- pair?.reset();grGear?.reset();pair?.anchor.updateMatrixWorld(true);
- try{return doNow();}
+ const t=clipT, pair=current, gears=grGear;
+ pair?.reset();gears?.reset();pair?.anchor.updateMatrixWorld(true);
+ try{return gears?.atStockCornerGeometry?gears.atStockCornerGeometry(doNow):doNow();}
  finally{
   if(restorePose&&pair&&t>0){
    for(const id of pair.motion.clipIds){if(!grGear||(id!=='a0'&&id!=='a1'))pair.motion.applyClip(id,t);}
@@ -571,6 +571,7 @@ function atGarageRightRest(doNow,restorePose=true){
  }
 }
 function releaseGarageRight82(){
+ releaseGRFastenerFinish();
  steamOffByChoice=null;grOpticsManualOffOwner=null;grDefaultOpticsJob=null;
  dropGRExtraFinishes();
  releaseGRRivets(true);
@@ -585,6 +586,8 @@ function releaseGarageRight82(){
 }
 gr82.button.onclick=()=>{
  if(!gr82Controller||!current||state.wallId!=='garage-right')return;
+ // Restore the six disjoint fastener batches before the frozen global 82 audit.
+ releaseGRFastenerFinish();
  for(const kind of Object.keys(grExtraFinishState))releaseGRExtraFinish(kind);
  releaseGRRivets();
  releaseCenterDepth();
@@ -1051,7 +1054,15 @@ function mountGRCorners({T,assembly,manifest,sceneSHA,bank}){
  let closed=false;const reset=()=>{if(!closed)for(const x of r){x.m.matrix.copy(x.rest);x.m.matrixWorldNeedsUpdate=true;}};
  const sample=t=>{if(closed||!Number.isFinite(t)||t<0)return;if(!t){reset();return;}for(const [i,x] of r.entries()){rot.makeRotationZ((i%2?-1:1)*(t%16)*67.5*Math.PI/180);tmp.copy(a).multiply(rot).multiply(b);
  x.m.matrix.copy(x.rest).multiply(tmp);x.m.matrixWorldNeedsUpdate=true;}};
- return {nodes:ids.map(x=>x+'/keeper-mesh/1'),sample,reset,dispose(){if(closed)return;reset();for(const x of r){x.m.geometry=x.stock;x.m.matrixAutoUpdate=x.auto;}newgeo.dispose();closed=true;}};
+ // The signed materials audit checks every decoded geometry identity, not just changed materials.
+ const atStockCornerGeometry=run=>{
+  if(closed)return run();
+  if(!r.every(x=>x.m.geometry===newgeo))throw Error('Corner fit: unexpected live geometry before stock audit');
+  for(const x of r)x.m.geometry=x.stock;
+  try{return run();}
+  finally{for(const x of r)x.m.geometry=newgeo;}
+ };
+ return {nodes:ids.map(x=>x+'/keeper-mesh/1'),sample,reset,atStockCornerGeometry,dispose(){if(closed)return;reset();for(const x of r){x.m.geometry=x.stock;x.m.matrixAutoUpdate=x.auto;}newgeo.dispose();closed=true;}};
 }
 
 
@@ -1061,6 +1072,7 @@ function withCornerGarageGears(primary,assembly){
  return Object.freeze({get nodes(){return corners?[...primary.nodes,...corners.nodes]:primary.nodes;},
  prepareRemaining(still){return primary.prepareRemaining?.(still);}, inspectRemaining(){return primary.inspectRemaining?.()??null;},
  signedSparkRestReference(...args){return primary.signedSparkRestReference?.(...args)??null;},
+ atStockCornerGeometry(run){return corners?corners.atStockCornerGeometry(run):run();},
  prepareExtra(still){primary.prepareExtra?.(still);
    if(closed||attempted||!still()||!state.result?.cameraOff||state.phase!=='ready'||!state.draws||grReduced.matches||document.hidden)return;
    attempted=true;
@@ -1190,7 +1202,99 @@ function warmGRInnerSeams(){
  })();
 }
 
+// The six stock SG-10 fastener groups regain the signed bronze on a compact UV1 atlas.
+const grFastenerFinishWanted=new URLSearchParams(location.search).get('grBoltFinish')!=='stock';
+const grFastenerModulePin='8e978162ac12c0d512ca01b259e22ada196bfa660c92cd06eb8c00f807d4013c';
+let grFastenerJob=null,grFastenerLease=null,grFastenerHeld=null;
+function releaseGRFastenerFinish(){
+ const job=grFastenerJob,h=grFastenerLease;
+ grFastenerJob=null;grFastenerLease=null;grFastenerHeld=null;delete state.grFastenerFinish;
+ job?.abort();
+ if(h){h.dispose();dirty=true;}
+}
+function warmGRFastenerFinish(){
+ const pair=current;
+ if(!grFastenerFinishWanted||!pair||!gr82Active||!gr82Controller||
+    state.wallId!=='garage-right'||state.phase!=='ready'||!state.result?.cameraOff||
+    wantStock||navigating||map.variant!=='compact'||grFastenerJob||grFastenerLease||grFastenerHeld===pair)return;
+ const job=new AbortController(),epoch=generation;grFastenerJob=job;
+ const alive=()=>!job.signal.aborted&&grFastenerJob===job&&current===pair&&generation===epoch&&gr82Active&&!wantStock&&!navigating;
+ void (async()=>{
+  let lease=null;
+  try{
+   const signal=AbortSignal.any([job.signal,AbortSignal.timeout(8000)]);
+   const dir=new URL('./garage-right-v16/sg10-fastener-finish/',import.meta.url);
+   const r=await fetch(new URL('gr-sg10-cropped-bolts.mjs',dir),{cache:'no-store',signal});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Signed fastener module did not load');
+   const bytes=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',bytes))===grFastenerModulePin,'Signed fastener module hash changed');
+   if(!alive())return;
+   const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+   let module;
+   try{module=await import(u);}finally{URL.revokeObjectURL(u);}
+   signal.throwIfAborted();
+   if(!alive())return;
+   lease=await module.stageGRSG10BoltFinish({pair,manifest,loader:new GLTFLoader(),
+    sourceURL:new URL('gr-sg10-wip78-crop-uv1.glb',dir),sceneSHA:reviewReceipt.sceneSHA256,
+    bankSHA:map.byWall['garage-right'].keeper.sha256,signal});
+   if(!alive()){lease.dispose();return;}
+   signal.throwIfAborted();
+   lease.set(true);
+   grFastenerLease=lease;state.grFastenerFinish={phase:'on',cameraOff:true,...lease.report()};dirty=true;
+  }catch(e){
+   lease?.dispose();
+   if(alive()){grFastenerHeld=pair;state.grFastenerFinish={phase:'held',cameraOff:true};state.log('gr-fastener-finish-held',String(e.message||e));}
+  }finally{if(grFastenerJob===job)grFastenerJob=null;}
+ })();
+}
+window.addEventListener('pagehide',releaseGRFastenerFinish,{capture:true});
+canvas.addEventListener('webglcontextlost',releaseGRFastenerFinish);
+
+/* Static Gold clock bezel beads only. 12 ordinary copies -> one true InstancedMesh. */
+const beadBatchLive=new WeakSet();
+function mountGRClockBeadBatch({T,assembly,manifest,sceneSHA,bank}){
+ const check=(k,n)=>{if(!k)throw Error('GR clock beads: '+n);};
+ check(T.REVISION==='158'&&assembly.stats.wallId==='garage-right'&&sceneSHA==='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1'&&bank.fallback?.sha256==='81e32cbcb31831befe26d8b0546f2e806ab79d5b2fb2e73fd57f493a1d8d7e3a','unsupported scene or bank');
+ check(!beadBatchLive.has(assembly),'duplicate batch');
+ const wall=manifest.walls['garage-right'];const rr=assembly.nodes.get(wall.root);const nby=new Map(wall.objects.map(n=>[n.id,n]));
+ check(rr?.parent===assembly.anchor,'missing wall frame');
+ const ids=Array.from({length:12},(_,j)=>'n'+(336+j));const r=ids.map((id,j)=>{
+  const o=assembly.nodes.get(id),src=o?.children[0],row=nby.get(id),asset=manifest.assets[row?.mesh];
+  check(row?.parent===wall.root&&row.mesh==='m'+(74+j)&&o?.parent===rr&&o.visible&&o.children.length===1&&src?.isMesh&&src.visible&&!src.isInstancedMesh&&!src.isSkinnedMesh&&src.geometry.index?.count===240&&src.geometry.groups.length===0&&asset?.bank==='fallback'&&asset.primitives.length===1&&asset.primitives[0].material===20,'identity or visibility changed: '+id);
+  check(!manifest.clips.some(c=>c.channels.some(x=>x.wall==='garage-right'&&(x.target===id||x.target===wall.root))),'motion ownership exposes unsafe transform: '+id);
+  return src;
+ });
+ const g=r[0].geometry,m=r[0].material;check(m?.name==='Gold'&&m.isMeshStandardMaterial&&!m.transparent&&m.visible&&m.opacity===1&&m.depthWrite&&m.colorWrite&&r.every(s=>s.geometry===g&&s.material===m&&!s.castShadow&&!s.receiveShadow&&s.renderOrder===0&&s.layers.mask===r[0].layers.mask),'runtime draw flags/geometry/material mismatch');
+ assembly.anchor.updateMatrixWorld(true);const inv=rr.matrixWorld.clone().invert();
+ const inst=new T.InstancedMesh(g,m,r.length);inst.name='GR12 | 12 exact Gold clock beads | GPU batch';inst.layers.mask=r[0].layers.mask;
+ const rel=r.map(s=>inv.clone().multiply(s.matrixWorld));
+ for(let i=0;i<rel.length;i++){const mm=rel[i];check(mm.determinant()>0,'mirrored bead');inst.setMatrixAt(i,mm);}
+ inst.instanceMatrix.needsUpdate=true;inst.computeBoundingBox();inst.computeBoundingSphere();
+ let active=false,disposed=false;const change=on=>{if(disposed||active===on)return;active=on;if(active)rr.add(inst);else inst.removeFromParent();for(const s of r)s.visible=!active;};
+ beadBatchLive.add(assembly);change(true);
+ return Object.freeze({get mesh(){return inst;},ids, set(on){change(Boolean(on));},
+ dispose(){if(disposed)return;change(false);inst.dispose();disposed=true;beadBatchLive.delete(assembly);}});
+}
+
+
+
+// Shared Gold beads are stationary children of the wall root. Keep their original nodes for authored ownership.
+let grBeadBatch=null,grBeadAttempt=null;
+const grBatchWanted=new URLSearchParams(location.search).get('grBeads')!=='stock';
+function releaseGRBeadBatch(){
+ grBeadBatch?.dispose();grBeadBatch=null;grBeadAttempt=null;delete state.grBeadBatch;
+}
+function warmGRBeadBatch(){
+ if(navigating||!grBatchWanted||wantStock||!current||grBeadAttempt===current||state.wallId!=='garage-right'||state.phase!=='ready'||!state.result?.cameraOff||map?.variant!=='compact'||!state.renderedTriangles)return;
+ grBeadAttempt=current;
+ try{grBeadBatch=mountGRClockBeadBatch({T,assembly:current,manifest,sceneSHA:reviewReceipt.sceneSHA256,bank:map.byWall['garage-right']});
+ state.grBeadBatch={phase:'on',count:grBeadBatch.ids.length,drawsSaved:11};dirty=true;
+ }catch(e){state.grBeadBatch={phase:'held'};state.log('gr-bead-batch-held',String(e.message||e));}
+}
+
 function afterGarageRightPaint(now){
+ warmGRBeadBatch();
+ warmGRFastenerFinish();
  warmGRRivets();
  warmGRInnerSeams();
  afterGRExtraFinishFirstPaint();
@@ -1388,7 +1492,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;releaseGRInnerSeams();generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;releaseGRBeadBatch();releaseGRInnerSeams();generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -2992,6 +3096,7 @@ function restoreGLUpperRightPlateReturn(pair){
  return true;
 }
 async function selectWall(wall){
+ releaseGRBeadBatch();
  releaseGRInnerSeams();
  releaseGLBrace();releaseGLStructure();
  dropNarrowCollarBronze(true);narrowDefaultsVisit=null;clearAutoVisit();offRepeatReview();
@@ -3370,7 +3475,7 @@ select.onchange=()=>{
  selectWall(select.value);
 };
 addEventListener('pagehide',()=>{
- navigating=true;releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
+ navigating=true;releaseGRBeadBatch();releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
  try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
