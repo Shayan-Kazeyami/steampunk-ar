@@ -2997,6 +2997,97 @@ grReduced.addEventListener('change',ncEnvironment);
 document.addEventListener('visibilitychange',ncEnvironment);
 
 
+const QUICK_Z_SCENE="0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1";
+const QUICK_Z_ROWS={"garage-right":[{"label":"Lower-left gear to upper backing","ids":["n18"],"dz":-0.0354665},{"label":"Lower-right gear pair","ids":["n28","n29"],"dz":-0.0225006}],"garage-left":[{"label":"E01 outer gear","ids":["n3934/keeper-mesh"],"dz":-0.0187},{"label":"E03 outer gear","ids":["n3936"],"dz":-0.00617348},{"label":"E05 outer gear","ids":["n3938"],"dz":-0.00366647},{"label":"E07 outer gear","ids":["n3940"],"dz":-0.00617347},{"label":"E09 outer gear","ids":["n3942"],"dz":-0.00366646},{"label":"E10 outer gear","ids":["n3943"],"dz":-0.02060629},{"label":"E11 outer gear","ids":["n3944"],"dz":-0.01016819},{"label":"E12 outer gear","ids":["n3945"],"dz":-0.01016814},{"label":"E13 outer gear","ids":["n3946"],"dz":-0.03731987},{"label":"Low-left pressure gauge .013","ids":["n537","n658","n700","n702"],"dz":-0.014142}],"left-side":[{"label":"Large pipe and its four chambers","ids":["n5167","n5193","n5194","n5195","n5196"],"dz":-0.017006436}],"right-side":[{"label":"Gear group G03/G04/G09/G10","ids":["n11233","n11234","n11239","n11240"],"dz":-0.010189278061773903},{"label":"Gear pair G07/G08","ids":["n11237","n11238"],"dz":-0.010189181999133604},{"label":"Gear group G13/G14/G15/G16","ids":["n11243","n11244","n11245","n11246"],"dz":-0.010189285480971217},{"label":"Gear pair G21/G22","ids":["n11251","n11252"],"dz":-0.010189323892227348},{"label":"Gear pair G25/G26","ids":["n11255","n11256"],"dz":-0.010189224803966028},{"label":"Gear pair G29/G30","ids":["n11259","n11260"],"dz":-0.009430080088394776},{"label":"Gear pair G33/G34","ids":["n11263","n11264"],"dz":-0.009430086443920847},{"label":"Gauge .014 complete","ids":["n11275","n11276"],"dz":-0.011143871722306407},{"label":"Gauge .015 complete","ids":["n11277","n11281","n11282"],"dz":-0.01302119358399073},{"label":"Gauge .016 complete","ids":["n11278","n11279"],"dz":-0.011143871722306407},{"label":"Gauge .017 complete","ids":["n11280","n11283","n11284"],"dz":-0.02023121355989138},{"label":"Upper-left standalone badge","ids":["n16902"],"dz":-0.020965791796481788}],"driveway":[{"label":"Complete raised sign relief","ids":["n18833"],"dz":-0.023684863466769457},{"label":"Complete isolated lower gear rotating group","ids":["n18820"],"dz":-0.05332031280983457}],"house":[{"label":"Gear n4218","ids":["n4218"],"dz":-0.093118932},{"label":"Gear n4219","ids":["n4219"],"dz":-0.163964503},{"label":"Gear n4220","ids":["n4220"],"dz":-0.105693483},{"label":"Gear n4221","ids":["n4221"],"dz":-0.14690899999999998},{"label":"Gear n4222","ids":["n4222"],"dz":-0.149061479},{"label":"Gear n5117","ids":["n5117"],"dz":-0.12000942},{"label":"Complete upper gauge","ids":["n5113","n5114","n5115"],"dz":-0.07487007780311807}],"narrow":[{"label":"Joined pipework","ids":["n3962","n3963","n3964","n3965","n3966","n3967","n3968","n3969","n3970","n3971","n3972","n3973","n3974","n3975","n3976","n3977","n3978","n3979","n3980","n3981","n3982","n3983","n3984","n3985","n3986","n3987","n3988","n3989","n3990","n3991","n3992","n3993","n3994","n3995","n3996","n3997","n3998","n3999","n4000","n4001","n4002","n4003","n4004","n4005","n4006","n4007","n4008","n4009","n4010","n4011","n4012","n4013","n4014","n4015","n4016","n4017","n4018","n4019","n4020","n4021","n4022","n4023","n4024","n4025","n4026","n4027","n4028","n4029","n4030","n4031","n4032","n4033","n4034","n4035","n4036","n4037","n4038","n4039","n4040","n4041","n4042","n4043","n4044","n4045","n4046","n4047","n4048","n4049","n4050","n4051","n4052","n4053","n4054","n4055","n4056","n4057","n4058","n4059","n4060","n4061","n4062","n4063","n4064","n4065","n4066","n4067","n4068","n4069","n4070","n4071","n4072","n4073","n4074","n4075","n4076","n4077","n4078","n4079","n4080","n4081","n4082","n4083","n4084","n4085","n4086","n4087","n4088","n4089","n4090","n4091","n4092","n4093","n4094","n4095","n4096","n4097","n4098","n4099","n4100","n4101","n4102","n4103","n4104","n4105","n4106","n4107","n4108","n4109","n4110","n4111","n4112","n4113","n4114","n4115","n4116","n4117","n4118","n4119","n4120","n4121","n4122","n4123","n4124","n4125","n4126","n4127","n4128","n4129","n4130","n4131","n4132","n4133","n4134","n4135","n4164","n4169","n4173","n4174","n4175","n4176"],"dz":-0.004546046559646091}]};
+/* Camera-off depth sketch. Pose code and geometry remain unchanged; render offsets are restored each frame. */
+const quickZControl=(()=>{
+ const flags=new URLSearchParams(location.search);
+ const approved=flags.get('zBatch')==='on';
+ if(!approved)return null;
+ let enabled=true,cachedPair=null,cachedWall=null,baseTargets=null;
+ const button=document.createElement('button');
+ button.type='button';button.id='quick-z-toggle';
+ const desc=document.createElement('span');desc.id='quick-z-status';desc.setAttribute('role','status');
+ const panel=document.createElement('section');panel.className='wip-panel';panel.id='quick-z-review';
+ panel.append(button,' ',desc);
+ const host=document.querySelector('#wall')?.closest('section')??document.querySelector('#wall')?.parentElement;
+ if(host)host.insertAdjacentElement('afterend',panel);else canvas.before(panel);
+ function setText(){
+  button.textContent=enabled?'Restore original depth':'Show quick Z draft';
+  button.setAttribute('aria-pressed',String(enabled));
+  desc.textContent=enabled?'Quick Z draft · no collision checks.':'Original V16 positions shown.';
+ }
+ setText();
+ button.onclick=()=>{enabled=!enabled;setText();dirty=true;};
+ const wrappers=[];
+ const findTargets=(pair,rows)=>{
+  const present=new Map(),unresolved=[];
+  for(const row of rows){
+   if(!Number.isFinite(row.dz)||row.dz>=0||row.dz<-.25||!row.ids.length){unresolved.push(row.label);continue;}
+   const local=new Set();
+   let invalid=false;
+   for(const id of row.ids){
+    const root=pair.nodes.get(id);
+    if(!root||root===pair.anchor||id===manifest.walls[pair.stats.wallId].root){invalid=true;break;}
+    root.traverse(obj=>{
+     if(obj.isMesh&&obj.geometry&&(obj.geometry.index?.count??obj.geometry.attributes?.position?.count))local.add(obj);
+    });
+   }
+   if(invalid||!local.size||[...local].some(o=>present.has(o))){unresolved.push(row.label);continue;}
+   for(const o of local)present.set(o,{dz:row.dz,label:row.label});
+  }
+  return {present,unresolved};
+ };
+ return Object.freeze({render(){
+   const wall=state.wallId,pair=current;
+   // Never touch the stock route, camera, detached fallback geometry or another wall's root.
+   if(!enabled||wantStock||!pair||state.phase!=='ready'||!state.result?.cameraOff||map?.variant!=='compact'||!QUICK_Z_ROWS[wall]){
+    if(state.quickLocalZ)delete state.quickLocalZ;
+    return renderer.render(scene,camera);
+   }
+   const plan=QUICK_Z_ROWS[wall],wallRoot=pair.nodes.get(manifest.walls[wall].root);
+   if(!wallRoot||reviewReceipt.sceneSHA256!==QUICK_Z_SCENE)return renderer.render(scene,camera);
+   if(cachedPair!==pair||cachedWall!==wall){cachedPair=pair;cachedWall=wall;baseTargets=findTargets(pair,plan);}
+   const targets=new Map(baseTargets.present);
+   // NW09 replaces ordinary original meshes with direct children of the same Narrow wall root.
+   // Every NW09 receiver is in the one whole pipe group; no instance transform is rewritten.
+   if(wall==='narrow'){
+    const row=plan.find(q=>q.label==='Joined pipework');
+    for(const o of wallRoot.children)if(o.isInstancedMesh&&o.name.startsWith('NW09 exact shared '))
+     targets.set(o,{dz:row.dz,label:row.label});
+   }
+   const axis=new T.Vector3().setFromMatrixColumn(wallRoot.matrixWorld,2);
+   let drawn=0,maxMove=0;const activeGroups=new Set();
+   try{
+    for(const [o,q] of targets){
+     if(!o.visible)continue;
+     const b=o.onBeforeRender,a=o.onAfterRender;
+     let applied=false;
+     const x=axis.x*q.dz,y=axis.y*q.dz,z=axis.z*q.dz,old=[0,0,0];
+     const undo=()=>{
+      if(!applied)return;
+      const e=o.matrixWorld.elements;e[12]=old[0];e[13]=old[1];e[14]=old[2];applied=false;
+     };
+     o.onBeforeRender=function(...args){
+      b.apply(this,args);
+      undo();
+      const e=o.matrixWorld.elements;old[0]=e[12];old[1]=e[13];old[2]=e[14];
+      e[12]+=x;e[13]+=y;e[14]+=z;applied=true;
+      drawn++;activeGroups.add(q.label);maxMove=Math.max(maxMove,Math.abs(q.dz));
+     };
+     o.onAfterRender=function(...args){try{a.apply(this,args);}finally{undo();}};
+     wrappers.push({o,b,a,undo});
+    }
+    renderer.render(scene,camera);
+    state.quickLocalZ={phase:'draft',wall,groups:[...activeGroups],drawVisits:drawn,unresolved:baseTargets.unresolved,
+     maximumDepthOffset: maxMove,wallOriginChanged:false,sourcePosesChanged:false,cameraOff:true,collisionChecked:false};
+   }finally{
+    for(const {o,b,a,undo} of wrappers){undo();o.onBeforeRender=b;o.onAfterRender=a;}
+    wrappers.length=0;
+   }
+ }});
+})();
+
 function refresh(now){
  requestAnimationFrame(refresh);
  glExactGRPane?.step(now);
@@ -3031,7 +3122,7 @@ function refresh(now){
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  updateNWReviewCamera();
  if(narrowRepeatLease)narrowRepeatLease.updateCull(camera);
- syncGLPhysicalStuds();renderer.render(scene,camera);dirty=false;revs++;
+ syncGLPhysicalStuds();if(quickZControl)quickZControl.render();else renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
    warmGarageLeftDialPair();
