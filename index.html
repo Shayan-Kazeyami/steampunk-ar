@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
 <link rel="stylesheet" href="./v16.css?v=stats-fps-v1">
-<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
 window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
@@ -42,7 +42,18 @@ if(navigator.mediaDevices?.getUserMedia){
   </div>
   <section id="side-effects-controls" class="wip-panel" aria-label="Side wall effects" hidden>
     <div class="wip-copy"><p id="side-effects-note" role="status">Original side wall effects are available.</p></div>
+    <div id="left-gear-fit-control" class="buttonset" hidden><button id="left-gear-fit-toggle" type="button" aria-pressed="false" aria-describedby="left-gear-fit-note" disabled>Review cleared gears</button><p id="left-gear-fit-note" role="status" aria-live="polite">3D gear clearance review.</p></div>
     <div class="buttonset"><button id="side-effects-toggle" type="button" aria-pressed="false" aria-describedby="side-effects-note" disabled>Play side effects</button></div>
+  </section>
+  <section id="g38-clearance-review" class="wip-panel" aria-labelledby="g38-clearance-title" hidden>
+    <div class="wip-copy">
+      <h2 class="eyebrow" id="g38-clearance-title">Right Side / G38 clearance trial</h2>
+      <p id="g38-note" role="status">Optional camera-off test. Moves one gear 8.5 mm forward, leaving a visible rear gap. Stock 3D and AR are unchanged.</p>
+    </div>
+    <div class="buttonset">
+      <button id="g38-play" type="button" aria-pressed="false" aria-describedby="g38-note" disabled>Play G38 trial</button>
+      <button id="g38-reset" type="button" aria-describedby="g38-note" hidden disabled>Restore stock G38</button>
+    </div>
   </section>
   <section class="wip-panel" id="wip-panel" aria-label="Optional material review" hidden>
     <div class="wip-copy"><p class="eyebrow">WB11 R3 / Weathered Bronze</p><p id="wip-state" role="status" aria-live="polite">Stock material</p></div>
@@ -96,6 +107,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=five-optics-side-exact-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=three-wall-gear-clearance-reviews-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>
