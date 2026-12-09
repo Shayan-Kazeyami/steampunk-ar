@@ -1373,45 +1373,47 @@ const houseHistoryUI=(()=>{
  const text=document.createElement('div');text.className='wip-copy';
  const note=document.createElement('p');note.id='house-history-note';note.setAttribute('role','status');text.append(note);
  const buttons=document.createElement('div');buttons.className='buttonset';
- const gear=document.createElement('button'),steam=document.createElement('button');
- for(const [node,id] of [[gear,'house-history-gear'],[steam,'house-history-steam']]){
+ const gear=document.createElement('button'),all=document.createElement('button'),steam=document.createElement('button');
+ for(const [node,id] of [[gear,'house-history-gear'],[all,'house-history-all'],[steam,'house-history-steam']]){
   node.id=id;node.type='button';node.disabled=true;node.setAttribute('aria-describedby',note.id);node.setAttribute('aria-pressed','false');buttons.append(node);
  }
  panel.append(text,buttons);$('#side-effects-controls').after(panel);
- return {panel,gear,steam,note};
+ return {panel,gear,all,steam,note};
 })();
-const houseHistoryFile='./house-v16/house-pass07-review-v1.mjs';
-const houseHistorySHA='1c7aa414c342782699b8c79093039dd7586e5011e86e1a3f75161c725a3d3cc4';
+const houseHistoryFile='./house-v16/house-pass07-review-v2.mjs';
+const houseHistorySHA='4957421aa66bb96fb8238597eb700e2bf3d692c421ba70fcd7bbb5271a1e7bb1';
 let houseHistoryPackage=null,houseHistoryLease=null,houseHistoryTicket=null,houseHistoryLast=null,houseHistoryOwner=null;
-let houseHistoryGear=false,houseHistorySteam=false,houseHistoryNote='';
+let houseHistoryGear=false,houseHistoryAll=false,houseHistorySteam=false,houseHistoryNote='';
 function houseHistoryAvailable(){return !wantStock&&!navigating&&map?.variant==='compact'&&state.phase==='ready'&&state.wallId==='house'&&current;}
 function houseHistoryButtons(){
  const has=Boolean(houseHistoryAvailable()), blocked=grReduced.matches||document.hidden||Boolean(houseHistoryTicket);
  houseHistoryUI.panel.hidden=!has;
- houseHistoryUI.gear.disabled=houseHistoryUI.steam.disabled=!has||blocked;
+ houseHistoryUI.gear.disabled=houseHistoryUI.all.disabled=houseHistoryUI.steam.disabled=!has||blocked;
  houseHistoryUI.gear.textContent=houseHistoryGear?'Restore stock gear':'Try cleared House gear';
+ houseHistoryUI.all.textContent=houseHistoryAll?'Restore five stock gear poses':'Try five cleared House gears';
  houseHistoryUI.steam.textContent=houseHistorySteam?'Stop draft House steam':'Try draft House steam';
  houseHistoryUI.gear.setAttribute('aria-pressed',String(houseHistoryGear));
+ houseHistoryUI.all.setAttribute('aria-pressed',String(houseHistoryAll));
  houseHistoryUI.steam.setAttribute('aria-pressed',String(houseHistorySteam));
- const text=houseHistoryNote||(grReduced.matches?'House review is off while reduced motion is on.':'One original gear track with a small inward clearance move. Two historical draft steam plumes are separate.');
+ const text=houseHistoryNote||(grReduced.matches?'House review is off while reduced motion is on.':'Try one or all five original gear tracks. Three small inward moves provide clearance, not mounting. Steam is a separate draft.');
  if(houseHistoryUI.note.textContent!==text)houseHistoryUI.note.textContent=text;
  if(!has){delete state.houseMotionReview;return;}
- state.houseMotionReview={gear:houseHistoryGear,steam:houseHistorySteam,loading:Boolean(houseHistoryTicket),
+ state.houseMotionReview={gear:houseHistoryGear||houseHistoryAll,all:houseHistoryAll,steam:houseHistorySteam,loading:Boolean(houseHistoryTicket),
   mechanicalMount:false,draftSteam:true,sample:houseHistoryLast};
 }
 function releaseHouseHistory(hide=false){
- const work=Boolean(houseHistoryLease||houseHistoryTicket||houseHistoryGear||houseHistorySteam);
- houseHistoryTicket=null;houseHistoryOwner=null;houseHistoryLast=null;houseHistoryGear=false;houseHistorySteam=false;houseHistoryNote='';
+ const work=Boolean(houseHistoryLease||houseHistoryTicket||houseHistoryGear||houseHistoryAll||houseHistorySteam);
+ houseHistoryTicket=null;houseHistoryOwner=null;houseHistoryLast=null;houseHistoryGear=false;houseHistoryAll=false;houseHistorySteam=false;houseHistoryNote='';
  const h=houseHistoryLease;houseHistoryLease=null;
  try{h?.dispose();}catch(e){state.log('house-motion-review-cleanup',String(e.message||e));}
- if(hide){houseHistoryUI.panel.hidden=true;houseHistoryUI.gear.disabled=houseHistoryUI.steam.disabled=true;delete state.houseMotionReview;}
+ if(hide){houseHistoryUI.panel.hidden=true;houseHistoryUI.gear.disabled=houseHistoryUI.all.disabled=houseHistoryUI.steam.disabled=true;delete state.houseMotionReview;}
  else houseHistoryButtons();
  if(work)dirty=true;
 }
 async function switchHouseHistory(key){
  if(!houseHistoryAvailable()||grReduced.matches||document.hidden||houseHistoryTicket)return;
  const owner=current,ticket={owner};
- const enabled=!(key==='gear'?houseHistoryGear:houseHistorySteam);
+ const enabled=!(key==='gear'?houseHistoryGear:key==='all'?houseHistoryAll:houseHistorySteam);
  let lease=null,owned=false;
  try{
   if(!houseHistoryLease){
@@ -1423,24 +1425,25 @@ async function switchHouseHistory(key){
     const url=URL.createObjectURL(new Blob([raw],{type:'text/javascript'}));
     try{return await import(url);}finally{URL.revokeObjectURL(url);}
    })().catch(e=>{houseHistoryPackage=null;throw e;});
-   const {mountHouseHistoryV1}=await houseHistoryPackage;
+   const {mountHouseHistoryV2}=await houseHistoryPackage;
    const isCurrent=()=>{
     if(houseHistoryTicket!==ticket||!houseHistoryAvailable()||owner!==current||grReduced.matches||document.hidden)
      throw new DOMException('House review closed','AbortError');
    };
    isCurrent();
    const bankDigests=Object.fromEntries(Object.entries(map.byWall.house).map(([k,v])=>[k,v.sha256]));
-   lease=await mountHouseHistoryV1({T,assembly:owner,manifest,sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,
+   lease=await mountHouseHistoryV2({T,assembly:owner,manifest,sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,
     bankDigests,cameraOff:true,wallId:'house',isCurrent});
    isCurrent();houseHistoryLease=lease;owned=true;houseHistoryOwner=owner;
   }
   const t=performance.now();
   houseHistoryLease.set(key,enabled,t);
-  if(key==='gear')houseHistoryGear=enabled;else houseHistorySteam=enabled;
+  if(key==='steam')houseHistorySteam=enabled;else{houseHistoryGear=key==='gear'&&enabled;houseHistoryAll=key==='all'&&enabled;}
   houseHistoryLast=houseHistoryLease.tick(t);
-  houseHistoryNote=houseHistoryGear?'Pass 07 gear turns 22.5°/s after moving slightly inward. No physical mount.':
+  houseHistoryNote=houseHistoryAll?'Five original gear tracks running. Three Z changes clear the teeth. Mounts are still unverified.':
+   houseHistoryGear?'One original gear track running with a small inward clearance move. No physical mount.':
    houseHistorySteam?'Two original outward draft plumes. Physical outlets are not verified.':'';
-  if(!houseHistoryGear&&!houseHistorySteam){releaseHouseHistory();return;}
+  if(!houseHistoryGear&&!houseHistoryAll&&!houseHistorySteam){releaseHouseHistory();return;}
   dirty=true;
  }catch(e){
   if(!owned)lease?.dispose();
@@ -1460,7 +1463,7 @@ function tickHouseHistory(now){
   return;
  }
  if(houseHistoryUI.panel.hidden)houseHistoryButtons();
- if(!houseHistoryLease||(!houseHistoryGear&&!houseHistorySteam))return;
+ if(!houseHistoryLease||(!houseHistoryGear&&!houseHistoryAll&&!houseHistorySteam))return;
  try{
   houseHistoryLast=houseHistoryLease.tick(now);
   if(state.houseMotionReview)state.houseMotionReview.sample=houseHistoryLast;
@@ -1469,6 +1472,7 @@ function tickHouseHistory(now){
   state.log('house-motion-review-held',String(e.message||e));}
 }
 houseHistoryUI.gear.onclick=()=>void switchHouseHistory('gear');
+houseHistoryUI.all.onclick=()=>void switchHouseHistory('all');
 houseHistoryUI.steam.onclick=()=>void switchHouseHistory('steam');
 const houseHistoryEnvironment=()=>{if(grReduced.matches||document.hidden)releaseHouseHistory();else houseHistoryButtons();};
 grReduced.addEventListener('change',houseHistoryEnvironment);
