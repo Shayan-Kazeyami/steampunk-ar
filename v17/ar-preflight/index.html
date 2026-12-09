@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#131617">
+<title>Steampunk V17 AR · Setup</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="./client-ar.css">
+<style>
+.quality{margin-top:1.35rem;border-top:1px solid #3b3e3c;padding-top:.8rem}.quality table{width:100%;font-size:.82rem;border-collapse:collapse}.quality th,.quality td{text-align:left;padding:.5rem 0;border-bottom:1px solid #343633}.quality thead th{color:#d4ab73;font-weight:600}.review{display:inline-block;color:#e8c997;margin-top:1rem}button[disabled]{cursor:not-allowed}.status-note{margin:.8rem 0 0;line-height:1.45}
+</style>
+</head>
+<body data-phase="loading">
+<main id="launch" aria-labelledby="title"><section class="card" aria-label="AR setup">
+<div class="brand"><span class="mark" aria-hidden="true">✦</span><span>KAZEYAMI / V17</span></div>
+<h1 id="title">Steampunk<br><span>Wall AR</span></h1>
+<p class="lede">Seven walls, one experience. This setup build checks the wall files without opening the camera.</p>
+<div class="divider"></div>
+<section class="load-block" aria-labelledby="stage">
+  <p id="stage" class="stage">Preparing wall files</p>
+  <div id="progress-track" class="track" role="progressbar" aria-label="Verified assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+  <p id="progress" class="progress" role="status" aria-live="polite" aria-atomic="true">Opening the V17 release manifest.</p>
+  <p id="load-error" class="error" role="alert" hidden></p>
+</section>
+<button id="start-camera" class="primary" type="button" disabled>Camera not enabled</button>
+<button id="retry" class="quiet retry" type="button" hidden>Retry file check</button>
+<p class="privacy status-note">Camera launch requires the verified print edition and installed alignment for all seven walls. No camera access in this setup build.</p>
+<section class="quality" aria-label="Wall readiness">
+ <table><thead><tr><th>Wall</th><th>Asset check</th><th>Phone alignment</th></tr></thead><tbody id="wall-status"></tbody></table>
+</section>
+<a class="review" href="https://shayan-kazeyami.github.io/steampunk-ar/v17/">Open the camera-off 3D review</a>
+</section></main>
+<script type="module" src="./prep-entry.mjs"></script>
+</body></html>
