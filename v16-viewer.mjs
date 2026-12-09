@@ -233,23 +233,24 @@ grMarkedUI.button.onclick=()=>{
 
 
 const centerDepthUI={button:$('#gr-center-depth'),note:$('#gr-center-depth-note')};
-let centerDepthLease=null,centerDepthJob=null,centerDepthHold=null;
-const centerDepthAllowed=()=>!navigating&&!wantStock&&state.phase==='ready'&&state.wallId==='garage-right'&&current&&gr82Active&&gr82Controller?.backwallCount===3&&grGear?.nodes.includes('n4');
+const centerDepthDefaultWanted=!['off','stock'].includes(new URLSearchParams(location.search).get('grCenterDepth'));
+let centerDepthLease=null,centerDepthJob=null,centerDepthHold=null,centerDepthClaim=null;
+const centerDepthAllowed=()=>!navigating&&!wantStock&&state.phase==='ready'&&state.wallId==='garage-right'&&current&&map?.variant==='compact'&&state.result?.cameraOff===true&&gr82Active&&gr82Controller?.backwallCount===3&&grGear?.nodes.includes('n4');
 function centerDepthStatus(){
  const here=state.wallId==='garage-right'&&!wantStock&&state.phase==='ready';
  centerDepthUI.button.hidden=!here;centerDepthUI.note.hidden=!here;
  centerDepthUI.button.disabled=!centerDepthAllowed()||Boolean(centerDepthJob);
- centerDepthUI.button.textContent=centerDepthLease?'Restore center gear depth':'Review center gear depth';
+ centerDepthUI.button.textContent=centerDepthLease?'Restore center gear depth':centerDepthJob?'Checking center gear depth':'Apply center gear depth';
  centerDepthUI.button.setAttribute('aria-pressed',String(Boolean(centerDepthLease)));
- centerDepthUI.note.textContent=centerDepthLease?'Center gear eased toward its backing. Original relief and sweep kept.':
-  centerDepthHold?'Depth review was not applied. Original depth kept.':'Optional center gear depth review. Existing border origin remains fixed.';
+ centerDepthUI.note.textContent=centerDepthLease?'Center gear sits closer to the backing. Mounting contact is not verified.':
+  centerDepthHold?'Depth adjustment could not verify. Original depth kept.':'Original center gear depth is shown. The border origin stays fixed.';
  if(here)state.grCenterDepthTrial={phase:centerDepthLease?'on':centerDepthJob?'checking':centerDepthHold?'held':'off',...centerDepthLease?.proof};
  else delete state.grCenterDepthTrial;
 }
 function releaseCenterDepth(hide=false){
  const h=centerDepthLease,j=centerDepthJob;centerDepthLease=null;centerDepthJob=null;centerDepthHold=null;
  j?.abort();if(h){h.dispose();dirty=true;}
- if(hide){centerDepthUI.note.hidden=true;centerDepthUI.button.hidden=true;delete state.grCenterDepthTrial;}
+ if(hide){centerDepthClaim=null;centerDepthUI.note.hidden=true;centerDepthUI.button.hidden=true;delete state.grCenterDepthTrial;}
  else centerDepthStatus();
 }
 centerDepthUI.button.onclick=async()=>{
@@ -257,7 +258,7 @@ centerDepthUI.button.onclick=async()=>{
  if(!centerDepthAllowed()||centerDepthJob)return;
  const pair=current,job=new AbortController();
  const still=()=>current===pair&&!job.signal.aborted&&centerDepthAllowed();
- centerDepthJob=job;centerDepthHold=null;centerDepthStatus();
+ centerDepthClaim=pair;centerDepthJob=job;centerDepthHold=null;centerDepthStatus();
  let q=null;
  try{
   const r=await fetch('./garage-right-v16/gr-center-depth-only-trial.mjs',{cache:'no-store',redirect:'error',signal:AbortSignal.any([job.signal,AbortSignal.timeout(9000)])});
@@ -272,6 +273,14 @@ centerDepthUI.button.onclick=async()=>{
  }catch(e){q?.dispose();if(still()){centerDepthHold=true;state.log('gr-center-depth-held',String(e.message||e));}}
  finally{if(centerDepthJob===job){centerDepthJob=null;centerDepthStatus();}}
 };
+function warmDefaultCenterDepth(){
+ if(!centerDepthDefaultWanted||!current||centerDepthClaim===current||!centerDepthAllowed()||document.hidden||
+    grBlinkPainted!==current||state.draws<1||state.renderedTriangles<1)return;
+ // Live signed sparks are established on the original finished scene. Wait until their first
+ // sampled frame has painted, or until motion/effects are intentionally off or unavailable.
+ if(grSparkWanted&&!grReduced.matches&&!state.grSparks?.sample&&state.grSparks?.phase!=='held')return;
+ void centerDepthUI.button.onclick();
+}
 
 let grBackwallPackage=null;
 async function prepareGRBackwall(pair,wallId,assertLatest){
@@ -1030,7 +1039,10 @@ document.addEventListener('visibilitychange',garageLeftOpenFrameEnvironment);
 
 function garageLeftClipSeconds(wallId,clipId,elapsed){
  const period=wallId==='garage-left'&&glLoopReady?glLoopPeriods.get(clipId):undefined;
- return period===undefined?elapsed:elapsed%period;
+ if(period===undefined)return elapsed;
+ // Only this exact compact 3D rotor runs faster; the signed poses and all other clocks stay unchanged.
+ const rate=clipId==='a2'&&!wantStock&&map?.variant==='compact'&&state.result?.cameraOff===true?3:1;
+ return (elapsed*rate)%period;
 }
 
 
@@ -1822,7 +1834,43 @@ function align(){
 
 const wantsGarageLeftDialPair=!glVerifiedOff&&glDefaultReviewParams.get('glDials')!=='stock';
 let glDialController=null,glDialClaim=null,glDialModule=null;
+const glRightDialArtChoice=glDefaultReviewParams.get('glGaugeArt');
+const wantsGLRightDialSource=glRightDialArtChoice==='authored'||(!glVerifiedOff&&glRightDialArtChoice!=='stock');
+let glRightDialSourceJob=null,glRightDialSourceLease=null,glRightDialSourceClaim=null;
+function dropGLRightDialSource(){
+ const q=glRightDialSourceJob,h=glRightDialSourceLease;glRightDialSourceJob=glRightDialSourceLease=glRightDialSourceClaim=null;
+ q?.abort();try{h?.dispose();}catch(e){state.log('gl-right-dial-art-dispose-held',String(e.message||e));}
+ delete state.glRightGaugeArt;if(h)dirty=true;
+}
+function warmGLRightDialSource(){
+ if(!wantsGLRightDialSource||navigating||glDefaultsSuppressed||wantStock||map?.variant!=='compact'||
+    state.wallId!=='garage-left'||state.phase!=='ready'||!current||!state.renderedTriangles||
+    (wantsGarageLeftDialPair&&state.glDialReview?.phase!=='on')||glRightDialSourceClaim===current)return;
+ const a=current,q=new AbortController();glRightDialSourceJob=q;glRightDialSourceClaim=a;
+ const ok=()=>glRightDialSourceJob===q&&!q.signal.aborted&&!navigating&&!glDefaultsSuppressed&&current===a;
+ const guard=AbortSignal.any([q.signal,AbortSignal.timeout(8500)]);
+ const fetchAsset=async(path,type)=>{
+  const r=await fetch('./garage-left-v16/'+path,{cache:'no-store',redirect:'error',signal:guard});
+  check(r.ok&&type.test(r.headers.get('content-type')||''),'GL source dial asset unavailable');return r.arrayBuffer();
+ };
+ void Promise.all([fetchAsset('gl-right-dial-authored-art.mjs',/javascript|ecmascript/i),fetchAsset('gl-right-dial-authored-art.webp',/^image\/webp/i)]).then(async([code,imageBytes])=>{
+  check(hex(await crypto.subtle.digest('SHA-256',code))==='78c12d886cc84a0c5a7d37a090a76005734786dd76737029f6067c8de4c2c6c1','GL source dial module integrity');
+  if(!ok())return;
+  const u=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));let mod;
+  try{mod=await import(u);}finally{URL.revokeObjectURL(u);}
+  if(!ok())return;
+  const h=await mod.stageGLRightDialColor({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+    compactBanks:map.byWall['garage-left'],cameraOff:true,imageBytes});
+  if(!ok()){h.dispose();return;}
+  try{h.set(true);}catch(e){h.dispose();throw e;}
+  glRightDialSourceLease=h;state.glRightGaugeArt={phase:'on',...h.proof};dirty=true;
+ }).catch(e=>{
+  if(ok()){state.glRightGaugeArt={phase:'held'};state.log('gl-right-dial-art-held',String(e.message||e));}
+ });
+}
+
 function dropGarageLeftDialPair(){
+ dropGLRightDialSource();
  dropGLPhysicalGauge();
  const h=glDialController;glDialController=null;glDialClaim=null;delete state.glDialReview;
  try{h?.dispose();}catch(e){state.log('gl-dial-dispose-held',String(e.message||e));}
@@ -1923,6 +1971,45 @@ glSeatUI.toggle.onclick=()=>{
 
 
 const glPhysicalQuery=glDefaultReviewParams;
+const glStructurePin='be80de591deade96b5d4fac32ef5ffdd7b7d13d4edab7c13a2dc454997e84ede';
+const glStructureURL=new URL('./garage-left-structural-finish/',import.meta.url);
+const glStructureWanted=new URLSearchParams(location.search).get('glStructure')!=='stock';
+let glStructureJob=null,glStructureLease=null,glStructureHeld=null;
+function releaseGLStructure(){
+ const job=glStructureJob,lease=glStructureLease;
+ glStructureJob=null;glStructureLease=null;glStructureHeld=null;delete state.glStructuralFinish;
+ job?.abort();
+ try{lease?.dispose();}catch(e){state.log('gl-structural-finish-dispose',String(e.message||e));}
+}
+function warmGLStructure(){
+ if(!glStructureWanted||glDefaultsSuppressed||glVerifiedOff||!garageLeftSeatsHere()||!state.result?.cameraOff||
+   !state.renderedTriangles||glStructureJob||glStructureLease||glStructureHeld===current)return;
+ const a=current,g=generation,j=new AbortController(),firstPaintFrame=state.frames;
+ glStructureJob=j;state.glStructuralFinish={phase:'checking',firstPaintFrame};
+ const here=()=>a===current&&g===generation&&glStructureJob===j&&!glDefaultsSuppressed&&garageLeftSeatsHere();
+ const still=()=>here()&&!j.signal.aborted;
+ const timer=setTimeout(()=>j.abort(),14000);
+ void(async()=>{let h;
+  try{
+   const r=await fetch(new URL('garage-left-rail-and-backing.mjs?v=1',glStructureURL),{cache:'no-store',redirect:'error',signal:j.signal});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'GL signed rail and backing module unavailable');
+   const raw=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',raw))===glStructurePin,'GL signed rail and backing module changed');
+   if(!still())return;
+   const url=URL.createObjectURL(new Blob([raw],{type:'application/javascript'}));let m;
+   try{m=await import(url);}finally{URL.revokeObjectURL(url);}
+   if(!still())return;
+   h=await m.prepareGarageLeftSignedFinish({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+    banks:map.byWall['garage-left'],variant:map.variant,wallId:'garage-left',cameraOff:true,base:glStructureURL,
+    still,signal:j.signal,redraw:()=>{dirty=true;}});
+   if(!still())return;
+   h.set({rail:true,panels:true});glStructureLease=h;h=null;state.glStructuralFinish={phase:'on',firstPaintFrame,...glStructureLease.report()};
+  }catch(e){if(here()){glStructureHeld=a;state.glStructuralFinish={phase:'held',firstPaintFrame};state.log('gl-structural-finish-held',String(e.message||e));}}
+  finally{clearTimeout(timer);h?.dispose();if(glStructureJob===j)glStructureJob=null;}
+ })();
+}
+
+
 const glPhysicalFeatures=[
  {id:'studs',key:'glClockStudsReview',url:'./garage-left-v16/gl-gold-studs-instanced.mjs',hash:'e7d526e9c27dfb24c50ee6f1fec28b73f97498b8da3e0581f73c875e81a2b44a',
   allowed:!glVerifiedOff&&glPhysicalQuery.get('glStuds')!=='stock',label:'Instance the 12 gold studs',restore:'Restore the original studs'},
@@ -2465,8 +2552,9 @@ function refresh(now){
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
    warmGarageLeftDialPair();
+   warmGLRightDialSource();
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);afterSideFxPaint();warmHouseCornerFinish();
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);warmNarrowCollarBronze();warmNarrowGeometryDefaults();afterGarageRightPaint(now);warmDefaultCenterDepth();afterSideFxPaint();warmHouseCornerFinish();warmGLStructure();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
@@ -2569,7 +2657,27 @@ function tickDriveway(now){
  }
 }
 function stop(){clipT=0;clipStart=null;setClipLabel('Play motion');}
+// Restore the mapped finish on the two outward upper-right return faces only.
+function restoreGLUpperRightPlateReturn(pair){
+ const bank=map.byWall['garage-left']?.fallback;
+ if(map.variant!=='compact'||map.sceneSHA256!=='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1'||
+    bank?.sha256!=='ea5f40dcec2811e6a8d085f262139158cc0aff4caaf76a11b5bee341537d0052')return false;
+ const node=pair.nodes.get('n3959');
+ if(node?.name!=='GL-SPLIT-CORNER-02 | plate')return false;
+ const plate=[];
+ node.traverse(o=>{if(o.isMesh)plate.push(o);});
+ const tri=o=>(o.geometry.index?.count??o.geometry.getAttribute('position')?.count)/3;
+ const authored=plate.find(o=>tri(o)===1423&&o.material?.name==='Split finish Upper right (exact parent render reproject)');
+ const outside=plate.find(o=>tri(o)===2&&o.material?.name==='GL | Upper-right original bronze | Boundary.030 polygon 4');
+ if(plate.length!==2||!authored||!outside||!outside.geometry.hasAttribute('uv1')||
+    !outside.geometry.hasAttribute('normal')||outside.material.map||outside.material.normalMap||
+    authored.material.map?.channel!==1||authored.material.normalMap?.channel!==1||
+    authored.material.roughnessMap?.channel!==1||authored.material.metalnessMap?.channel!==1)return false;
+ outside.material=authored.material;
+ return true;
+}
 async function selectWall(wall){
+ releaseGLStructure();
  dropNarrowCollarBronze(true);narrowDefaultsVisit=null;clearAutoVisit();offRepeatReview();
   releaseRightPair(true);
  releaseDwTubeFinish(true);
@@ -2616,6 +2724,10 @@ async function selectWall(wall){
     assertLatest();
     boundsFor(pair.anchor);
     const stats=profile.statusByWall[id];
+    if(id==='garage-left'){
+     const applied=!wantStock&&restoreGLUpperRightPlateReturn(pair);
+     state.log('gl-corner-return-finish',applied?'The upper-right two-face return reuses its plate finish.':'Upper-right return kept stock.',{applied});
+    }
     check(pair.stats.approvedOriginalAttachments===stats.approvedOriginals+stats.unverifiedOriginalsDemoOnly&&pair.stats.renderAttachments===stats.placements,'Renderer does not match demo placement receipt');
     if(id==='garage-right'&&!wantStock){
      stage('motion','Checking Garage Right motion','Geometry is ready. Checking the signed mechanical gear motion.');
@@ -2923,8 +3035,8 @@ btn.reset.onclick=()=>{
  releaseHouseHistory();releaseG38Trial();releaseDwGearTrial();
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){releaseNarrowCorners();if(nrSeatJob)releaseNarrowSeat();if(nwReviewJob)releaseNWReview();narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
- else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;releaseCenterDepth();releaseWheelReview();cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
- else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glDefaultsSuppressed=true;resetGLPhysicalReview();glSeatsWanted=false;releaseGarageLeftSeats();dropGarageLeftDialPair();dropGLWheel09();}dirty=true;}
+ else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;centerDepthClaim=current;releaseCenterDepth();releaseWheelReview();cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
+ else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glDefaultsSuppressed=true;releaseGLStructure();resetGLPhysicalReview();glSeatsWanted=false;releaseGarageLeftSeats();dropGarageLeftDialPair();dropGLWheel09();}dirty=true;}
 };
 select.onchange=()=>{
  if(map?.variant==='exact'){
@@ -2942,7 +3054,7 @@ select.onchange=()=>{
  selectWall(select.value);
 };
 addEventListener('pagehide',()=>{
- navigating=true;releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
+ navigating=true;releaseGLStructure();releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
  try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
