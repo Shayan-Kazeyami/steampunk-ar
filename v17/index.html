@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steampunk V17 | Seven-wall review</title>
+<link rel="stylesheet" href="./v16.css?v=stats-fps-v1">
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note,#gr-marked-note,#gr-wheel-note,#gr-center-depth-note,#gr-rivet-depth-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#gl-upright-seat-toggle{min-height:44px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}#right-pair-review[hidden]{display:none} #right-pair-toggle{min-height:44px}#narrow-nw-review[hidden]{display:none} #narrow-nw-toggle{min-height:44px}#narrow-seat-toggle{min-height:44px}#narrow-seat-review[hidden]{display:none}#narrow-history-review[hidden],#narrow-history-reset[hidden]{display:none}#narrow-history-play,#narrow-history-reset{min-height:44px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script>
+window.v16={phase:'starting',events:[],cameraRequests:0};
+window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
+function v16BootstrapFailure(msg){
+ if(window.v16.phase!=='starting')return;
+ window.v16.phase='error';window.v16.error=msg;
+ const show=()=>{const a=document.querySelector('#status'),b=document.querySelector('#detail'),n=document.querySelector('#notice');
+   if(a)a.textContent='Preview could not open.';if(b)b.textContent=msg;if(n){n.hidden=false;n.dataset.error='true';}
+   const retry=document.querySelector('#retry-wall');if(retry)retry.hidden=false;};
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',show,{once:true});else show();
+}
+addEventListener('error',e=>{
+ const address=e.target?.src||e.target?.href;
+ const msg=e.message||(address?'Resource could not load: '+address:'Page resource error');
+ window.v16.log('global-error',msg);
+ if(e.message||e.target?.tagName==='SCRIPT')v16BootstrapFailure(msg);
+},true);
+addEventListener('unhandledrejection',e=>{const msg=String(e.reason?.message||e.reason);window.v16.log('promise-error',msg);v16BootstrapFailure(msg);});
+setTimeout(()=>{if(window.v16.phase==='starting')v16BootstrapFailure('The viewer module did not initialize. Check the module and vendor HTTP/MIME logs.');},18000);
+if(navigator.mediaDevices?.getUserMedia){
+ const media=navigator.mediaDevices;
+ media.getUserMedia=()=>{window.v16.cameraRequests++;window.v16.log('camera-blocked','Unexpected camera request');return Promise.reject(new Error('This preview cannot request a camera.'));};
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2732%27%20height=%2732%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%231c2021%27/%3E%3Cpath%20fill=%27%23edb782%27%20d=%27M7%208h4l5%2011%205-11h4l-9%2019z%27/%3E%3C/svg%3E"></head><body>
+<header class="mast"><div><p class="eyebrow">KAZEYAMI / STEAMPUNK AR</p><h1>V17 · Seven-wall review</h1></div><p class="badge">Camera off · Draft motion, effects and depth</p></header>
+<main aria-label="Seven-wall review">
+  <div class="controls" role="toolbar" aria-label="Preview controls">
+    <div class="wallfield"><label for="wall">Wall</label><select id="wall" aria-label="Wall" disabled></select></div>
+    <div class="buttonset" aria-label="View">
+      <button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="fit" type="button" disabled>Fit</button>
+    </div>
+    <div class="buttonset" aria-label="Motion">
+      <button id="play" type="button" disabled>Play motion</button><button id="reset" type="button" disabled>Reset motion</button>
+    </div>
+  </div>
+  <section id="house-bronze-panel" class="wip-panel" hidden aria-label="House archived bronze">
+    <div class="wip-copy"><p id="house-bronze-note" role="status">Compare the original archived bronze on five pipe chambers.</p></div>
+    <div class="buttonset"><button id="house-bronze-toggle" type="button" aria-pressed="false" aria-describedby="house-bronze-note">Try archived bronze</button></div>
+  </section>
+  <section id="house-seam-panel" class="wip-panel" aria-label="House corner seam repair" hidden>
+    <div class="wip-copy"><p id="house-seam-note" role="status">Correcting the overlapping exterior corner faces.</p></div>
+    <div class="buttonset"><button id="house-seam-toggle" type="button" aria-pressed="false" aria-describedby="house-seam-note" disabled>Restore original seams</button></div>
+  </section>
+  <section id="gl-upright-seat-review" class="wip-panel" aria-label="Garage Left rivet seating" hidden>
+    <div class="wip-copy"><p id="gl-upright-seat-note" role="status">Checking Garage Left rivet seating.</p></div>
+    <div class="buttonset"><button id="gl-upright-seat-toggle" type="button" aria-pressed="false" aria-describedby="gl-upright-seat-note" disabled>Restore original seats</button></div>
+  </section>
+    <section id="ls031-exact-control" class="wip-panel" aria-labelledby="ls031-exact-title" hidden>
+      <div class="wip-copy">
+        <h2 class="eyebrow" id="ls031-exact-title">Left Side / Gauge mesh review</h2>
+        <p id="ls031-exact-note" role="status">Two lighter parts. Camera-off 3D only; stock AR remains unchanged.</p>
+      </div>
+      <div class="buttonset"><button id="ls031-exact-toggle" type="button" aria-pressed="false" aria-describedby="ls031-exact-note" disabled>Review two lighter parts</button></div>
+    </section>
+  <section id="side-effects-controls" class="wip-panel" aria-label="Side wall effects" hidden>
+    <div class="wip-copy"><p id="side-effects-note" role="status">Original side wall effects are available.</p></div>
+    <div id="left-gear-fit-control" class="buttonset" hidden><button id="left-gear-fit-toggle" type="button" aria-pressed="false" aria-describedby="left-gear-fit-note" disabled>Review cleared gears</button><p id="left-gear-fit-note" role="status" aria-live="polite">3D gear clearance review.</p></div>
+    <div class="buttonset"><button id="side-effects-toggle" type="button" aria-pressed="false" aria-describedby="side-effects-note" disabled>Play side effects</button></div>
+  </section>
+  <section id="g38-clearance-review" class="wip-panel" aria-labelledby="g38-clearance-title" hidden>
+    <div class="wip-copy">
+      <h2 class="eyebrow" id="g38-clearance-title">Right Side / G38 clearance trial</h2>
+      <p id="g38-note" role="status">Optional camera-off test. Moves one gear 8.5 mm forward, leaving a visible rear gap. Stock 3D and AR are unchanged.</p>
+    </div>
+    <div class="buttonset">
+      <button id="g38-play" type="button" aria-pressed="false" aria-describedby="g38-note" disabled>Play G38 trial</button>
+      <button id="g38-reset" type="button" aria-describedby="g38-note" hidden disabled>Restore stock G38</button>
+    </div>
+  </section>
+  <section id="right-pair-review" class="wip-panel" aria-label="Right Side lighter valve bodies" hidden>
+    <div class="wip-copy"><p id="right-pair-note" role="status">Optional 3D comparison.</p></div>
+    <div class="buttonset"><button id="right-pair-toggle" type="button" aria-pressed="false" aria-describedby="right-pair-note" disabled>Review lighter valve bodies</button></div>
+  </section>
+  <section id="narrow-nw-review" class="wip-panel" aria-label="Narrow static pipe batching" hidden>
+    <div class="wip-copy"><p id="narrow-nw-note" role="status">Optional 3D comparison.</p></div>
+    <div class="buttonset"><button id="narrow-nw-toggle" type="button" aria-pressed="false" aria-describedby="narrow-nw-note" disabled>Review pipe batching</button></div>
+  </section>
+
+  <section id="narrow-seat-review" class="wip-panel" aria-label="Narrow rivet seating" hidden>
+    <div class="wip-copy"><p id="narrow-seat-note" role="status">Optional 3D comparison.</p></div>
+    <div class="buttonset"><button id="narrow-seat-toggle" type="button" aria-pressed="false" aria-describedby="narrow-seat-note" disabled>Review seated rivets</button></div>
+  </section>
+
+  <section id="narrow-history-review" class="wip-panel" aria-label="Narrow original corner animation review" hidden>
+    <div class="wip-copy"><p id="narrow-history-note" role="status">Optional 3D original corner animation review.</p></div>
+    <div class="buttonset"><button id="narrow-history-play" type="button" aria-pressed="false" aria-describedby="narrow-history-note" disabled>Play 4 original corner gears</button><button id="narrow-history-reset" type="button" disabled hidden>Restore fixed corners</button></div>
+  </section>
+
+  <section id="dw-steam-review" class="wip-panel" aria-labelledby="dw-steam-title" hidden>
+<h2 class="eyebrow" id="dw-steam-title">Driveway / Decorative collar steam</h2>
+<p id="dw-steam-note" role="status">Optional camera-off review: two original collar steam effects. No sparks.</p>
+<button id="dw-steam-play" type="button" aria-pressed="false" aria-describedby="dw-steam-note" disabled>Review two collar plumes</button>
+<button id="dw-steam-reset" type="button" aria-describedby="dw-steam-note" hidden disabled>Restore no steam</button>
+</section>
+<section id="dw-clearance-gears" class="wip-panel" aria-labelledby="dw-clearance-title" hidden>
+    <div class="wip-copy">
+      <h2 class="eyebrow" id="dw-clearance-title">Driveway / Two clearance-tested gears</h2>
+      <p id="dw-clearance-note" role="status">Optional 3Ã— camera-off trial on two gears. The original signed gear is separate.</p>
+    </div>
+    <div class="buttonset">
+      <button id="dw-clearance-play" type="button" aria-pressed="false" aria-describedby="dw-clearance-note" disabled>Play 2 cleared gears</button>
+      <button id="dw-clearance-reset" type="button" aria-describedby="dw-clearance-note" hidden disabled>Restore stock gears</button>
+    </div>
+  </section>
+  <section class="wip-panel" id="wip-panel" aria-label="Optional material review" hidden>
+    <div class="wip-copy"><p class="eyebrow">WB11 R3 / Weathered Bronze</p><p id="wip-state" role="status" aria-live="polite">Stock material</p></div>
+    <div class="buttonset wip-buttons">
+      <button id="focus-wb11" disabled type="button">Inspect casting</button>
+      <button id="toggle-wb11" disabled type="button" aria-pressed="false">Show WIP material</button>
+      <button id="restore-wb11" disabled type="button">Restore stock</button>
+    </div>
+  </section>
+  <section id="gr82" class="controls" aria-label="Garage Right materials and effects" hidden>
+    <div class="buttonset">
+      <button id="gr82-toggle" type="button" aria-pressed="false" aria-describedby="gr82-note" disabled>Restore stock materials</button>
+      <button id="gr-ivory-face" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-ivory-face-note">Use signed ivory face</button>
+      <button id="gr-valve-sleeves" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-valve-sleeves-note">Use Bronze B sleeves</button>
+      <button id="gr-marked-toggle" type="button" hidden aria-pressed="false" aria-describedby="gr-marked-note" disabled>Show 21 restored finishes</button>
+      <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
+      <button id="gr-wheel-review" type="button" aria-pressed="false" aria-describedby="gr-wheel-note" hidden disabled>Review valve wheels</button>
+      <button id="gr-rivet-depth" type="button" aria-pressed="false" aria-describedby="gr-rivet-depth-note" hidden disabled>Seat 61 rail rivets</button>
+      <button id="gr-center-depth" type="button" aria-pressed="false" aria-describedby="gr-center-depth-note" hidden disabled>Review center gear depth</button>
+      <button id="gr-steam-play" type="button" hidden aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
+      <button id="gr-blink-toggle" type="button" aria-pressed="false" aria-describedby="gr-blink-note" title="Original Garage Right window-light timing; existing glass stays in place" hidden disabled>Blink windows</button>
+       <button id="gr-optics-toggle" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-optics-note">Try one-pass glass</button>
+    </div>
+    <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
+    <p id="gr-ivory-face-note" role="status" hidden>Original copper face shown.</p>
+    <p id="gr-valve-sleeves-note" role="status" hidden>Previous fixed sleeve finishes shown.</p>
+    <p id="gr-marked-note" role="status" hidden></p>
+    <p id="gr-spark-note" role="status">Sparks are off.</p>
+    <p id="gr-wheel-note" role="status" hidden></p>
+    <p id="gr-rivet-depth-note" role="status" hidden></p>
+    <p id="gr-center-depth-note" role="status" hidden></p>
+    <p id="gr-steam-note" role="status" hidden>Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
+    <span id="gr-blink-note" role="status" hidden>Optional camera-off window blink.</span>
+     <span id="gr-optics-note" role="status" hidden>Camera-off one-pass glass review.</span>
+  </section>
+  <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
+    <dl class="stats-grid">
+      <div><dt>Draws / frame</dt><dd id="stats-draws">â€“</dd></div>
+      <div><dt>Tris / frame</dt><dd id="stats-tris">â€“</dd></div>
+      <div><dt>Stored verts</dt><dd id="stats-verts">â€“</dd></div>
+      <div><dt>Vertex refs / frame*</dt><dd id="stats-refs">â€“</dd></div>
+      <div><dt>Est. wall VRAM</dt><dd id="stats-vram">â€“</dd></div>
+      <div><dt>Render FPS</dt><dd id="stats-fps" title="Actual scene renders per second; Idle means on-demand rendering is waiting.">â€“</dd></div>
+    </dl>
+    <details class="stats-details">
+      <summary>How these are counted</summary>
+      <p id="stats-breakdown">Stats appear after the first render of a wall.</p>
+      <p>Render FPS counts this previewâ€™s completed scene render calls over about one second, not display refresh or GPU presentation. Idle means no scene render in the last second.</p>
+      <p>Draws and triangles are Three.js submission counts from the most recent sampled rendered frame, not a GPU trace. *Vertex references estimate: 3 Ã— triangles + 2 Ã— lines + points, including instances; not unique GPU shader invocations. Stored verts count shared position buffers once across visible scene objects, including parts outside the camera.</p>
+      <p>Wall VRAM is a resource estimate: distinct index, vertex and instance buffers plus texture size Ã— GPU-format bytes across their mip levels. This is not measured VRAM. Framebuffers, shadow maps, environment maps, and browser/driver overhead are excluded.</p>
+    </details>
+  </section>
+  <section id="stage" aria-label="Interactive 3D preview">
+    <canvas id="preview" aria-label="3D model viewport"></canvas>
+    <div id="notice" class="notice"><p id="status" role="status" aria-live="polite">Preparing previewâ€¦</p><p id="detail"></p><div class="buttonset">
+      <button id="retry-wall" type="button" onclick="location.reload()" hidden>Retry preview</button>
+      <button id="stock-wall" type="button" hidden>Open stock 3D</button>
+    </div></div>
+    <div class="hint">Drag to orbit Â· Scroll to zoom</div>
+  </section>
+  <section class="summary" aria-label="Review status">
+    <div><h2 id="wall-name">Wall preview</h2><p id="wall-metrics"></p><p id="gr-motion-note" role="status" hidden></p></div>
+    <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
+  </section>
+</main>
+<script type="module" src="./v16-viewer.mjs?v=v17-combined-review"></script>
+<noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
+</body></html>

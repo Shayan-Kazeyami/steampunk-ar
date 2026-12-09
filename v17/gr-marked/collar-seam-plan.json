@@ -1,0 +1,128 @@
+{
+  "scenePin": "0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1",
+  "keeperBankPin": "c8d2c3061c54077d3814a0c9322fcc4a298144fe390c191c7658cd0254efc3c5",
+  "authorMeshChartPin": "23582aa6a5c72f94f7d65428fb5901e613764d5fe7be44d801e1875375ad73ff",
+  "entries": {
+    "n438": {
+      "asset": "kg12",
+      "bank": "keeper",
+      "sourceMeshIndex": 11,
+      "name": "pipe_chamber_small_metal.053",
+      "parent": "n470",
+      "material": 8,
+      "materialName": "modular_pipes_pvc",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          0.14706654846668243,
+          0.2999822199344635,
+          0.22241385281085968
+        ],
+        "rotation": [
+          0,
+          0,
+          -0.7071068286895752,
+          0.7071068286895752
+        ],
+        "scale": [
+          0.16566403210163116,
+          0.16566407680511475,
+          0.16566403210163116
+        ]
+      },
+      "triangles": 1152,
+      "vertexCount": 749,
+      "newVertexCount": 749,
+      "runtimeOriginalDigests": {
+        "P": "022b35d925b2713457af0bab188df6d310d808463896deffafb7267912969876",
+        "N": "69cd50ca7af3769e0365ec37f8ca20afd35da52185fd321556df44ff3bba5500",
+        "I": "7c5f94ef21e1ae56af952789573b0eb12598d418fecfac5dc66fa6eba5c98522",
+        "UV0": "a326878457073e0b5fc52c3962c8694a07e3c180c463684c88a989ef4982c9fd"
+      },
+      "expectedNewPositionDigest": "022b35d925b2713457af0bab188df6d310d808463896deffafb7267912969876",
+      "expectedNewNormalDigest": "69cd50ca7af3769e0365ec37f8ca20afd35da52185fd321556df44ff3bba5500",
+      "expectedNewUv2Digest": "a17ea5040ef70b8c72484209dc282b93b5ae85399c800a02ac1f20b1c0db8023",
+      "expectedNewUv0Digest": "a326878457073e0b5fc52c3962c8694a07e3c180c463684c88a989ef4982c9fd",
+      "expectedNewIndexU32Digest": "7c5f94ef21e1ae56af952789573b0eb12598d418fecfac5dc66fa6eba5c98522",
+      "binary": {
+        "name": "9459f0566782f9c3-collar-authored-UV-seams.bin.gz",
+        "compressedBytes": 10789,
+        "uncompressedBytes": 14418,
+        "shaCompressed": "9459f0566782f9c3284e2e2bb332ef9aa995e24de5e4026ead7276471a959265",
+        "shaRaw": "c293566d8307a17df77e45473e5d452b62e994a8d23e72f42a72bd209dd43457"
+      }
+    },
+    "n439": {
+      "asset": "kg12",
+      "bank": "keeper",
+      "sourceMeshIndex": 11,
+      "name": "pipe_chamber_small_metal.065",
+      "parent": "n470",
+      "material": 8,
+      "materialName": "modular_pipes_pvc",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          -0.1929216980934143,
+          0.37577641010284424,
+          0.15471962094306946
+        ],
+        "rotation": [
+          0,
+          0,
+          0.7071068286895752,
+          0.7071068286895752
+        ],
+        "scale": [
+          0.16453690826892853,
+          0.16453693807125092,
+          0.16453690826892853
+        ]
+      },
+      "triangles": 1152,
+      "vertexCount": 749,
+      "newVertexCount": 749,
+      "runtimeOriginalDigests": {
+        "P": "022b35d925b2713457af0bab188df6d310d808463896deffafb7267912969876",
+        "N": "69cd50ca7af3769e0365ec37f8ca20afd35da52185fd321556df44ff3bba5500",
+        "I": "7c5f94ef21e1ae56af952789573b0eb12598d418fecfac5dc66fa6eba5c98522",
+        "UV0": "a326878457073e0b5fc52c3962c8694a07e3c180c463684c88a989ef4982c9fd"
+      },
+      "expectedNewPositionDigest": "022b35d925b2713457af0bab188df6d310d808463896deffafb7267912969876",
+      "expectedNewNormalDigest": "69cd50ca7af3769e0365ec37f8ca20afd35da52185fd321556df44ff3bba5500",
+      "expectedNewUv2Digest": "a17ea5040ef70b8c72484209dc282b93b5ae85399c800a02ac1f20b1c0db8023",
+      "expectedNewUv0Digest": "a326878457073e0b5fc52c3962c8694a07e3c180c463684c88a989ef4982c9fd",
+      "expectedNewIndexU32Digest": "7c5f94ef21e1ae56af952789573b0eb12598d418fecfac5dc66fa6eba5c98522",
+      "binary": {
+        "name": "9459f0566782f9c3-collar-authored-UV-seams.bin.gz",
+        "compressedBytes": 10789,
+        "uncompressedBytes": 14418,
+        "shaCompressed": "9459f0566782f9c3284e2e2bb332ef9aa995e24de5e4026ead7276471a959265",
+        "shaRaw": "c293566d8307a17df77e45473e5d452b62e994a8d23e72f42a72bd209dd43457"
+      }
+    }
+  },
+  "totals": {
+    "trianglesUnchanged": 2304,
+    "maxAddedVertexForSeams": 0,
+    "sharedWireBytes": 10789
+  },
+  "authoredCorrespondence": {
+    "n438": {
+      "exactOrderedPositionsPreserved": true,
+      "nativeChartRole": "STEAMPUNK | Shared Bronze B",
+      "maxNativeFitLocalDelta": 0.0,
+      "maxNativeBaseUVFitDelta": 0.0,
+      "chartCornerSHA": "5c9edc35213ae17511e0c239335bbbc6b74df9620688947a88f63783335587dc",
+      "noNewBaseUVSeams": true
+    },
+    "n439": {
+      "exactOrderedPositionsPreserved": true,
+      "nativeChartRole": "STEAMPUNK | Shared Bronze B",
+      "maxNativeFitLocalDelta": 0.0,
+      "maxNativeBaseUVFitDelta": 0.0,
+      "chartCornerSHA": "5c9edc35213ae17511e0c239335bbbc6b74df9620688947a88f63783335587dc",
+      "noNewBaseUVSeams": true
+    }
+  }
+}

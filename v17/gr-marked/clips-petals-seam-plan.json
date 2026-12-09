@@ -1,0 +1,678 @@
+{
+  "scenePin": "0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1",
+  "fallbackBankPin": "e88461070718f541443409b6d79e5187574b1ce4c53c375a60a4e354e1f6dd26",
+  "authorMeshChartPin": "23582aa6a5c72f94f7d65428fb5901e613764d5fe7be44d801e1875375ad73ff",
+  "authorChartName": "V06 Bronze Repeat",
+  "coordinateConversion": "XYZ -> Blender runtime basis X,Z,-Y; authoritative loop UV V -> 1-V for glTF. Position and normal output always exact copies of original decoded glTF streams.",
+  "rasterMaterialReuse": {
+    "donorNode": "n425",
+    "asset": "m110",
+    "primitive": 0,
+    "material": 189,
+    "name": "STEAMPUNK | Shared Bronze B",
+    "existingMapChannel": 2,
+    "noNewMaterialDefinitions": true
+  },
+  "entries": {
+    "n402": {
+      "asset": "m100",
+      "bank": "fallback",
+      "sourceMeshIndex": 100,
+      "name": "GR12 | Ornament_044.001 | shell 02",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          0.11611443758010864,
+          -0.09462851285934448,
+          0.2050849050283432
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          2.578399658203125,
+          2.5783989429473877,
+          2.5783989429473877
+        ]
+      },
+      "triangles": 19200,
+      "vertexCount": 9809,
+      "runtimeOriginalDigests": {
+        "P": "5b6283615760ed9300136caec603fc5b8ff40d0bbeaf3d91254be55e3b6ade05",
+        "N": "4cfbde378a5af0fbaf45fb32be3747ad1250a5e5d7d6bc8836b9d837bb4e5554",
+        "I": "fab93c6e6b8a0cded903fe3fbeeca4de518e2e6011e4a351e0db1240c941957a",
+        "UV0": "2d69d052062e445da14af394096858129dbd08a57fd0e0d196f1afb2d6232f1c"
+      },
+      "runtimeOldGeometryDracoBytes": 74297,
+      "runtimeOldDracoHash": "dcf571566f7e923f49dfad569f0e1afaf97b7219205f0bf918f409feffcfc20f",
+      "newVertexCount": 11805,
+      "uvSeamVertices": 1826,
+      "addedVerticesOnlyForUVSeams": 1996,
+      "firstUVWitness": [
+        0.04192180559039116,
+        0.7166974544525146
+      ],
+      "oldNewPositionCornerDigest": "1e679bfcc36cedbb57c60b07565d42a037b17bcf559ad7675ea14edaaa427fa3",
+      "oldNewNormalCornerDigest": "125082e579295591369d6dede5ae40de1a74d38e45e87a9e194026e4061f513c",
+      "sameOrderedOriginalIndicesDigest": "fab93c6e6b8a0cded903fe3fbeeca4de518e2e6011e4a351e0db1240c941957a",
+      "authoredPerCornerGltfUvDigest": "1d5d763ce08a4ad1c1899aa16cdb21b0ebd63ee4fa62c72bc5ef2d8e9e694777",
+      "expectedNewPositionDigest": "0fcde635c81bfb93716dae1d160f5160471bfbc48032b5bb6bb93d4e56133dcc",
+      "expectedNewNormalDigest": "a22793e839c4a8181e18823c23af84da6eb5930ed1ea353dab798b74aea8cbeb",
+      "expectedNewUv0Digest": "9b192ac77488a0a4a4fb2cafe24ed3f209548dc4239e2fa54e2703e13f0eec4f",
+      "oldNewUv0CornerDigest": "2e7a84214a1a28e1c3d2a6719f92138531eaa2b06562dcdf14ad820c16cff2e8",
+      "expectedNewUv2Digest": "5fb956e5165e2b20d2933c0d6c3bd5495100cf3ad2d2045cf53888a546d837cc",
+      "expectedNewIndexU32Digest": "348d7df734b87cfddfd97eaca62f546ce9b9b2086d196f127c6e020c708f868a",
+      "binary": {
+        "name": "d0702d6cf9f53bad-authored-UV-seams.bin.gz",
+        "compressedBytes": 159100,
+        "uncompressedBytes": 233266,
+        "shaCompressed": "d0702d6cf9f53badd1c9e4962fe873db792f40954576d334e6169097d0dda4ba",
+        "shaRaw": "99914ff0819489692023c2a1e2dbd747695599c2bea61079ff8782de7c0d29a9"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0006987307569943368,
+      "runtimeDrawBufferBytesBefore": 544288,
+      "runtimeDrawBufferBytesAfter": 702600
+    },
+    "n403": {
+      "asset": "m100",
+      "bank": "fallback",
+      "sourceMeshIndex": 100,
+      "name": "GR12 | Ornament_044.001 | shell 03",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          -0.11513509601354599,
+          -0.09462850540876389,
+          0.2050849050283432
+        ],
+        "rotation": [
+          1,
+          0,
+          0,
+          3.1230419494931994e-07
+        ],
+        "scale": [
+          -2.578399658203125,
+          -2.5783989429473877,
+          -2.5783989429473877
+        ]
+      },
+      "triangles": 19200,
+      "vertexCount": 9809,
+      "runtimeOriginalDigests": {
+        "P": "5b6283615760ed9300136caec603fc5b8ff40d0bbeaf3d91254be55e3b6ade05",
+        "N": "4cfbde378a5af0fbaf45fb32be3747ad1250a5e5d7d6bc8836b9d837bb4e5554",
+        "I": "fab93c6e6b8a0cded903fe3fbeeca4de518e2e6011e4a351e0db1240c941957a",
+        "UV0": "2d69d052062e445da14af394096858129dbd08a57fd0e0d196f1afb2d6232f1c"
+      },
+      "runtimeOldGeometryDracoBytes": 74297,
+      "runtimeOldDracoHash": "dcf571566f7e923f49dfad569f0e1afaf97b7219205f0bf918f409feffcfc20f",
+      "newVertexCount": 11805,
+      "uvSeamVertices": 1826,
+      "addedVerticesOnlyForUVSeams": 1996,
+      "firstUVWitness": [
+        0.04192180559039116,
+        0.7166974544525146
+      ],
+      "oldNewPositionCornerDigest": "1e679bfcc36cedbb57c60b07565d42a037b17bcf559ad7675ea14edaaa427fa3",
+      "oldNewNormalCornerDigest": "125082e579295591369d6dede5ae40de1a74d38e45e87a9e194026e4061f513c",
+      "sameOrderedOriginalIndicesDigest": "fab93c6e6b8a0cded903fe3fbeeca4de518e2e6011e4a351e0db1240c941957a",
+      "authoredPerCornerGltfUvDigest": "1d5d763ce08a4ad1c1899aa16cdb21b0ebd63ee4fa62c72bc5ef2d8e9e694777",
+      "expectedNewPositionDigest": "0fcde635c81bfb93716dae1d160f5160471bfbc48032b5bb6bb93d4e56133dcc",
+      "expectedNewNormalDigest": "a22793e839c4a8181e18823c23af84da6eb5930ed1ea353dab798b74aea8cbeb",
+      "expectedNewUv0Digest": "9b192ac77488a0a4a4fb2cafe24ed3f209548dc4239e2fa54e2703e13f0eec4f",
+      "oldNewUv0CornerDigest": "2e7a84214a1a28e1c3d2a6719f92138531eaa2b06562dcdf14ad820c16cff2e8",
+      "expectedNewUv2Digest": "5fb956e5165e2b20d2933c0d6c3bd5495100cf3ad2d2045cf53888a546d837cc",
+      "expectedNewIndexU32Digest": "348d7df734b87cfddfd97eaca62f546ce9b9b2086d196f127c6e020c708f868a",
+      "binary": {
+        "name": "d0702d6cf9f53bad-authored-UV-seams.bin.gz",
+        "compressedBytes": 159100,
+        "uncompressedBytes": 233266,
+        "shaCompressed": "d0702d6cf9f53badd1c9e4962fe873db792f40954576d334e6169097d0dda4ba",
+        "shaRaw": "99914ff0819489692023c2a1e2dbd747695599c2bea61079ff8782de7c0d29a9"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0006987307569943368,
+      "runtimeDrawBufferBytesBefore": 544288,
+      "runtimeDrawBufferBytesAfter": 702600
+    },
+    "n447": {
+      "asset": "m124",
+      "bank": "fallback",
+      "sourceMeshIndex": 124,
+      "name": "Plane.081",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          -0.1671839952468872,
+          0.44243931770324707,
+          0.1674405038356781
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.4144219160079956,
+          0.41442182660102844,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778686285018921,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "96dd57888e5bd3d3a1266eafb724968e6044028cee5a34609d9400cc271a9dce",
+      "expectedNewPositionDigest": "50b53f64ebe4e8d5369447851c6875c10472be23337b112b6e37cac980f567e9",
+      "expectedNewNormalDigest": "213fa34e8e114906f74da464503092af1f7cd0c7ebec3fa1265af8a7281cf82a",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "1d3eb1315e994b6d67b3a6104591e57723b79209d00f89b5ac48935bcc418a3f",
+      "expectedNewIndexU32Digest": "79224bc9f8c0689410ed44529ee02a386c599bc491d660e393badd8aae033bc8",
+      "binary": {
+        "name": "f33a8e7a484d73ea-authored-UV-seams.bin.gz",
+        "compressedBytes": 6648,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "f33a8e7a484d73ead52dfe122d363b3c40205a4cb9397c4c2c7fd2937f2db036",
+        "shaRaw": "ef192f8704847dc22601b2fbba6fc11bb56d064201f28824311a2d8e85218aca"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n448": {
+      "asset": "m125",
+      "bank": "fallback",
+      "sourceMeshIndex": 125,
+      "name": "Plane.082",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          0.16606096923351288,
+          0.44243931770324707,
+          0.1674405038356781
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.4144219160079956,
+          0.41442182660102844,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778686285018921,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "96dd57888e5bd3d3a1266eafb724968e6044028cee5a34609d9400cc271a9dce",
+      "expectedNewPositionDigest": "50b53f64ebe4e8d5369447851c6875c10472be23337b112b6e37cac980f567e9",
+      "expectedNewNormalDigest": "213fa34e8e114906f74da464503092af1f7cd0c7ebec3fa1265af8a7281cf82a",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "1d3eb1315e994b6d67b3a6104591e57723b79209d00f89b5ac48935bcc418a3f",
+      "expectedNewIndexU32Digest": "79224bc9f8c0689410ed44529ee02a386c599bc491d660e393badd8aae033bc8",
+      "binary": {
+        "name": "f33a8e7a484d73ea-authored-UV-seams.bin.gz",
+        "compressedBytes": 6648,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "f33a8e7a484d73ead52dfe122d363b3c40205a4cb9397c4c2c7fd2937f2db036",
+        "shaRaw": "ef192f8704847dc22601b2fbba6fc11bb56d064201f28824311a2d8e85218aca"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n449": {
+      "asset": "m126",
+      "bank": "fallback",
+      "sourceMeshIndex": 126,
+      "name": "Plane.083",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          -0.1671839952468872,
+          -0.44244447350502014,
+          0.16744095087051392
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.4144219160079956,
+          0.41442182660102844,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778686285018921,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "96dd57888e5bd3d3a1266eafb724968e6044028cee5a34609d9400cc271a9dce",
+      "expectedNewPositionDigest": "50b53f64ebe4e8d5369447851c6875c10472be23337b112b6e37cac980f567e9",
+      "expectedNewNormalDigest": "213fa34e8e114906f74da464503092af1f7cd0c7ebec3fa1265af8a7281cf82a",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "1d3eb1315e994b6d67b3a6104591e57723b79209d00f89b5ac48935bcc418a3f",
+      "expectedNewIndexU32Digest": "79224bc9f8c0689410ed44529ee02a386c599bc491d660e393badd8aae033bc8",
+      "binary": {
+        "name": "f33a8e7a484d73ea-authored-UV-seams.bin.gz",
+        "compressedBytes": 6648,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "f33a8e7a484d73ead52dfe122d363b3c40205a4cb9397c4c2c7fd2937f2db036",
+        "shaRaw": "ef192f8704847dc22601b2fbba6fc11bb56d064201f28824311a2d8e85218aca"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n450": {
+      "asset": "m127",
+      "bank": "fallback",
+      "sourceMeshIndex": 127,
+      "name": "Plane.084",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          0.16606096923351288,
+          -0.44244447350502014,
+          0.16744095087051392
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.4144219160079956,
+          0.41442182660102844,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778686285018921,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "96dd57888e5bd3d3a1266eafb724968e6044028cee5a34609d9400cc271a9dce",
+      "expectedNewPositionDigest": "50b53f64ebe4e8d5369447851c6875c10472be23337b112b6e37cac980f567e9",
+      "expectedNewNormalDigest": "213fa34e8e114906f74da464503092af1f7cd0c7ebec3fa1265af8a7281cf82a",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "1d3eb1315e994b6d67b3a6104591e57723b79209d00f89b5ac48935bcc418a3f",
+      "expectedNewIndexU32Digest": "79224bc9f8c0689410ed44529ee02a386c599bc491d660e393badd8aae033bc8",
+      "binary": {
+        "name": "f33a8e7a484d73ea-authored-UV-seams.bin.gz",
+        "compressedBytes": 6648,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "f33a8e7a484d73ead52dfe122d363b3c40205a4cb9397c4c2c7fd2937f2db036",
+        "shaRaw": "ef192f8704847dc22601b2fbba6fc11bb56d064201f28824311a2d8e85218aca"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n451": {
+      "asset": "m128",
+      "bank": "fallback",
+      "sourceMeshIndex": 128,
+      "name": "Plane.085",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          0.46875718235969543,
+          0.15744008123874664,
+          0.16744066774845123
+        ],
+        "rotation": [
+          0,
+          0,
+          -0.7071068286895752,
+          0.7071068286895752
+        ],
+        "scale": [
+          0.41442182660102844,
+          0.4144219160079956,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778685539960861,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "c228742c05f0af469f371fa4ad14ac15b109752753c77385ff74248af36a2fc5",
+      "expectedNewPositionDigest": "ad5c27076e0d092531849801199e61c891180ad2b0de491195e5649d79e9d259",
+      "expectedNewNormalDigest": "5dbb276a3d710753720c2f3d0dcad9deb529ae74a85a7e7817a3b475d5998b0f",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "c68421c47cabda664b9b204ef327254ab9aec1f0ba8c25dbb518835a8abad004",
+      "expectedNewIndexU32Digest": "deb43eb7dc330a9138c1e2e2ebef84e6fd7f1027c4a54306206299f5ba991e76",
+      "binary": {
+        "name": "e71e6b4eaef5dc3d-authored-UV-seams.bin.gz",
+        "compressedBytes": 6642,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "e71e6b4eaef5dc3d44f0ee73ce03941a2a64a01e1bd9d7a4ba7a4911c6617bd4",
+        "shaRaw": "b4d864dd7e51637e177cc49ff1f811b7dfd23b970a748b98a1f86027a544d847"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n452": {
+      "asset": "m129",
+      "bank": "fallback",
+      "sourceMeshIndex": 129,
+      "name": "Plane.086",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          0.46875718235969543,
+          -0.1592027097940445,
+          0.1674407720565796
+        ],
+        "rotation": [
+          0,
+          0,
+          -0.7071068286895752,
+          0.7071068286895752
+        ],
+        "scale": [
+          0.41442182660102844,
+          0.4144219160079956,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778685539960861,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "c228742c05f0af469f371fa4ad14ac15b109752753c77385ff74248af36a2fc5",
+      "expectedNewPositionDigest": "ad5c27076e0d092531849801199e61c891180ad2b0de491195e5649d79e9d259",
+      "expectedNewNormalDigest": "5dbb276a3d710753720c2f3d0dcad9deb529ae74a85a7e7817a3b475d5998b0f",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "c68421c47cabda664b9b204ef327254ab9aec1f0ba8c25dbb518835a8abad004",
+      "expectedNewIndexU32Digest": "deb43eb7dc330a9138c1e2e2ebef84e6fd7f1027c4a54306206299f5ba991e76",
+      "binary": {
+        "name": "e71e6b4eaef5dc3d-authored-UV-seams.bin.gz",
+        "compressedBytes": 6642,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "e71e6b4eaef5dc3d44f0ee73ce03941a2a64a01e1bd9d7a4ba7a4911c6617bd4",
+        "shaRaw": "b4d864dd7e51637e177cc49ff1f811b7dfd23b970a748b98a1f86027a544d847"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n453": {
+      "asset": "m130",
+      "bank": "fallback",
+      "sourceMeshIndex": 130,
+      "name": "Plane.087",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          -0.4687580466270447,
+          0.15744008123874664,
+          0.16744066774845123
+        ],
+        "rotation": [
+          0,
+          0,
+          -0.7071068286895752,
+          0.7071068286895752
+        ],
+        "scale": [
+          0.41442182660102844,
+          0.4144219160079956,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778685539960861,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "c228742c05f0af469f371fa4ad14ac15b109752753c77385ff74248af36a2fc5",
+      "expectedNewPositionDigest": "ad5c27076e0d092531849801199e61c891180ad2b0de491195e5649d79e9d259",
+      "expectedNewNormalDigest": "5dbb276a3d710753720c2f3d0dcad9deb529ae74a85a7e7817a3b475d5998b0f",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "c68421c47cabda664b9b204ef327254ab9aec1f0ba8c25dbb518835a8abad004",
+      "expectedNewIndexU32Digest": "deb43eb7dc330a9138c1e2e2ebef84e6fd7f1027c4a54306206299f5ba991e76",
+      "binary": {
+        "name": "e71e6b4eaef5dc3d-authored-UV-seams.bin.gz",
+        "compressedBytes": 6642,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "e71e6b4eaef5dc3d44f0ee73ce03941a2a64a01e1bd9d7a4ba7a4911c6617bd4",
+        "shaRaw": "b4d864dd7e51637e177cc49ff1f811b7dfd23b970a748b98a1f86027a544d847"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    },
+    "n454": {
+      "asset": "m131",
+      "bank": "fallback",
+      "sourceMeshIndex": 131,
+      "name": "Plane.088",
+      "parent": "n470",
+      "material": 1,
+      "materialName": "Bronze procedural.018",
+      "primitive": 0,
+      "localPose": {
+        "translation": [
+          -0.4687580466270447,
+          -0.1592027097940445,
+          0.1674407720565796
+        ],
+        "rotation": [
+          0,
+          0,
+          -0.7071068286895752,
+          0.7071068286895752
+        ],
+        "scale": [
+          0.41442182660102844,
+          0.4144219160079956,
+          0.41442182660102844
+        ]
+      },
+      "triangles": 772,
+      "vertexCount": 718,
+      "runtimeOriginalDigests": {
+        "P": "794587fe0b7e33e118462ab43862344cc10e1f5271f9241153af76284bd69fa7",
+        "N": "df306edab1bbb98953c50b623296bcf0f70fdd009a1d3abb8d7c68f6c80ec64a",
+        "I": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+        "UV0": "a06e85c224a6aaebdd349c0845516cc773e08539b1a4c9e19d44edfc39a9d1bd"
+      },
+      "runtimeOldGeometryDracoBytes": 5740,
+      "runtimeOldDracoHash": "c18ffc942f3d11678bb088a158ad3293eecb7517761989babc475fdb1f57fd77",
+      "newVertexCount": 806,
+      "uvSeamVertices": 84,
+      "addedVerticesOnlyForUVSeams": 88,
+      "firstUVWitness": [
+        -0.07778685539960861,
+        1.0493168830871582
+      ],
+      "oldNewPositionCornerDigest": "7d4c3d192600a322a310e45d8fafa9d18c50b81cbc00d15a7d6821d4111f857d",
+      "oldNewNormalCornerDigest": "58d4cbe9db3a2ce55d1bfa8c887a9a07fb700e1598f01da8840e0f486b7fe8f1",
+      "sameOrderedOriginalIndicesDigest": "43c156fc5ee1214207f79b26d5c7eb0628dd692d988103f91c97352e1ec9a886",
+      "authoredPerCornerGltfUvDigest": "c228742c05f0af469f371fa4ad14ac15b109752753c77385ff74248af36a2fc5",
+      "expectedNewPositionDigest": "ad5c27076e0d092531849801199e61c891180ad2b0de491195e5649d79e9d259",
+      "expectedNewNormalDigest": "5dbb276a3d710753720c2f3d0dcad9deb529ae74a85a7e7817a3b475d5998b0f",
+      "expectedNewUv0Digest": "e4e515c8ae785f88e6e04961ba8395b1d839585fb031f9991f89042a302afdb9",
+      "oldNewUv0CornerDigest": "0ed71aa901bc0a09e1b678b0072a00c12229f09fb9ae664074789ce0ac1e3040",
+      "expectedNewUv2Digest": "c68421c47cabda664b9b204ef327254ab9aec1f0ba8c25dbb518835a8abad004",
+      "expectedNewIndexU32Digest": "deb43eb7dc330a9138c1e2e2ebef84e6fd7f1027c4a54306206299f5ba991e76",
+      "binary": {
+        "name": "e71e6b4eaef5dc3d-authored-UV-seams.bin.gz",
+        "compressedBytes": 6642,
+        "uncompressedBytes": 12708,
+        "shaCompressed": "e71e6b4eaef5dc3d44f0ee73ce03941a2a64a01e1bd9d7a4ba7a4911c6617bd4",
+        "shaRaw": "b4d864dd7e51637e177cc49ff1f811b7dfd23b970a748b98a1f86027a544d847"
+      },
+      "normalReadbackNativeBlenderVsDecodedMaxAbsComponent": 0.0004601478576660156,
+      "runtimeDrawBufferBytesBefore": 32240,
+      "runtimeDrawBufferBytesAfter": 41504
+    }
+  },
+  "totals": {
+    "placedTrianglesUnchanged": 44576,
+    "vertexCountBefore": 25362,
+    "vertexCountAfter": 30058,
+    "wireBytesAdded": 172390,
+    "uniqueWireRemapFiles": 3,
+    "baselinePipeDracoBytesStillRetained": 194514,
+    "decodedRuntimeDrawBytesBefore": 1346496,
+    "decodedRuntimeDrawBytesAfter": 1737232
+  }
+}

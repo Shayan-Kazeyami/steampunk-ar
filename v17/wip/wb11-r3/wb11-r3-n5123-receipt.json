@@ -1,0 +1,94 @@
+{
+  "label": "WB11 R3 Weathered Bronze WIP for V16 private review only",
+  "fixtureSH256": "7c7032d4e49768c0efe71b0419372c4ef48f04f7f5dbb445fcc4e310bc767737",
+  "target": {
+    "wall": "left-side",
+    "node": "n5123",
+    "meshId": "m1504",
+    "bank": "fallback",
+    "meshIndex": 1504,
+    "primitive": 0,
+    "materialIndex": 62,
+    "materialName": "Weathered bronze | measured casting",
+    "lens": "Lens | pale clear single surface",
+    "bulb": "Bulb | warm envelope",
+    "positionCount": 4885,
+    "triangles": 4172
+  },
+  "receiverDataHash": {
+    "position": "2bf6cf00039bf9c99e12e715d5b1ce03b5fd556ce486d50f74bdf68fbf9244bb",
+    "uv0": "06f644d35a439bdefdfa59a3ebf5131b75742213e8a4af8038f646edc35a18f6",
+    "normal": "969f3e7bb0ddbbe5e33c51514dfa68b63354cff0c3732349102c6fdb9d1dfa1b",
+    "indicesU32": "7b0b2df22b8ae305b7eeddf6c34dc208e9bf3f805cccc534a0c6d0c9c242f44c"
+  },
+  "exactBankSHA": "ec5d1c30e597228176efa931ff677b8d3cf1d1ea05521a922348eafcc47972d6",
+  "compactBankSHA": "a010df6596a27952030593476c4e74960ab6854e7e5a695a2e021fb9836c8bb5",
+  "uv2": {
+    "url": "wb11-r3-n5123-uv2.f32le",
+    "sha256": "88f145b06f86a29f881db356aa061aa87cf481ac8b5333e6839e47ad75c4d314",
+    "bytes": 39080,
+    "count": 4885,
+    "exactDirectedFixtureFaceMatches": 4172,
+    "maxUV2CollapsedVertexDelta": 0
+  },
+  "material": {
+    "maps": {
+      "base": {
+        "url": "WB11-R3-base.png",
+        "sha256": "215676f9451ad6841e434a56dda026ff9699a86357e86b260a1fcbfdf12d4b33",
+        "originalStandaloneSHA256": "215676f9451ad6841e434a56dda026ff9699a86357e86b260a1fcbfdf12d4b33",
+        "bytes": 5656,
+        "width": 64,
+        "height": 128,
+        "channel": 2
+      },
+      "metalrough": {
+        "url": "WB11-R3-metalrough.png",
+        "sha256": "59e84dbca0490da3a9a7b745b7e186103dcaf0b254f569b69392d889246d331f",
+        "originalStandaloneSHA256": "59e84dbca0490da3a9a7b745b7e186103dcaf0b254f569b69392d889246d331f",
+        "bytes": 10479,
+        "width": 64,
+        "height": 128,
+        "channel": 2
+      },
+      "normal": {
+        "url": "WB11-R3-normal.png",
+        "sha256": "743178280f19f953a94d46577ca9dbadabafd84463a1ed786fc9d86da21f8842",
+        "originalStandaloneSHA256": "743178280f19f953a94d46577ca9dbadabafd84463a1ed786fc9d86da21f8842",
+        "bytes": 13116,
+        "width": 64,
+        "height": 128,
+        "channel": 2
+      }
+    },
+    "normalScale": 0.7400000095367432,
+    "doubleSided": true,
+    "colorFactor": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "metalness": 1,
+    "roughness": 1,
+    "aoPolicy": "Existing uv1 and aoMap (if present) are untouched; no UV1 generated."
+  },
+  "geometryDelta": {
+    "fixturePositionComponentsMax": 0.0,
+    "fixtureUV0ComponentsMax": 2.9802322387695312e-08,
+    "fixtureNormalComponentsMax": 0.0005280077457427979
+  },
+  "untouchedPlacements": [
+    "n5124",
+    "n5125",
+    "n5126",
+    "n11225",
+    "n11226",
+    "n11227",
+    "n18838/i0",
+    "n18838/i1",
+    "n18838/i2",
+    "n18838/i3"
+  ],
+  "clinical": "No whole-scene material relabel. No camera or visual equivalence assertion."
+}

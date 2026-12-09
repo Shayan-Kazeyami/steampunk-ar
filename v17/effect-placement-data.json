@@ -1,0 +1,862 @@
+{
+  "scope": "V16 camera-off effect placement selections, not runtime configuration or installed AR. Narrow and legacy draft coordinates retain their documented source frame. Positive X right, positive Y up, positive Z outward. After the Z batch, bind each origin in owner-local coordinates and re-evaluate on the same assembly. Never move whole walls or light cues from this file.",
+  "counts": {
+    "Garage Right": {
+      "selected": 8,
+      "default": 8,
+      "toggle": 0,
+      "not_on_by_default": 0
+    },
+    "Garage Left": {
+      "selected": 8,
+      "default": 0,
+      "toggle": 0,
+      "not_on_by_default": 8
+    },
+    "Narrow": {
+      "selected": 2,
+      "default": 0,
+      "toggle": 0,
+      "not_on_by_default": 2
+    },
+    "House": {
+      "selected": 8,
+      "default": 0,
+      "toggle": 2,
+      "not_on_by_default": 8
+    },
+    "Left Side": {
+      "selected": 8,
+      "default": 0,
+      "toggle": 0,
+      "not_on_by_default": 8
+    },
+    "Right Side": {
+      "selected": 5,
+      "default": 1,
+      "toggle": 0,
+      "not_on_by_default": 4
+    },
+    "Driveway": {
+      "selected": 8,
+      "default": 0,
+      "toggle": 2,
+      "not_on_by_default": 8
+    }
+  },
+  "walls": {
+    "Garage Right": [
+      {
+        "id": "S1",
+        "effect": "spark",
+        "position": [
+          0.187036,
+          -0.311471,
+          0.1835
+        ],
+        "direction": [
+          -0.62036161,
+          0.78431593,
+          0.0
+        ],
+        "state": "default",
+        "owner": "n441",
+        "note": "Signed R38 nominal 2D heading; retained particle spread."
+      },
+      {
+        "id": "S2",
+        "effect": "spark",
+        "position": [
+          0.295418,
+          0.335307,
+          0.162755
+        ],
+        "direction": [
+          0.58168309,
+          -0.8134155,
+          0.0
+        ],
+        "state": "default",
+        "owner": "n15/keeper-mesh",
+        "note": "Signed R38 nominal 2D heading; retained particle spread."
+      },
+      {
+        "id": "S3",
+        "effect": "spark",
+        "position": [
+          -0.291309,
+          0.319918,
+          0.162753
+        ],
+        "direction": [
+          0.49757105,
+          -0.86742323,
+          0.0
+        ],
+        "state": "default",
+        "owner": "n21/keeper-mesh",
+        "note": "Signed R38 nominal 2D heading; retained particle spread."
+      },
+      {
+        "id": "S4",
+        "effect": "spark",
+        "position": [
+          0.107182,
+          0.34888,
+          0.161777
+        ],
+        "direction": [
+          0.39015168,
+          0.9207506,
+          0.0
+        ],
+        "state": "default",
+        "owner": "n246",
+        "note": "Signed R38 nominal 2D heading; retained particle spread."
+      },
+      {
+        "id": "S5",
+        "effect": "spark",
+        "position": [
+          -0.312092,
+          -0.110387,
+          0.179679
+        ],
+        "direction": [
+          0.81387846,
+          -0.58103516,
+          0.0
+        ],
+        "state": "default",
+        "owner": "n441",
+        "note": "Signed R38 nominal 2D heading; retained particle spread."
+      },
+      {
+        "id": "S6",
+        "effect": "spark",
+        "position": [
+          -0.213195,
+          -0.255826,
+          0.192513
+        ],
+        "direction": [
+          0.68949843,
+          -0.72428717,
+          0.0
+        ],
+        "state": "default",
+        "owner": "n441",
+        "note": "Signed R38 nominal 2D heading; retained particle spread."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          0.324,
+          -0.0168,
+          0.183
+        ],
+        "direction": [
+          0.88129002,
+          0.0,
+          0.47257581
+        ],
+        "state": "default",
+        "owner": "n456 right valve area",
+        "note": "Exact V16 projected start and initial axis, followed by +Y rise."
+      },
+      {
+        "id": "T2",
+        "effect": "steam",
+        "position": [
+          -0.3654,
+          -0.2653,
+          0.185
+        ],
+        "direction": [
+          -0.7920102,
+          0.0,
+          0.61050786
+        ],
+        "state": "default",
+        "owner": "n457 left valve area",
+        "note": "Exact V16 projected start, followed by +Y rise; left wheel coexistence unverified."
+      }
+    ],
+    "Garage Left": [
+      {
+        "id": "S1",
+        "effect": "spark",
+        "position": [
+          -0.29322176214,
+          0.33228851507,
+          0.16184289229
+        ],
+        "direction": [
+          -0.76987367,
+          0.63819631,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S2",
+        "effect": "spark",
+        "position": [
+          -0.11223173959,
+          0.3520132809,
+          0.15663873971
+        ],
+        "direction": [
+          -0.18341967,
+          0.9830347,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S3",
+        "effect": "spark",
+        "position": [
+          -0.22245853808050775,
+          -0.020680380160898047,
+          0.1495955125985722
+        ],
+        "direction": [
+          -0.76784281,
+          -0.64063829,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S4",
+        "effect": "spark",
+        "position": [
+          0.28944911255,
+          0.33449853547,
+          0.16184343676
+        ],
+        "direction": [
+          -0.68153791,
+          -0.73178281,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S5",
+        "effect": "spark",
+        "position": [
+          0.28608956983,
+          -0.25121345281,
+          0.13818133357
+        ],
+        "direction": [
+          -0.99995828,
+          0.00913463,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S6",
+        "effect": "spark",
+        "position": [
+          -0.35365754399,
+          -0.14540192003,
+          0.16445439586
+        ],
+        "direction": [
+          -0.36503248,
+          -0.93099479,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          0.31033788525,
+          -0.045307716,
+          0.17533178085
+        ],
+        "direction": [
+          0.15835351,
+          0.89806737,
+          0.41036468
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "T2",
+        "effect": "steam",
+        "position": [
+          -0.357751366,
+          -0.044302326,
+          0.18474691025
+        ],
+        "direction": [
+          -0.15835351,
+          0.89806737,
+          0.41036468
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      }
+    ],
+    "Narrow": [
+      {
+        "id": "S5",
+        "effect": "spark",
+        "position": [
+          0.025,
+          0.548,
+          0.714944
+        ],
+        "direction": [
+          0.37836903,
+          -0.04316989,
+          0.92464763
+        ],
+        "state": "detached",
+        "owner": "n4172 handwheel",
+        "note": "C44 detached decorative hub spark, not a gear contact."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          0.033035139,
+          1.441034613,
+          0.353205809
+        ],
+        "direction": [
+          0.13205362,
+          0.53640485,
+          0.83356564
+        ],
+        "state": "detached",
+        "owner": "n4174 upper chamber",
+        "note": "Prior Narrow source-model units. Rebind to current wall before enabling. Reviewed outward and rising; capped main pipe is not an outlet."
+      }
+    ],
+    "House": [
+      {
+        "id": "S1",
+        "effect": "spark",
+        "position": [
+          0.22144,
+          -0.167088,
+          0.10873
+        ],
+        "direction": [
+          0.88652896,
+          0.46094946,
+          0.03989995
+        ],
+        "state": "draft",
+        "owner": "n4218",
+        "note": "Archived contact authorship; remount on current owner."
+      },
+      {
+        "id": "S2",
+        "effect": "spark",
+        "position": [
+          -0.250011,
+          0.053937,
+          0.160719
+        ],
+        "direction": [
+          0.8191497,
+          0.57357979,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n4222",
+        "note": "Archived contact authorship; remount on current owner."
+      },
+      {
+        "id": "S3",
+        "effect": "spark",
+        "position": [
+          -0.278428,
+          -0.033623,
+          0.160012
+        ],
+        "direction": [
+          0.86602655,
+          0.49999801,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n4221",
+        "note": "Archived contact authorship; remount on current owner."
+      },
+      {
+        "id": "S4",
+        "effect": "spark",
+        "position": [
+          0.243893,
+          -0.184796,
+          0.132326
+        ],
+        "direction": [
+          0.42261884,
+          0.90630752,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n5117",
+        "note": "Archived contact authorship; remount on current owner."
+      },
+      {
+        "id": "S5",
+        "effect": "spark",
+        "position": [
+          -0.287887,
+          -0.024194,
+          0.182428
+        ],
+        "direction": [
+          0.90630752,
+          0.42261884,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n4219",
+        "note": "Archived contact authorship; remount on current owner."
+      },
+      {
+        "id": "S6",
+        "effect": "spark",
+        "position": [
+          0.230936,
+          -0.181796,
+          0.115391
+        ],
+        "direction": [
+          -0.93969236,
+          0.34202086,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n4220",
+        "note": "Archived contact authorship; remount on current owner."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          -0.227402,
+          -0.144398,
+          0.130853
+        ],
+        "direction": [
+          -0.20429129,
+          0.71501952,
+          0.66858968
+        ],
+        "state": "toggle",
+        "owner": "n5107 lower chamber",
+        "note": "V16 decorative plume, up-left and outward."
+      },
+      {
+        "id": "T2",
+        "effect": "steam",
+        "position": [
+          -0.381468,
+          0.122875,
+          0.147737
+        ],
+        "direction": [
+          0.19536786,
+          0.71634881,
+          0.66983265
+        ],
+        "state": "toggle",
+        "owner": "n5108 upper chamber",
+        "note": "V16 decorative plume, up-right and outward."
+      }
+    ],
+    "Left Side": [
+      {
+        "id": "S1",
+        "effect": "spark",
+        "position": [
+          0.1482476027136602,
+          -0.14180258699881537,
+          0.037552930040213386
+        ],
+        "direction": [
+          -0.41280763,
+          0.91081824,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S2",
+        "effect": "spark",
+        "position": [
+          0.19513078,
+          0.09735451,
+          0.03809712
+        ],
+        "direction": [
+          0.98949697,
+          0.1445536,
+          0.0
+        ],
+        "state": "detached",
+        "owner": "LS-C44-S2 / prior n6048 instance 0 and n32",
+        "note": "Retain vetted azimuth -41 degrees / roll +45 degrees from detached review."
+      },
+      {
+        "id": "S3",
+        "effect": "spark",
+        "position": [
+          -0.419116461,
+          0.083320521,
+          0.025859231
+        ],
+        "direction": [
+          0.16073724,
+          -0.98699723,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S4",
+        "effect": "spark",
+        "position": [
+          0.19513078143949408,
+          0.09735450893364572,
+          0.0380971242453656
+        ],
+        "direction": [
+          0.95990541,
+          0.28032412,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S5",
+        "effect": "spark",
+        "position": [
+          -0.412060719,
+          -0.123340589,
+          0.037689704
+        ],
+        "direction": [
+          0.17175544,
+          0.98513962,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "S6",
+        "effect": "spark",
+        "position": [
+          -0.017312386,
+          -0.106252629,
+          0.025859353
+        ],
+        "direction": [
+          -0.34419681,
+          0.93889752,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          -0.02367438,
+          0.01053856,
+          0.06495876
+        ],
+        "direction": [
+          0.12009003,
+          0.96072021,
+          0.25019005
+        ],
+        "state": "detached",
+        "owner": "Older visual plume",
+        "note": "Capped/hidden outlets are not proof of a physical nozzle."
+      },
+      {
+        "id": "T2",
+        "effect": "steam",
+        "position": [
+          -0.238724219,
+          0.066546875,
+          0.064875245
+        ],
+        "direction": [
+          -0.17400283,
+          0.89516694,
+          0.41036468
+        ],
+        "state": "draft",
+        "owner": "",
+        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+      }
+    ],
+    "Right Side": [
+      {
+        "id": "S1",
+        "effect": "spark",
+        "position": [
+          0.062426,
+          0.08949,
+          0.029283
+        ],
+        "direction": [
+          -0.75531866,
+          -0.65535771,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n11253",
+        "note": "Authored historical direction, rebound to signed V16 gear; not in current retained package."
+      },
+      {
+        "id": "S3",
+        "effect": "spark",
+        "position": [
+          -0.126195,
+          -0.162869,
+          0.029283
+        ],
+        "direction": [
+          -0.71640384,
+          0.69768584,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n11247",
+        "note": "Authored historical direction, rebound to signed V16 gear; not in current retained package."
+      },
+      {
+        "id": "S4",
+        "effect": "spark",
+        "position": [
+          -0.123213,
+          -0.005392,
+          0.029283
+        ],
+        "direction": [
+          -0.11122602,
+          0.99379514,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n11233",
+        "note": "Authored historical direction, rebound to signed V16 gear; not in current retained package."
+      },
+      {
+        "id": "S6",
+        "effect": "spark",
+        "position": [
+          -0.373727,
+          0.081189,
+          0.029283
+        ],
+        "direction": [
+          0.87477948,
+          0.48452127,
+          0.0
+        ],
+        "state": "draft",
+        "owner": "n11255",
+        "note": "Authored historical direction, rebound to signed V16 gear; not in current retained package."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          -0.283511,
+          -0.152047,
+          0.059437
+        ],
+        "direction": [
+          0.1764239,
+          0.78282855,
+          0.59670266
+        ],
+        "state": "default",
+        "owner": "n11274 lower left valve",
+        "note": "Retained V16 camera-off decorative steam path."
+      }
+    ],
+    "Driveway": [
+      {
+        "id": "S1",
+        "effect": "spark",
+        "position": [
+          -0.24668062,
+          0.14966228,
+          0.03559179
+        ],
+        "direction": [
+          -0.6149198,
+          0.77743574,
+          0.13216396
+        ],
+        "state": "draft",
+        "owner": "n18793",
+        "note": "Decorative origin seated on signed V16 front tooth face, first 40 mm clear at rest."
+      },
+      {
+        "id": "S2",
+        "effect": "spark",
+        "position": [
+          0.38633323,
+          0.13678011,
+          0.03559202
+        ],
+        "direction": [
+          0.57658088,
+          -0.80627983,
+          0.13216397
+        ],
+        "state": "draft",
+        "owner": "n18795",
+        "note": "Decorative origin seated on signed V16 front tooth face, first 40 mm clear at rest."
+      },
+      {
+        "id": "S3",
+        "effect": "spark",
+        "position": [
+          -0.3889173,
+          0.04342902,
+          0.02144741
+        ],
+        "direction": [
+          0.4932061,
+          -0.85981417,
+          0.13216403
+        ],
+        "state": "draft",
+        "owner": "n18799",
+        "note": "Decorative origin seated on signed V16 front tooth face, first 40 mm clear at rest."
+      },
+      {
+        "id": "S4",
+        "effect": "spark",
+        "position": [
+          0.23154667,
+          0.03856415,
+          0.03408029
+        ],
+        "direction": [
+          0.38672891,
+          0.91267378,
+          0.13216397
+        ],
+        "state": "draft",
+        "owner": "n18803",
+        "note": "Decorative origin seated on signed V16 front tooth face, first 40 mm clear at rest."
+      },
+      {
+        "id": "S5",
+        "effect": "spark",
+        "position": [
+          -0.41968259,
+          0.10660119,
+          0.02684366
+        ],
+        "direction": [
+          0.80673911,
+          -0.57593808,
+          0.13216402
+        ],
+        "state": "draft",
+        "owner": "n18825",
+        "note": "Decorative origin seated on signed V16 front tooth face, first 40 mm clear at rest."
+      },
+      {
+        "id": "S6",
+        "effect": "spark",
+        "position": [
+          0.07575581,
+          0.15919151,
+          0.02673206
+        ],
+        "direction": [
+          0.68344984,
+          -0.71793384,
+          0.13216397
+        ],
+        "state": "draft",
+        "owner": "n18827",
+        "note": "Decorative origin seated on signed V16 front tooth face, first 40 mm clear at rest."
+      },
+      {
+        "id": "T1",
+        "effect": "steam",
+        "position": [
+          0.26093931,
+          0.1650909,
+          0.04167772
+        ],
+        "direction": [
+          0.88128994,
+          0.0,
+          0.47257597
+        ],
+        "state": "toggle",
+        "owner": "n18841/i23 right bronze collar",
+        "note": "Optional V16 projected steam, rises after launch."
+      },
+      {
+        "id": "T2",
+        "effect": "steam",
+        "position": [
+          -0.42302461,
+          -0.02110567,
+          0.04167772
+        ],
+        "direction": [
+          -0.79201006,
+          0.0,
+          0.61050804
+        ],
+        "state": "toggle",
+        "owner": "n18841/i7 left bronze collar",
+        "note": "Optional V16 projected steam, rises after launch."
+      }
+    ]
+  }
+}
