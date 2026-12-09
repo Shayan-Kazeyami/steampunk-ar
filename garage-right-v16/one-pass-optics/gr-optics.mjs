@@ -156,11 +156,7 @@ export async function installOriginalPaneLook({T,anchor,items,auth,stillCurrent,
    geom.setAttribute('paneSpan',new T.Float32BufferAttribute(span,2));
    ['frostNear','frostMid','frostPos','frostNeg'].forEach((k,i)=>geom.setAttribute(k,new T.Float32BufferAttribute([fr0,fr1,fr2,fr3][i],3)));
    geom.setIndex(index);geom.computeBoundingSphere();
-   mat=new T.ShaderMaterial({name:'Optics study | C16 authored 16-pane glass',uniforms:{
-        grBase:{value:texture[0]},grMicro:{value:texture[1]},grLamp:{value:texture[2]},
-        grFrontalCamera:{value:new T.Vector3(...meta.baselineCamera)},grAngularCams:{value:meta.directionalRadiance.map(x=>new T.Vector3(...x.cam))},grAngularYaws:{value:new Float32Array(meta.directionalRadiance.map(x=>x.yaw))},grAngularOffsets:{value:new Float32Array(meta.directionalRadiance.map(x=>x.offsetV))},grEmitterDepth:{value:meta.physicalEmitterDepth},grLightGain:{value:1.},grDepthGain:{value:.70},grMask:{value:0.}
-       },vertexShader:VERTEX,fragmentShader:FRAGMENT,toneMapped:false,
-       depthTest:true,depthWrite:true,transparent:false,side:T.DoubleSide,blending:T.NoBlending});
+   mat=makeOriginalPaneMaterial(T,texture,meta);
    mesh=new T.Mesh(geom,mat);mesh.name='C16 projection one opaque draw';mesh.castShadow=false;mesh.receiveShadow=false;
    mesh.userData.grApprovedFixture=false; // Review only, not production.
    signal?.throwIfAborted();const phaseGain=beforeCommit?.();if(Number.isFinite(phaseGain))mat.uniforms.grLightGain.value=phaseGain;
@@ -175,3 +171,79 @@ export async function installOriginalPaneLook({T,anchor,items,auth,stillCurrent,
 
 
 
+function makeOriginalPaneMaterial(T,texture,meta,shift=new T.Vector3()){
+ return new T.ShaderMaterial({name:'Optics study | C16 authored 16-pane glass',uniforms:{
+        grBase:{value:texture[0]},grMicro:{value:texture[1]},grLamp:{value:texture[2]},
+        grFrontalCamera:{value:new T.Vector3(...meta.baselineCamera).add(shift)},grAngularCams:{value:meta.directionalRadiance.map(x=>new T.Vector3(...x.cam).add(shift))},grAngularYaws:{value:new Float32Array(meta.directionalRadiance.map(x=>x.yaw))},grAngularOffsets:{value:new Float32Array(meta.directionalRadiance.map(x=>x.offsetV))},grEmitterDepth:{value:meta.physicalEmitterDepth},grLightGain:{value:1.},grDepthGain:{value:.70},grMask:{value:0.}
+       },vertexShader:VERTEX,fragmentShader:FRAGMENT,toneMapped:false,
+       depthTest:true,depthWrite:true,transparent:false,side:T.DoubleSide,blending:T.NoBlending});
+}
+
+// Reuse the validated live Garage Right draw byte-for-byte, as requested for Garage Left.
+// The only optical change is rigid translation of the whole mesh and its camera reference points.
+const glBindPin='7e7b148df6af15cb8bf735012aabac1cc1deb3353356062714f106cf366f59a6';
+const glHash=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),v=>v.toString(16).padStart(2,'0')).join('');
+const glSame=(a,b,t=1e-9)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=t);
+const glNeed=(b,m)=>{if(!b)throw Error('Garage Left exact Garage Right glass held: '+m);};
+export async function installExactGRPanesOnGL({T,assembly,manifest,variant,wallId,sceneSHA,bankPin,assetBase,metaSHA,dataUrl,signal,stillCurrent,cameraOff}){
+ glNeed(T?.REVISION==='158'&&cameraOff===true&&variant==='compact'&&wallId==='garage-left'&&sceneSHA===expectedScene&&stillCurrent()&&
+  assetBase.origin===location.origin&&dataUrl.origin===location.origin,'scene or camera scope');
+ const get=async(url,pin)=>{
+  const r=await fetch(url,{cache:'no-store',signal,redirect:'error'});
+  glNeed(r.ok,'archive read');
+  const bytes=await r.arrayBuffer();glNeed(await glHash(bytes)===pin,'archive bytes');
+  return JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(bytes));
+ };
+ const [bind,meta]=await Promise.all([get(dataUrl,glBindPin),get(new URL('gr-panes.json',assetBase),metaSHA)]);
+ glNeed(bind.scene===expectedScene&&meta.rows?.length===16&&meta.directionalRadiance?.length===11&&
+    bankPin.keeper?.sha256===bind.glKeeper&&bankPin.fallback?.sha256===bind.glFallback,'archive or receiver bank');
+ glNeed(await glHash(new TextEncoder().encode(VERTEX))===bind.opticalShader.vertex&&await glHash(new TextEncoder().encode(FRAGMENT))===bind.opticalShader.fragment,'shader differs from live Garage Right');
+ const anchor=assembly.anchor,root=assembly.nodes.get('n3960'),host=assembly.nodes.get('n690'),frame=assembly.nodes.get('n689');
+ const row=manifest.walls['garage-left'].objects.find(x=>x.id==='n690');
+ const draws=host?.children.filter(o=>o.isMesh&&!o.isInstancedMesh);
+ glNeed(root&&host?.parent===root&&frame&&draws.length===1&&row?.mesh==='m327'&&row?.parent==='n3960'&&
+     host.name==='Garage window source faces.001','Garage Left pane identity');
+ const o=draws[0],g=o.geometry,stock=o.material;
+ const initialVisible=o.visible,shift=new T.Vector3(...bind.rootDelta);
+ glNeed(initialVisible&&stock.name==='Garage window source response.001'&&stock.transmission===1&&stock.ior===1.5&&
+    stock.opacity===1&&g.attributes.position.count===64&&g.index.count===96&&['a2','a3','a4'].every(x=>assembly.motion.clipIds.includes(x)),'Garage Left source pane/cues');
+ for(const [name,s] of Object.entries(bind.glProtectedAttributes)){
+  const a=name==='index'?new Uint32Array(g.index.array):new Float32Array(g.getAttribute(name)?.array);
+  glNeed(await glHash(a)===s,'Garage Left '+name+' pin');
+ }
+ function transformProof(){
+  glNeed(stillCurrent()&&o.visible===initialVisible&&o.material===stock&&o.geometry===g&&!signal.aborted,'stale or edited receive');
+  anchor.updateWorldMatrix(true,true);
+  glNeed(glSame(anchor.matrixWorld.elements,bind.glAnchor)&&glSame(root.matrixWorld.elements,bind.glRoot)&&
+    glSame(anchor.matrixWorld.clone().invert().multiply(o.matrixWorld).elements,bind.glPaneMatrix),'floor or window placement changed');
+  const gp=bind.attributes.position.values;
+  glNeed(bind.glMap.length===64&&new Set(bind.glMap).size===64&&gp.length===192,'invalid fit map');
+  for(let i=0;i<64;i++){
+   const inDoor=new T.Vector3().fromBufferAttribute(g.attributes.position,bind.glMap[i]).applyMatrix4(o.matrixWorld);
+   const donor=new T.Vector3().fromArray(gp,i*3).add(shift);
+   glNeed(inDoor.distanceTo(donor)<9e-6,'donor exceeds original frame envelope');
+  }
+ }
+ transformProof();
+ const tex=[];
+ let mesh=null,geom=null,mat=null,installed=false;
+ function dispose(){
+  if(installed){o.visible=initialVisible;installed=false;}
+  mesh?.removeFromParent();geom?.dispose();mat?.dispose();
+  for(const t of tex){t.dispose();t.image?.close?.();}
+  tex.length=0;mesh=null;geom=null;mat=null;
+ }
+ try{
+  for(const f of files)tex.push(await verifiedTexture(T,f,meta.textureFiles[f],assetBase,signal));
+  transformProof();
+  geom=new T.BufferGeometry();geom.name='Exact data-only V16 surface, 16 panes';
+  for(const [k,{size,values}] of Object.entries(bind.attributes))geom.setAttribute(k,new T.Float32BufferAttribute(values,size));
+  geom.setIndex(bind.indices);geom.computeBoundingSphere();
+  mat=makeOriginalPaneMaterial(T,tex,meta,shift);
+  mesh=new T.Mesh(geom,mat);mesh.name='C16 projection one opaque draw';mesh.position.copy(shift);
+  mesh.castShadow=false;mesh.receiveShadow=false;mesh.userData.grApprovedFixture=false;
+  signal.throwIfAborted();
+  anchor.add(mesh);o.visible=false;installed=true;
+  return Object.freeze({mesh,mat,dispose,source:'exact-gr-c16-live-draw',dataPin:glBindPin,maxFit:bind.maxFit,setSignedGain(gain){mat.uniforms.grLightGain.value=gain;}});
+ }catch(e){dispose();throw e;}
+}

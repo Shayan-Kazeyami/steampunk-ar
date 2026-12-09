@@ -826,7 +826,7 @@ grSparkUI.toggle.onclick=()=>{
 // Signed Garage Right glow. Default review starts after a rendered frame, not in wall loading.
 const grOpticsUI={button:$('#gr-optics-toggle'),note:$('#gr-optics-note')};
 const grOpticsLocal='./garage-right-v16/one-pass-optics/';
-const grOpticsModulePin='3e32599ecd0e1b3c51ffa49d2abf9c0aeb57c2ae2110e3136c45c5df98c232b3',grOpticsRegistryPin='29273d0feb4414ecc1b06e00cfb93134ef5ed2950ce82ca208ad96f8f3de260a';
+const grOpticsModulePin='fc3da73cf193c41e8567eace9c869ec64396c7d50eef192a64deb7e371c202a7',grOpticsRegistryPin='29273d0feb4414ecc1b06e00cfb93134ef5ed2950ce82ca208ad96f8f3de260a';
 let grOpticsLease=null,grOpticsAttempt=null,grOpticsHold=null,grOpticsSignedCurve=null,grOpticsManualOffOwner=null,grDefaultOpticsJob=null;
 function renderGrOpticsUI(){
  const show=Boolean(grBlinkAllowed());
@@ -871,7 +871,7 @@ async function switchGarageRightOptics(){
   const assetBase=new URL(grOpticsLocal,import.meta.url);
   holder=await runSceneStage({label:'Garage Right one-pass glass',budgetMs:18000,signal:attempt.signal,
     work:async()=>{
-     const url=new URL('gr-optics.mjs',assetBase);
+     const url=new URL('gr-optics.mjs?v=shared-gr-gl-r1',assetBase);
      const b=await fetch(url,{signal:attempt.signal,cache:'no-store',redirect:'error'});
      check(b.ok&&/javascript|ecmascript/i.test(b.headers.get('content-type')||''),'One-pass glass module unavailable');
      const source=await b.arrayBuffer();
@@ -2387,7 +2387,7 @@ function warmGLStructure(){
 }
 
 
-const glBracePin='512df9a6023dcb5b03f634b6ab0bb4952b226dc64fb873bd113178a2528fb931';
+const glBracePin='0f247f63bb1f3389b18091ec8bd52abff398795c6d96a53ec06a14d5b8d04bd2';
 const glBraceURL=new URL('./garage-left-brace-face26/',import.meta.url);
 const glBraceWanted=glDefaultReviewParams.get('glBrace')!=='stock';
 let glBraceJob=null,glBraceLease=null,glBraceHeld=null;
@@ -2410,7 +2410,7 @@ function warmGLBrace(){
  const timer=setTimeout(()=>j.abort(),14000);
  void(async()=>{let h;
   try{
-   const r=await fetch(new URL('gl-exact-diagonal-brace-face26.mjs?v=1',glBraceURL),{cache:'no-store',redirect:'error',signal:j.signal});
+   const r=await fetch(new URL('gl-exact-diagonal-brace-face26.mjs?v=measured-charts-r1',glBraceURL),{cache:'no-store',redirect:'error',signal:j.signal});
    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'GL exact brace module unavailable');
    const raw=await r.arrayBuffer();
    check(hex(await crypto.subtle.digest('SHA-256',raw))===glBracePin,'GL exact brace module changed');
@@ -2420,6 +2420,7 @@ function warmGLBrace(){
    if(!still())return;
    h=await mod.prepareGLBraceFace26({T,assembly:a,manifest,banks:map.byWall['garage-left'],cameraOff:true,
     sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,wallId:'garage-left',still,signal:j.signal,base:glBraceURL,
+     expand:glDefaultReviewParams.get('glBraceUV')!=='previous',
     redraw:()=>{dirty=true;}});
    if(!still())return;
    h.set(true);glBraceLease=h;h=null;state.glMarkedBrace={phase:'on',firstPaintFrame,...glBraceLease.report()};
@@ -2936,6 +2937,7 @@ document.addEventListener('visibilitychange',ncEnvironment);
 
 function refresh(now){
  requestAnimationFrame(refresh);
+ glExactGRPane?.step(now);
  if(narrowRepeatControl.s.hidden===narrowRepeatCapable())markRepeatUI();
  if(!renderer)return;
  if(renderer.getContext().isContextLost()){if(state.phase==='ready')clearRenderFps('idle');return;}
@@ -3921,3 +3923,77 @@ try{
 }catch(e){
  const msg=String(e.message||e);state.error=msg;banner('error','Preview could not open.',msg);state.log('bootstrap-error',msg);
 }
+
+// Default scoped Garage Left adoption of the exact existing Garage Right optic.
+var glExactGRPane=(()=>{
+ const b=document.createElement('button'), n=document.createElement('small');
+ b.type='button';b.id='gl-exact-gr-pane';b.hidden=true;n.hidden=true;
+ document.querySelector('#stage').before(b,n);
+ let live=null,job=null,selected=null,opted=null,held=null,clk=null,cue=null,last=null,active=false;
+ const here=()=>!wantStock&&!navigating&&state.phase==='ready'&&state.wallId==='garage-left'&&map?.variant==='compact'?current:null;
+ let shownPhase=null;
+ function note(phase,q){
+  if(!q){
+   if(shownPhase!==null){b.hidden=n.hidden=true;shownPhase=null;}
+   delete state.glGRWindowMatch;return;
+  }
+  if(shownPhase!==phase){
+   b.hidden=n.hidden=false;b.disabled=phase==='loading';
+   b.textContent=phase==='on'?'Use original Garage Left glass':'Use Garage Right glass';
+   b.setAttribute('aria-pressed',String(phase==='on'));
+   n.textContent=phase==='on'?'Exact Garage Right window and one-pass material.':phase==='held'?'Matching source could not be verified. Original window kept.':'';
+   shownPhase=phase;
+  }
+  state.glGRWindowMatch={phase,source:live?.source,fit:live?.maxFit,light:live?.mat.uniforms.grLightGain.value,paneCount:live?16:0};
+ }
+ function clear(){
+  const a=live;live=null;const j=job;job=null;j?.abort();
+  clk=null;cue=null;last=null;selected=null;active=false;held=null;
+  if(a){a.dispose();dirty=true;}
+  note('stock',here());
+ }
+ async function start(a){
+  const abort=new AbortController();job=abort;selected=a;note('loading',a);
+  const alive=()=>here()===a&&job===abort&&!abort.signal.aborted;
+  let h=null;
+  try{
+   const base=new URL(grOpticsLocal,import.meta.url),data=new URL('./garage-left-v16/gl-use-exact-gr-batch.f43.json',import.meta.url);
+   async function module(u,pin){
+    const r=await fetch(u,{cache:'no-store',redirect:'error',signal:abort.signal});
+    if(!r.ok)throw Error('Window or cue unavailable');
+    const source=await r.arrayBuffer();
+    if(hex(await crypto.subtle.digest('SHA-256',source))!==pin)throw Error('Window or cue bytes changed');
+    const b=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+    try{return await import(b);}finally{URL.revokeObjectURL(b);}
+   }
+   const [optics,blink]=await Promise.all([module(new URL('gr-optics.mjs?v=shared-gr-gl-r1',base),grOpticsModulePin),
+    module(new URL(grBlinkPath,import.meta.url),'db89ff2604bb3bbe0b011051e1972ad172195c4951e18f5cea0b69c3a44fb3aa')]);
+   h=await optics.installExactGRPanesOnGL({T,assembly:a,manifest,variant:map.variant,wallId:'garage-left',
+    sceneSHA:reviewReceipt.sceneSHA256,bankPin:map.byWall['garage-left'],assetBase:base,metaSHA:grOpticsRegistryPin,dataUrl:data,
+    signal:abort.signal,stillCurrent:alive,cameraOff:state.cameraRequests===0});
+   if(!alive()){h.dispose();return;}
+   live=h;h=null;cue=blink.signedWindowIntensity;job=null;clk=performance.now();last=null;dirty=true;note('on',a);
+  }catch(e){
+   h?.dispose();
+   if(job===abort){clear();held=a;state.log('gl-exact-gr-glass-held',String(e.message||e));note('held',a);}
+  }
+ }
+ b.onclick=()=>{
+  const a=here();if(!a||job)return;
+  if(live){clear();opted=a;note('stock',a);}else{opted=null;held=null;active=false;}
+ };
+ addEventListener('pagehide',clear,{once:true});
+ return {get lease(){return live;},step(now){
+  const a=here();
+  if(selected&&a!==selected)clear();
+  if(!a){opted=null;held=null;note('stock',null);return;}
+  if(!live&&!job&&!active&&a!==opted&&a!==held&&state.frames>0){
+   active=true;void start(a);return;
+  }
+  if(live&&cue){
+   if(grReduced.matches||document.hidden){clk=now;if(last!==1){last=1;live.setSignedGain(1);dirty=true;note('on',a);}return;}
+   const gain=cue(Math.max(0,(now-clk)/1000))/3;
+   if(last!==gain){last=gain;live.setSignedGain(gain);dirty=true;note('on',a);}
+  }else if(!job)note(held===a?'held':'stock',a);
+ }};
+})();
