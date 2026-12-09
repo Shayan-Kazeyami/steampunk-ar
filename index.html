@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
 <link rel="stylesheet" href="./v16.css?v=stats-fps-v1">
-<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note,#gr-marked-note,#gr-wheel-note,#gr-center-depth-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#gl-upright-seat-toggle{min-height:44px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}#right-pair-review[hidden]{display:none} #right-pair-toggle{min-height:44px}#narrow-nw-review[hidden]{display:none} #narrow-nw-toggle{min-height:44px}#narrow-seat-toggle{min-height:44px}#narrow-seat-review[hidden]{display:none}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note,#gr-marked-note,#gr-wheel-note,#gr-center-depth-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#gl-upright-seat-toggle{min-height:44px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}#right-pair-review[hidden]{display:none} #right-pair-toggle{min-height:44px}#narrow-nw-review[hidden]{display:none} #narrow-nw-toggle{min-height:44px}#narrow-seat-toggle{min-height:44px}#narrow-seat-review[hidden]{display:none}#narrow-history-review[hidden],#narrow-history-reset[hidden]{display:none}#narrow-history-play,#narrow-history-reset{min-height:44px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
 window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
@@ -71,6 +71,11 @@ if(navigator.mediaDevices?.getUserMedia){
   <section id="narrow-seat-review" class="wip-panel" aria-label="Narrow rivet seating" hidden>
     <div class="wip-copy"><p id="narrow-seat-note" role="status">Optional 3D comparison.</p></div>
     <div class="buttonset"><button id="narrow-seat-toggle" type="button" aria-pressed="false" aria-describedby="narrow-seat-note" disabled>Review seated rivets</button></div>
+  </section>
+
+  <section id="narrow-history-review" class="wip-panel" aria-label="Narrow original corner animation review" hidden>
+    <div class="wip-copy"><p id="narrow-history-note" role="status">Optional 3D original corner animation review.</p></div>
+    <div class="buttonset"><button id="narrow-history-play" type="button" aria-pressed="false" aria-describedby="narrow-history-note" disabled>Play 4 original corner gears</button><button id="narrow-history-reset" type="button" disabled hidden>Restore fixed corners</button></div>
   </section>
 
   <section id="dw-steam-review" class="wip-panel" aria-labelledby="dw-steam-title" hidden>
@@ -147,6 +152,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=driveway-collar-steam-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=narrow-pass10-corner-review-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>
