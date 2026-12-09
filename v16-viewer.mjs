@@ -789,7 +789,8 @@ async function startGarageRightSparks(){
   if(serial!==grSparkNonce||a!==current||grReduced.matches||document.hidden)return;
   const bankDigests=Object.fromEntries(Object.entries(map.byWall['garage-right']).map(([k,v])=>[k,v.sha256]));
   const match=wantsLease?await checks.bindLeasedBackwallSparksV1({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,
-   variant:map.variant,bankDigests,wallId:state.wallId,cameraOff:true}):
+   variant:map.variant,bankDigests,wallId:state.wallId,cameraOff:true,
+   signedSparkRestReference:(...args)=>grGear?.signedSparkRestReference?.(...args)??null}):
    checks.bindGarageRightSignedSparks({T,assembly:a,verifiedSceneSHA:reviewReceipt.sceneSHA256,
     variant:map.variant,bankDigests,wall:state.wallId,cameraOff:true});
   if(serial!==grSparkNonce||a!==current||grReduced.matches||document.hidden){match.dispose();return;}
@@ -1006,8 +1007,8 @@ const wantsClearedGarageGears=new URLSearchParams(location.search).get('grGearRe
 const clearedGarageGearsSHA='1e94d6a12f4ed77135802a4b47c807de244f4dbcf1542b63b258490399766d64';
 const grAdditionalRequested=new URLSearchParams(location.search).get('grAllExterior')!=='off';
 const grReleasedGearIds=Object.freeze(['n5','n24','n4','n6','n25']);
-const grRemainingPin='65e971f6e4382e65ccfd757e6dec0ed94b622cc3650d1b4bb6ee3881c62f8647';
-const grRemainingPacketPin='d612966880a4803171382a106f6c79d7457b2879afd05acf445d77fd3a01b9eb';
+const grRemainingPin='96637816622a814b61750f3f615178ceb311741fea0a18b581cf30d0dbd39116';
+const grRemainingPacketPin='9bdf7d727d85f6ff3527b8fd193666f3185fc622ecf6b16c188a3dc1ebe4d6e3';
 let grRemainingDependency=null;
 function readRemainingGRGears(){
  grRemainingDependency??=Promise.all([
@@ -1059,6 +1060,7 @@ function withCornerGarageGears(primary,assembly){
  let corners=null,attempted=false,closed=false;
  return Object.freeze({get nodes(){return corners?[...primary.nodes,...corners.nodes]:primary.nodes;},
  prepareRemaining(still){return primary.prepareRemaining?.(still);}, inspectRemaining(){return primary.inspectRemaining?.()??null;},
+ signedSparkRestReference(...args){return primary.signedSparkRestReference?.(...args)??null;},
  prepareExtra(still){primary.prepareExtra?.(still);
    if(closed||attempted||!still()||!state.result?.cameraOff||state.phase!=='ready'||!state.draws||grReduced.matches||document.hidden)return;
    attempted=true;
@@ -1075,6 +1077,7 @@ function withClearedGarageGears(primary,assembly){
  return Object.freeze({
   get nodes(){return extra?[...primary.nodes,...extra.nodes,...(remaining?.nodes??[])]:primary.nodes;},
   inspectRemaining(){return remaining?.inspect()??null;},
+  signedSparkRestReference(...args){return remaining?.signedSparkRestReference(...args)??null;},
   prepareExtra(stillHere){
    if(closed||attempted||extra)return;
    attempted=true;

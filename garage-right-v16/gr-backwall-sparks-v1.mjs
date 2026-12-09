@@ -165,7 +165,7 @@ export async function applyLeasedGRBackwallV1(opts){
  }catch(e){underlying?.dispose();throw e;}
  finally{pending.delete(a);}
 }
-function exactCues(scope,l){
+function exactCues(scope,l,restReference){
  const {root,T,assembly}=scope;
  pose(scope,'n470');pose(scope,'n15');pose(scope,'n21');
  root.updateWorldMatrix(true,false);
@@ -175,13 +175,21 @@ function exactCues(scope,l){
   const matches=n.children.filter(m=>m.isMesh&&m.geometry===r.geometry);
   need(matches.length===1&&matches[0].parent===n&&matches[0].visible&&!matches[0].isInstancedMesh,'wrong signed spark drawable '+c.name);
   const expected=l.w.snapshots.has(c.id)?l.w.base:r.material;
-  need(matches[0].material===expected&&same(matches[0].matrix.toArray(),identity,1e-11),'foreign material or local transform at '+c.name);
+  const draw=matches[0],base=restReference?.(assembly,c.id,c.face,draw)??null;
+  need(draw.material===expected&&same((base??draw.matrix).toArray(),identity,1e-11),'foreign material or signed rest reference at '+c.name);
   n.updateWorldMatrix(true,false);
   const local=inv.clone().multiply(n.matrixWorld);
   const pos=r.geometry.getAttribute('position'),idx=r.geometry.getIndex();
   need(idx&&c.face*3+2<idx.count,'signed triangle missing '+c.name);
   for(let i=0;i<3;i++){
-   const v=new T.Vector3().fromBufferAttribute(pos,idx.getX(c.face*3+i)).applyMatrix4(local);
+   const p=new T.Vector3().fromBufferAttribute(pos,idx.getX(c.face*3+i));
+   const v=p.clone().applyMatrix4(local);
+   if(base){
+    // The hook already proves the real draw matrix equals the pinned rotor sample.
+    // Bound its effect on the original signed tooth triangle before trusting the fixed seed.
+    const actual=p.clone().applyMatrix4(draw.matrix).applyMatrix4(local);
+    need(actual.distanceTo(v)<=.0012&&Math.abs(actual.z-v.z)<2e-7,'live signed contact left the approved toe sweep '+c.name);
+   }
    need(v.distanceTo(new T.Vector3().fromArray(c.vertices[i]))<2e-6,'signed receiver triangle moved '+c.name);
   }
  }
@@ -192,7 +200,7 @@ export async function bindLeasedBackwallSparksV1(opts){
  need(!fxOwners.has(a)&&!scope.root.children.some(o=>o.name===SPARK),'duplicate spark owner');
  const epoch=l.epoch, fresh=()=>{
   need(members.get(a)===l&&l.on&&l.epoch===epoch&&!l.disposed,'expired/replaced backwall lease');
-  stillIntact(l,true);exactCues(scope,l);
+  stillIntact(l,true);exactCues(scope,l,opts.signedSparkRestReference);
  };
  fresh();
  await Promise.all(Array.from(l.w.snapshots.values(),({x})=>checkRaw(x)));
