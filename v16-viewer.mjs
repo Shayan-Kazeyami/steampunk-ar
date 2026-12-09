@@ -1204,7 +1204,7 @@ function warmGRInnerSeams(){
 
 // The six stock SG-10 fastener groups regain the signed bronze on a compact UV1 atlas.
 const grFastenerFinishWanted=new URLSearchParams(location.search).get('grBoltFinish')!=='stock';
-const grFastenerModulePin='8e978162ac12c0d512ca01b259e22ada196bfa660c92cd06eb8c00f807d4013c';
+const grFastenerModulePin='b7b5f289979ff79ec09fb8a85997035f998f0c8f24ce7d76c336ba05792192e2';
 let grFastenerJob=null,grFastenerLease=null,grFastenerHeld=null;
 function releaseGRFastenerFinish(){
  const job=grFastenerJob,h=grFastenerLease;
