@@ -52,9 +52,11 @@ if(navigator.mediaDevices?.getUserMedia){
     <div class="buttonset">
       <button id="gr82-toggle" type="button" aria-pressed="false" aria-describedby="gr82-note" disabled>Restore stock materials</button>
       <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
+      <button id="gr-steam-play" type="button" aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
     </div>
     <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
     <p id="gr-spark-note" role="status">Sparks are off.</p>
+    <p id="gr-steam-note" role="status">Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
   </section>
   <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
     <dl class="stats-grid">
@@ -86,6 +88,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=narrow-mid-clip-insets-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=narrow-and-gr-wip-steam-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>

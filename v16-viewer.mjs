@@ -230,8 +230,22 @@ async function prepareGarageRight82(pair,wallId,assertLatest){
   check(a.materialChanges===82&&a.unapproved===0&&a.geometryOrTransformChanges===0&&a.matrixMismatch===0,'82 screenshot transaction incomplete');
   let backwall=await prepareGRBackwall(pair,wallId,assertLatest);
   try{assertLatest();}catch(e){backwall?.dispose();throw e;}
+  const mats=backwall?.owners.length===3?[
+   ['n456/keeper-mesh',0],['n457/keeper-mesh',0],['n246',0],['n441',0],['n446',1],
+  ].map(([node,prim])=>{
+   const draw=pair.nodes.get(node)?.children.filter(x=>x.isMesh)?.[prim];
+   return {node,prim,draw,geometry:draw?.geometry,material:draw?.material};
+  }):[];
   return {
    get backwallCount(){return backwall?.owners.length??0;},
+   steamMaterialReady(a){
+    const donor=a===pair?pair.resolvePrimitive('m33',0,6).material:null;
+    return Boolean(donor&&backwall?.owners.length===3&&mats.length===5&&mats.every((e,i)=>{
+     const actual=pair.nodes.get(e.node)?.children.filter(x=>x.isMesh)?.[e.prim];
+     return !!actual&&actual===e.draw&&actual.material===e.material&&actual.geometry===e.geometry&&
+       (i<2?e.material?.name==='M04 Authored red | exact GR wheel paint':e.material===donor);
+    })&&mats[0].material===mats[1].material);
+   },
    set(enabled){
     // Keep the signed 82 controller's global stock-material audit unchanged.
     // The separate backwall slots are at stock only during this synchronous audit.
@@ -265,6 +279,7 @@ function atGarageRightRest(doNow,restorePose=true){
  }
 }
 function releaseGarageRight82(){
+ endSteam({resume:false,quiet:true});delete state.grSteam;
  grSparkWanted=false;stopGarageRightSparks(true);
  const held=gr82Controller;gr82Controller=null;gr82Active=false;gr82.panel.hidden=true;
  document.body.classList.remove('gr82-visible');delete state.grScreenshotMaterials;
@@ -273,11 +288,12 @@ function releaseGarageRight82(){
 gr82.button.onclick=()=>{
  if(!gr82Controller||!current||state.wallId!=='garage-right')return;
  const h=gr82Controller,active=!gr82Active,wasWanted=grSparkWanted;
- stopGarageRightSparks();
+ endSteam({quiet:true});stopGarageRightSparks();
  try{
   const a=atGarageRightRest(()=>h.set(active));
   check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
   gr82Active=active;gr82Status(active?'on':'stock',active?(h.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Stock materials restored.');
+  labelSteam();
   if(wasWanted&&!grReduced.matches&&!document.hidden)void startGarageRightSparks();
  }catch(err){
   releaseGarageRight82();gr82Status('held','Screenshot restore unavailable. Stock materials kept.');
@@ -288,6 +304,75 @@ const grMotionNote=$('#gr-motion-note');
 const grReduced=matchMedia('(prefers-reduced-motion: reduce)');
 const grGearPacket='6576541fc2de51d72e1464bef494e698f30055eb45972aa524f625fbfd7c58b8';
 let grGear=null,grPending=null,grGearDependency=null;
+
+const steamUI={play:$('#gr-steam-play'),note:$('#gr-steam-note')};
+const steamFile='./garage-right-v16/steam-gauges/gr-pass10-steam-gauge-v16.mjs';
+const steamSHA='db318a68908c4ef87cf313b4fba058cb71ba84672b5818987c9ebf3566b02b39';
+const steamNeedleClips=Object.freeze(['a11','a12']);
+let grSteam=null,steamStarted=null,steamStamp=null,steamPackage=null,steamVersion=0,steamPending=false;
+const steamOff='Steam and gauges are opt-in. Physical outlet fit is unverified.';
+function labelSteam(message=steamOff){
+ const visible=!wantStock&&state.wallId==='garage-right'&&current;
+ steamUI.play.disabled=!visible||steamPending||grReduced.matches||document.hidden||!(gr82Active&&gr82Controller?.steamMaterialReady(current));
+ steamUI.play.textContent=grSteam?'Stop WIP steam':'Try WIP steam';
+ steamUI.play.setAttribute('aria-pressed',String(Boolean(grSteam)));
+ steamUI.note.textContent=message;
+ if(visible)state.grSteam={active:!!grSteam,projectionOnly:true,readback:steamStamp};
+ else delete state.grSteam;
+}
+function endSteam({resume=true,quiet=false}={}){
+ steamVersion++;steamPending=false;
+ if(grSteam){
+  grSteam.dispose();grSteam=null;
+  if(resume&&current&&state.wallId==='garage-right'&&clipT>0)
+    for(const id of steamNeedleClips)if(current.motion.clipIds.includes(id))current.motion.applyClip(id,clipT);
+ }
+ steamStarted=null;steamStamp=null;dirty=true;
+ if(!quiet){labelSteam();updateGarageRightControls();}
+}
+function advanceSteam(now){
+ if(!grSteam||steamStarted===null)return;
+ try{
+  check(gr82Active&&gr82Controller?.steamMaterialReady(current),'signed material owner is not active');
+  steamStamp=grSteam.step(Math.max(0,(now-steamStarted)*.001));
+  state.grSteam.readback=steamStamp;dirty=true;
+ }catch(e){
+  endSteam();labelSteam('Steam unavailable; original gauge tracks kept.');
+  state.log('gr-steam-held',String(e.message||e));
+ }
+}
+async function startSteam(){
+ if(navigating||wantStock||steamUI.play.disabled||grSteam||steamPending)return;
+ const a=current,serial=++steamVersion;
+ steamPending=true;labelSteam('Checking the signed R38 steam and needle owners.');
+ try{
+  // The signed trial module is self-contained. Execute the same bytes we verify.
+  steamPackage??=(async()=>{
+    const r=await fetch(steamFile,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    check(r.ok,'Steam and gauge module did not load');
+    const b=await r.arrayBuffer();
+    check(hex(await crypto.subtle.digest('SHA-256',b))===steamSHA,'Steam and gauge module bytes changed');
+    const url=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));
+    try{return await import(url);}finally{URL.revokeObjectURL(url);}
+  })().catch(e=>{steamPackage=null;throw e;});
+  const {mountGarageRightSteamGauges,mechanicalNeedleClips}=await steamPackage;
+  if(serial!==steamVersion||navigating||wantStock||a!==current||grReduced.matches||document.hidden)return;
+  check(equal(mechanicalNeedleClips,steamNeedleClips),'Needle ownership ids changed');
+  check(gr82Active&&gr82Controller?.steamMaterialReady(a),'Exact signed red and backwall bindings are not active');
+  grSteam=mountGarageRightSteamGauges({T,assembly:a,manifest,sceneSHA:map.sceneSHA256,
+    bankPins:Object.fromEntries(Object.entries(map.byWall['garage-right']).map(([k,v])=>[k,v.sha256])),
+    wallId:state.wallId,mode:'camera-off-3d',projectionOnly:true,materialProof:state.grScreenshotMaterials});
+  steamPending=false;steamStarted=performance.now();
+  labelSteam('WIP projected steam drives the two signed gauges. Physical outlet fit is unverified.');
+  updateGarageRightControls();dirty=true;
+ }catch(e){
+  if(serial!==steamVersion)return;
+  endSteam();labelSteam('Steam unavailable; original gauge tracks kept.');
+  state.log('gr-steam-held',String(e.message||e));
+ }
+}
+steamUI.play.onclick=()=>{if(grSteam)endSteam();else void startSteam();};
+
 const grSparkUI={toggle:$('#gr-spark-toggle'),note:$('#gr-spark-note')};
 let grSparkController=null,grSparkStart=null,grSparkLoad=null,grSparkNonce=0,grSparkChecking=false,grSparkWanted=false,grSparkProfile=null;
 function grSparkStatus(phase,note){
@@ -356,7 +441,7 @@ async function garageRightGears(pair,wallId,assertLatest){
  if(wallId!=='garage-right')return null;
  try{
   if(!grGearDependency)grGearDependency=Promise.all([
-   import('./garage-right-v16/pass10-garage-right-gear-pair.mjs'),
+   import('./garage-right-v16/pass10-garage-right-gear-pair.mjs?v=tempo3x-r1'),
    readJSON('./garage-right-v16/garage-right-pass10-motion-map.json',grGearPacket),
   ]).catch(e=>{grGearDependency=null;throw e;});
   const [{mountPass10GarageRightCogs},packet]=await grGearDependency;
@@ -377,7 +462,7 @@ function updateGarageRightControls(){
  if(!grGear){grMotionStatus('fallback','Continuous Garage Right gears are unavailable. Stock player kept.');return;}
  const active=clipStart!==null;
  grMotionStatus(active?'playing':clipT>0?'paused':'ready',active?
- 'Two continuous gears are playing. Existing authored gauge tracks are unchanged.':
+ (grSteam?'Two continuous gears are playing. The two gauges follow the WIP steam trial.':'Two continuous gears are playing. Existing authored gauge tracks are unchanged.'):
  'Two verified continuous gears are available.');
 }
 function dropGarageRightGears(){
@@ -591,15 +676,15 @@ function refresh(now){
  if(current&&clipStart!==null&&state.wallId==='driveway'){tickDriveway(now);}
  else if(current&&clipStart!==null){
   clipT=Math.max(0,(now-clipStart)/1000);
-  for(const id of current.motion.clipIds){if(!grGear||(id!=='a0'&&id!=='a1'))current.motion.applyClip(id,garageLeftClipSeconds(state.wallId,id,clipT));}
+  for(const id of current.motion.clipIds){if((!grGear||(id!=='a0'&&id!=='a1'))&&(!grSteam||!steamNeedleClips.includes(id)))current.motion.applyClip(id,garageLeftClipSeconds(state.wallId,id,clipT));}
   if(grGear)grGear.sample(clipT);
   dirty=true;
  }
- advanceGarageRightSparks(now);
+ advanceSteam(now);advanceGarageRightSparks(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
-  state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;
+  state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
   updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);afterGarageRightPaint(now);
  }
 }
@@ -772,7 +857,7 @@ async function selectWall(wall){
       if(wantStock)gr82Status('stock','Stock 3D fallback. The 82 reviewed materials, backwall restoration and continuous gear and sparks overrides are not applied.');
       else gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
       updateGarageRightControls();
-      grSparkStatus('off','Sparks are off.');
+      grSparkStatus('off','Sparks are off.');labelSteam();
       if(!wantStock&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
     }
    }catch(e){
@@ -806,19 +891,19 @@ btn.play.onclick=()=>{if(!current)return;
  if(state.wallId==='garage-right'){
   if(grPending)grPending.motion=false;if(grReduced.matches||document.hidden)return;
   if(clipStart===null){clipStart=performance.now()-clipT*1000;setClipLabel('Pause motion');}
-  else{clipStart=null;setClipLabel('Resume motion');}
+  else{clipStart=null;endSteam();setClipLabel('Resume motion');}
   updateGarageRightControls();return;
  }
  if(clipStart===null){clipStart=performance.now()-clipT*1000;setClipLabel('Pause');}
  else{clipStart=null;setClipLabel('Resume');}
 };
 function cancelGarageRightMotion(){
- grPending=null;stop();current?.reset();grGear?.reset();dirty=true;updateGarageRightControls();
+ grPending=null;endSteam({resume:false});stop();current?.reset();grGear?.reset();dirty=true;updateGarageRightControls();
 }
 function garageRightEnvironment(){
  if(state.wallId!=='garage-right'||!current||navigating)return;
  if(grReduced.matches||document.hidden){cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();}
- else{updateGarageRightControls();if(!grSparkController)grSparkStatus('off','Sparks are off.');}
+ else{updateGarageRightControls();if(!grSparkController)grSparkStatus('off','Sparks are off.');labelSteam();}
 }
 grReduced.addEventListener('change',garageRightEnvironment);
 document.addEventListener('visibilitychange',garageRightEnvironment);

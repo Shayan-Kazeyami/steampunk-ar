@@ -4,6 +4,9 @@
  */
 export const replaces = Object.freeze(['a0','a1']);
 const v16Pin='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
+// User-directed 3x presentation tempo. Scene time, spark clocks, gauges and
+// the signed 1x timing packet remain unchanged; only n5/n24 consume this rate.
+const gearRate=3;
 const mountKey=new WeakSet();
 const close=(a,b,e=1e-8)=>a?.length===b.length&&a.every((x,i)=>Number.isFinite(x)&&Math.abs(x-b[i])<=e);
 const require=(condition,what)=>{if(!condition)throw Error('Pass10 Gear Pair: '+what);};
@@ -38,7 +41,7 @@ export function mountPass10GarageRightCogs({T, assembly, manifest, verifiedManif
   return Object.freeze({
     sample(t){
       require(!disposed&&Number.isFinite(t)&&t>=0,'invalid time or released owner');
-      const theta=entries.map(e=>e.amp*Math.sin(e.s.frequency_rad_s*t));
+      const theta=entries.map(e=>e.amp*Math.sin(e.s.frequency_rad_s*(t*gearRate)));
       entries.forEach((e,i)=>{e.pivot.quaternion.copy(e.rest).premultiply(q.setFromAxisAngle(e.axis,theta[i]));e.pivot.updateMatrix();});
       assembly.anchor.updateMatrixWorld(true);return theta;
     },
