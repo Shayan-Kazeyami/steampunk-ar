@@ -2981,6 +2981,62 @@ const dwPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const dwURL='./driveway-v16/driveway-cues.mjs';
 const dwHash='b4ee761e4dd24efb0adfdee3981f222f21d7bd84674938eabd0c7d03defc57e8';
 // 42 original UV-less Driveway shells only. Existing authored base finish; no texture, motion or pose change.
+
+const dwCornerUI=(()=>{
+ const panel=document.createElement('section');panel.id='dw-corner-finish-panel';panel.className='wip-panel';panel.hidden=true;
+ const title=document.createElement('h2');title.className='eyebrow';title.textContent='Driveway corner finish';
+ const note=document.createElement('p');note.id='dw-corner-finish-note';note.setAttribute('role','status');
+ const button=document.createElement('button');button.type='button';button.id='dw-corner-finish-toggle';button.setAttribute('aria-describedby',note.id);
+ panel.append(title,note,button);$('#dw-steam-review').before(panel);return {panel,note,button};
+})();
+let dwCornerLease=null,dwCornerJob=null,dwCornerPlugin=null;
+let dwCornerWanted=new URLSearchParams(location.search).get('dwCorners')!=='stock';
+const dwCornerHere=()=>Boolean(!navigating&&!wantStock&&state.wallId==='driveway'&&state.phase==='ready'&&current?.stats.wallId==='driveway'&&map?.variant==='compact'&&state.result?.cameraOff===true);
+function dwCornerStatus(phase='stock'){
+ const {panel,note,button}=dwCornerUI;panel.hidden=!dwCornerHere();
+ if(panel.hidden){delete state.drivewayOutsideCornerFinish;return;}
+ button.textContent=phase==='on'?'Restore stock corner finish':'Apply bronze corner finish';
+ button.disabled=phase==='checking';button.setAttribute('aria-pressed',String(phase==='on'));
+ note.textContent=phase==='on'?'Bronze finish applied to all four square surrounds. Gears and hardware are unchanged.':phase==='checking'?'Checking the four original corner material slots.':phase==='held'?'Corner materials could not be verified. Stock finish kept.':'Stock corner finish shown.';
+ state.drivewayOutsideCornerFinish={...dwCornerLease?.report(),phase};
+}
+function releaseDwCornerFinish(hide=false){
+ const t=dwCornerJob;dwCornerJob=null;t?.abort();
+ const h=dwCornerLease;dwCornerLease=null;h?.dispose();
+ if(hide){dwCornerUI.panel.hidden=true;delete state.drivewayOutsideCornerFinish;}
+ else dwCornerStatus();
+}
+async function startDwCornerFinish(){
+ if(!dwCornerHere()||!dwCornerWanted||dwCornerJob||dwCornerLease)return;
+ const pair=current,rev=generation,job=new AbortController();dwCornerJob=job;dwCornerStatus('checking');
+ const still=()=>dwCornerWanted&&current===pair&&rev===generation&&!job.signal.aborted&&dwCornerHere();
+ let h;
+ try{
+  if(!dwCornerPlugin){
+   const r=await fetch(new URL('./driveway-v16/driveway-four-corner-finish-review.mjs',import.meta.url),{cache:'no-store',redirect:'error',signal:AbortSignal.any([job.signal,AbortSignal.timeout(5500)])});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Driveway corner finish module unavailable');
+   const bytes=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',bytes))==='7b8451b8c23c135bfd028e092c2ac9479fe86c817bf8cf08783eb74fb47609e7','Driveway corner finish module SHA mismatch');
+   if(!still())return;
+   const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+   try{dwCornerPlugin=await import(u);}finally{URL.revokeObjectURL(u);}
+  }
+  if(!still())return;
+  h=await dwCornerPlugin.prepareDrivewayFourCornerFinishes({T,assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall.driveway,cameraOff:state.result.cameraOff,still,signal:job.signal,redraw:()=>{dirty=true;}});
+  if(!still()){h.dispose();return;}
+  h.set(true);dwCornerLease=h;dwCornerStatus('on');
+ }catch(e){
+  h?.dispose();
+  if(still()){dwCornerStatus('held');state.log('driveway-corner-finish-held',String(e?.message||e));}
+ }finally{if(dwCornerJob===job)dwCornerJob=null;}
+}
+dwCornerUI.button.onclick=()=>{
+ if(!dwCornerHere()||dwCornerJob)return;
+ if(dwCornerLease){dwCornerWanted=false;releaseDwCornerFinish();return;}
+ dwCornerWanted=true;void startDwCornerFinish();
+};
+
+
 const dwTubeUI=(()=>{
  const panel=document.createElement('section');panel.id='dw-tube-finish-panel';panel.className='wip-panel';panel.hidden=true;
  const title=document.createElement('h2');title.className='eyebrow';title.textContent='Driveway tube material';
@@ -2996,7 +3052,7 @@ function dwTubeFinishStatus(phase='stock'){
  if(!shown){delete state.drivewaySharedTubeFinish;return;}
  dwTubeUI.action.textContent=phase==='on'?'Restore previous tube finish':phase==='checking'?'Checking tube material':'Apply Shared Bronze';
  dwTubeUI.action.disabled=phase==='checking';dwTubeUI.action.setAttribute('aria-pressed',String(phase==='on'));
- dwTubeUI.note.textContent=phase==='on'?'Shared Bronze on 42 tubes, not the original procedural wear. Other materials are unchanged.':phase==='held'?'Shared Bronze did not validate. Previous tube finish kept.':'Previous tube finish shown. Compare the authored Shared Bronze without moving any parts.';
+ dwTubeUI.note.textContent=phase==='on'?(dwTubeHandle?.status().teeCount===2?'Shared Bronze on 42 tubes and two T-joint bodies. Fittings and controls are unchanged.':'Shared Bronze on 42 tubes; T-joint finish held. Other materials are unchanged.'):phase==='held'?'Shared Bronze did not validate. Previous tube finish kept.':'Previous tube finish shown. Compare the authored Shared Bronze without moving any parts.';
  state.drivewaySharedTubeFinish={phase,...dwTubeHandle?.status(),phase};
 }
 function releaseDwTubeFinish(hide=false){
@@ -3008,10 +3064,10 @@ function releaseDwTubeFinish(hide=false){
 }
 async function loadDwTubeFinish(signal){
  if(dwTubeModule)return dwTubeModule;
- const x=await fetch(new URL('./driveway-v16/driveway-shared-bronze-tubes.mjs',import.meta.url),{cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(5500)])});
+ const x=await fetch(new URL('./driveway-v16/driveway-shared-bronze-tubes.mjs?v=bronze-tees-r1',import.meta.url),{cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(5500)])});
  check(x.ok&&/javascript|ecmascript/i.test(x.headers.get('content-type')||''),'Driveway Shared Bronze material module did not load');
  const bytes=await x.arrayBuffer();
- check(hex(await crypto.subtle.digest('SHA-256',bytes))==='330c08dc9f9a1e40d4b3b15c460599bf2d1d0dc93096e59946fae86e7824ce13','Driveway Shared Bronze module SHA changed');
+ check(hex(await crypto.subtle.digest('SHA-256',bytes))==='0d459d514b1cc58b71faf49296e716d5d716fdeae4d388193d5183dd2c109c19','Driveway Shared Bronze module SHA changed');
  signal.throwIfAborted();
  const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
  try{dwTubeModule=await import(u);signal.throwIfAborted();return dwTubeModule;}finally{URL.revokeObjectURL(u);}
@@ -3032,6 +3088,55 @@ dwTubeUI.action.onclick=async()=>{
  finally{if(dwTubeJob===job)dwTubeJob=null;}
 };
 
+
+
+// Signed Driveway print bronze chamber correction; exact five screenshot receivers only.
+const dwChamberFinishEnabled=new URLSearchParams(location.search).get('dwChamberFinish')!=='stock';
+const dwChamberFinishRoles=[{"id":"n18678","parent":"n18656","mesh":"m3397","m":[1,0,0,0,0,1,0,0,0,0,1,0,0.275285005569458,0.16463299095630646,0.02526252157986164,1],"host":[[0,-0.89,0],[0,0,0,1],[1,1,1]],"shape":{"position":["Float32Array",856,3],"normal":["Float32Array",856,3],"uv":["Float32Array",856,2],"uv1":["Float32Array",856,2],"index":["Uint16Array",2976,1]},"material":"Driveway_Mobile_Atlas.001","maps":["761534fdb7538ea4a6a6a36cc2c9edc9953ab06edbb6c268efd879bf3012ca85","daf3a73ad790423b053f50e003d8dd6e6b24912bac58448ed2955aee58d9f255","b9b95f5bc3e44742223dac69dcb60daeaeab7033bfedca8f7f6fbd89217dac13"]},{"id":"n18716/keeper-mesh","parent":"n18716","mesh":"kg12","m":[0.5895302295684814,0,0,0,0,0.5895302295684814,0,0,0,0,0.5895302295684814,0,9.19848304192783e-08,-0.05895301699638367,4.350151812104741e-07,1],"host":[[-0.36747947335243225,-0.021369514986872673,0.025259247049689293],[0,0,-0.7071065427679443,0.7071070196050704],[0.21840828657150269,0.21840836107730865,0.21840828657150269]],"shape":{"position":["Float32Array",749,3],"normal":["Float32Array",749,3],"uv":["Float32Array",749,2],"index":["Uint16Array",3456,1]},"material":"modular_pipes_pvc","maps":["514be2b99b86705044dc7d65eeb9a896dca5ee42dd0c5c0f6e264d5fdf619b86","36496170b87275ffb409269a7017115cafece0ca70467d6323e152cdba0eaa23","modular_pipes_pvc_metal-modular_pipes_pvc_rough"]},{"id":"n18717/keeper-mesh","parent":"n18717","mesh":"kg12","m":[0.5895302295684814,0,0,0,0,0.5895302295684814,0,0,0,0,0.5895302295684814,0,9.19848304192783e-08,-0.05895301699638367,4.350151812104741e-07,1],"host":[[0.158927783370018,-0.0937088131904602,0.025259315967559814],[0,0,-0.9999999999999991,4.371139539216525e-08],[0.21840836107730865,0.21840828657150269,0.21840828657150269]],"shape":{"position":["Float32Array",749,3],"normal":["Float32Array",749,3],"uv":["Float32Array",749,2],"index":["Uint16Array",3456,1]},"material":"modular_pipes_pvc","maps":["514be2b99b86705044dc7d65eeb9a896dca5ee42dd0c5c0f6e264d5fdf619b86","36496170b87275ffb409269a7017115cafece0ca70467d6323e152cdba0eaa23","modular_pipes_pvc_metal-modular_pipes_pvc_rough"]},{"id":"n18721/keeper-mesh","parent":"n18721","mesh":"kg12","m":[0.5895302295684814,0,0,0,0,0.5895302295684814,0,0,0,0,0.5895302295684814,0,9.19848304192783e-08,-0.05895301699638367,4.350151812104741e-07,1],"host":[[-0.2588808834552765,-0.15281663835048676,0.025259336456656456],[0,0,-0.6784698689071286,0.7346282304575179],[0.21840830147266388,0.21840837597846985,0.21840828657150269]],"shape":{"position":["Float32Array",749,3],"normal":["Float32Array",749,3],"uv":["Float32Array",749,2],"index":["Uint16Array",3456,1]},"material":"modular_pipes_pvc","maps":["514be2b99b86705044dc7d65eeb9a896dca5ee42dd0c5c0f6e264d5fdf619b86","36496170b87275ffb409269a7017115cafece0ca70467d6323e152cdba0eaa23","modular_pipes_pvc_metal-modular_pipes_pvc_rough"]},{"id":"n18722/keeper-mesh","parent":"n18722","mesh":"kg12","m":[0.5895302295684814,0,0,0,0,0.5895302295684814,0,0,0,0,0.5895302295684814,0,9.19848304192783e-08,-0.05895301699638367,4.350151812104741e-07,1],"host":[[0.06293533742427826,-0.026073647662997246,0.025259269401431084],[0,0,-0.7071065427679443,0.7071070196050704],[0.21840828657150269,0.21840836107730865,0.21840828657150269]],"shape":{"position":["Float32Array",749,3],"normal":["Float32Array",749,3],"uv":["Float32Array",749,2],"index":["Uint16Array",3456,1]},"material":"modular_pipes_pvc","maps":["514be2b99b86705044dc7d65eeb9a896dca5ee42dd0c5c0f6e264d5fdf619b86","36496170b87275ffb409269a7017115cafece0ca70467d6323e152cdba0eaa23","modular_pipes_pvc_metal-modular_pipes_pvc_rough"]}];
+const dwChamberParams=Object.freeze({
+ baseLinear:Object.freeze([0.4515545070171356,0.23780769109725952,0.04432166367769241]),
+ metalness:0.6800000071525574,roughness:0.550000011920929,ior:1.4500000476837158
+});
+let dwChamberFinish=null;
+function releaseDwChamberFinish(){
+ const h=dwChamberFinish;dwChamberFinish=null;
+ if(h){h.release();dirty=true;}
+ delete state.drivewayChamberFinish;
+}
+function mountDwChamberFinish(pair){
+ const all=manifest.walls.driveway.objects,root=pair.nodes.get('n18656'),banks=map.byWall.driveway;
+ check(!dwChamberFinish&&map.variant==='compact'&&state.result?.cameraOff===true&&pair.stats.wallId==='driveway'&&T.REVISION==='158'&&
+  reviewReceipt.sceneSHA256==='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1'&&
+  banks.keeper?.sha256==='e3a99e0c4964e41942e22e6a8d40b923560cb848077d9ad05bfc4efd525a25b8'&&
+  banks.fallback?.sha256==='798fbba4afbdee43e54fecb4800521b744c5b402adfe9eaa62bc058a66408a89',
+  'Driveway chamber compact geometry context changed');
+ const equals=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<1e-10);
+ const seats=dwChamberFinishRoles.map(r=>{
+  const data=all.find(o=>o.id===r.id),o=pair.nodes.get(r.id),x=o?.children[0],g=x?.geometry,s=x?.material,p=o?.parent;
+  check(data?.mesh===r.mesh&&data.parent===r.parent&&p===pair.nodes.get(r.parent)&&
+   (p===root||p?.parent===root)&&o.children.length===1&&x.isMesh&&!x.isInstancedMesh&&!x.isSkinnedMesh&&x.visible&&
+   equals(o.matrix.elements,r.m)&&[p.position.toArray(),p.quaternion.toArray(),p.scale.toArray()].every((a,i)=>equals(a,r.host[i]))&&
+   g.drawRange.start===0&&g.drawRange.count===Infinity&&!g.groups.length&&s.name===r.material&&s.side===T.DoubleSide&&!s.transparent&&
+   s.opacity===1&&s.alphaTest===0&&s.roughnessMap===s.metalnessMap&&[s.map,s.normalMap,s.roughnessMap].every((v,i)=>v?.name===r.maps[i]&&v.channel===0),
+   'Driveway chamber component drift: '+r.id);
+  const attrs={...g.attributes,index:g.index};
+  check(Object.keys(attrs).length===Object.keys(r.shape).length&&Object.entries(r.shape).every(([k,[t,n,item]])=>
+   attrs[k]?.array.constructor.name===t&&attrs[k].count===n&&attrs[k].itemSize===item),'Driveway chamber attribute layout drift: '+r.id);
+  return {x,s};
+ });
+ const q=dwChamberParams,bronze=new T.MeshPhysicalMaterial({
+  name:'V15 | Shared Bronze - Driveway marked chambers',color:new T.Color().setRGB(...q.baseLinear,T.LinearSRGBColorSpace),
+  ior:q.ior,metalness:q.metalness,roughness:q.roughness,side:T.DoubleSide,specularIntensity:1,clearcoat:0,
+  transparent:false,opacity:1
+ });
+ for(const {x} of seats)x.material=bronze;
+ dwChamberFinish={release(){
+  for(const {x,s} of seats)if(x.material===bronze)x.material=s;
+  bronze.dispose();
+ }};
+ state.drivewayChamberFinish={phase:'on',count:seats.length,ids:dwChamberFinishRoles.map(r=>r.id),sharedBronze:true,texturesAdded:0};
+ dirty=true;
+}
 
 const dwChoice=new URL(location.href).searchParams.get('dwCue');
 let dw=null,dwPhase='ready',dwDependency=null;
@@ -3101,7 +3206,7 @@ async function selectWall(wall){
  releaseGLBrace();releaseGLStructure();
  dropNarrowCollarBronze(true);narrowDefaultsVisit=null;clearAutoVisit();offRepeatReview();
   releaseRightPair(true);
- releaseDwTubeFinish(true);
+ releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);
  releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);
  generation++;loadAttempt?.abort(new DOMException('Wall changed','AbortError'));
  queued={id:wall,generation};
@@ -3251,6 +3356,12 @@ async function selectWall(wall){
      try{if(trial.err)throw trial.err;mountDwTubeFinish(trial.m,pair,()=>latest()&&current===pair);tubePhase='on';}
      catch(e){releaseDwTubeFinish(true);tubePhase='held';state.log('driveway-tube-bronze-held',String(e?.message||e));}
     }
+    if(id==='driveway'&&map.variant==='compact'&&!wantStock){
+     if(!dwChamberFinishEnabled)state.drivewayChamberFinish={phase:'stock'};
+     else try{mountDwChamberFinish(pair);}catch(e){
+      releaseDwChamberFinish();state.drivewayChamberFinish={phase:'held'};state.log('driveway-chambers-held',String(e?.message||e));
+     }
+    }
     banner('ready',label+(wantStock&&id==='garage-right'?' stock 3D loaded':' loaded'));
     dwTubeFinishStatus(tubePhase);
     updateNarrowCompletion();
@@ -3262,7 +3373,7 @@ async function selectWall(wall){
     if(dwGearHere())dwGearStatus('off');
     if(id==='left-side'){leftFitStatus('off');ls031Status('off');}
     if(id==='right-side')rightPairStatus('off');
-    if(id==='driveway'){restoreDriveway();startDefaultDrivewayRepeats();}
+    if(id==='driveway'){restoreDriveway();startDefaultDrivewayRepeats();if(dwCornerWanted)void startDwCornerFinish();else dwCornerStatus();}
     if(id==='garage-right'){
       if(wantStock)gr82Status('stock','Stock 3D fallback. The 82 reviewed materials, backwall restoration and continuous gear and sparks overrides are not applied.');
       else gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
@@ -3475,7 +3586,7 @@ select.onchange=()=>{
  selectWall(select.value);
 };
 addEventListener('pagehide',()=>{
- navigating=true;releaseGRBeadBatch();releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
+ navigating=true;releaseGRBeadBatch();releaseGLBrace();releaseGRInnerSeams();releaseGLStructure();releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
  try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
@@ -3559,7 +3670,7 @@ $('#reset').addEventListener('click',offDwSteam);
 dwPreference.addEventListener('change',()=>{if(dwSteamBlocked())offDwSteam();else dwSteamLabel('off');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)offDwSteam();});
 canvas.addEventListener('webglcontextlost',offDwSteam);
-canvas.addEventListener('webglcontextlost',()=>releaseDwTubeFinish(true));
+canvas.addEventListener('webglcontextlost',()=>{releaseDwTubeFinish(true);releaseDwChamberFinish();releaseDwCornerFinish(true);});
 
 
 
