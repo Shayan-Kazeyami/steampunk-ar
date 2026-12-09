@@ -1,6 +1,6 @@
 // Explicit camera-off exact NW09 shared source review. Never active on AR or by default.
 const owner=new WeakSet();
-const authoritySHA='67e4892e0cf0ae969ce532fb3b0b966fbe804391ce43eee8342bddb2abe2a4fd';
+const authoritySHA='3d56a3b07a8448814b34c6fa54939099cb07b06ade584cabd910878fd81eea06';
 const animationSHA='fdf279fba784fcfa88775a3cc63e370b43145d36cb9aae97b3f7ae09f9ffcc78';
 const pinScene='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
 const pinBank='0a82e64159de77b227a02c836de0f053367ee05e8a1c6a385574676c35fa1530';

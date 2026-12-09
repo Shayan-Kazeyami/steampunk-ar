@@ -40,6 +40,10 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="play" type="button" disabled>Play motion</button><button id="reset" type="button" disabled>Reset motion</button>
     </div>
   </div>
+  <section id="house-seam-panel" class="wip-panel" aria-label="House corner seam repair" hidden>
+    <div class="wip-copy"><p id="house-seam-note" role="status">Correcting the overlapping exterior corner faces.</p></div>
+    <div class="buttonset"><button id="house-seam-toggle" type="button" aria-pressed="false" aria-describedby="house-seam-note" disabled>Restore original seams</button></div>
+  </section>
   <section id="gl-upright-seat-review" class="wip-panel" aria-label="Garage Left rivet seating" hidden>
     <div class="wip-copy"><p id="gl-upright-seat-note" role="status">Checking Garage Left rivet seating.</p></div>
     <div class="buttonset"><button id="gl-upright-seat-toggle" type="button" aria-pressed="false" aria-describedby="gl-upright-seat-note" disabled>Restore original seats</button></div>
@@ -152,6 +156,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=narrow-pass10-corner-review-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=house-six-seam-right-valve-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>

@@ -67,7 +67,7 @@ async function prepareNarrowClips(pair,liner,darkController,assertLatest){
 }
 
 function dropNarrowCenter(){
- dropGarageLeftOpenFrame();
+ dropGLWheel09();dropGarageLeftOpenFrame();
  dropNarrowClipInsets();
  dropNarrowDarkMiddle();
  dropNarrowBorder();
@@ -887,7 +887,7 @@ function dropGarageRightGears(){
  grMotionNote.hidden=true;delete state.grMotion;
 }
 function afterGarageRightPaint(now){
- warmGarageLeftOpenFrame();
+ warmGarageLeftOpenFrame();warmGLWheel09();
  warmGarageLeftSeats();
  warmClearedGarageGearMotion();
  if(!grPending)return;
@@ -921,6 +921,49 @@ async function admitGarageLeftLoopClock(){
   return hex(await crypto.subtle.digest('SHA-256',bytes))===glLoopClipPin;
  }catch{return false;}
 }
+
+const glWheel09Wanted=new URLSearchParams(location.search).get('glWheel09')==='clearance';
+const glWheel09Path='./garage-left-v16/gl-lower-clock-wheel09.mjs?v=phase-r1';
+const glWheel09SHA='efd4e8846b1593a647f5e1fe85c171e4b38528ae2686ac4e3af4784abbd159f9';
+let glWheel09=null,glWheel09Attempt=null;
+const glWheel09Blocked=()=>grReduced.matches||document.hidden;
+function dropGLWheel09(){
+ glWheel09Attempt?.ac.abort();glWheel09Attempt=null;
+ const old=glWheel09;glWheel09=null;old?.dispose();delete state.glWheel09Review;dirty=true;
+}
+function warmGLWheel09(){
+ if(!glWheel09Wanted||glWheel09Blocked()||wantStock||map?.variant!=='compact'||state.wallId!=='garage-left'||
+    state.phase!=='ready'||!current||!state.renderedTriangles||!glLoopReady||glWheel09Attempt?.owner===current)return;
+ const job={owner:current,ac:new AbortController()};glWheel09Attempt=job;
+ const ok=()=>glWheel09Attempt===job&&current===job.owner&&!navigating&&!job.ac.signal.aborted&&!glWheel09Blocked();
+ state.glWheel09Review={phase:'checking'};
+ void(async()=>{
+  try{
+   const response=await fetch(glWheel09Path,{signal:AbortSignal.any([job.ac.signal,AbortSignal.timeout(6500)]),cache:'no-store'});
+   check(response.ok&&/javascript|ecmascript/i.test(response.headers.get('content-type')||''),'internal wheel source unavailable');
+   const bytes=await response.arrayBuffer();check(hex(await crypto.subtle.digest('SHA-256',bytes))===glWheel09SHA,'internal wheel source identity');
+   if(!ok())return;
+   const u=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+   try{
+    const {mountGLWheel09}=await import(u);if(!ok())return;
+    const c=mountGLWheel09({T,assembly:current,manifest,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall['garage-left'],cameraOff:state.result?.cameraOff===true});
+    try{c.setSeat(true);if(clipStart!==null)c.sample(clipT);}catch(e){c.dispose();throw e;}
+    glWheel09=c;state.glWheel09Review={phase:clipStart===null?'ready':'playing',...c.proof};dirty=true;
+   }finally{URL.revokeObjectURL(u);}
+  }catch(e){if(ok()){state.glWheel09Review={phase:'held'};state.log('gl-wheel09-held',String(e.message||e));}}
+ })();
+}
+function tickGLWheel09(){
+ if(!glWheel09||glWheel09Blocked())return;
+ if(clipStart!==null){
+  try{glWheel09.sample(clipT);state.glWheel09Review.phase='playing';}
+  catch(e){dropGLWheel09();state.log('gl-wheel09-held',String(e.message||e));}
+ }else if(state.glWheel09Review.phase==='playing')state.glWheel09Review.phase='paused';
+}
+function resetGLWheel09(){if(glWheel09){glWheel09.reset();state.glWheel09Review.phase='ready';dirty=true;}}
+function glWheel09Environment(){if(glWheel09Blocked())dropGLWheel09();else warmGLWheel09();}
+grReduced.addEventListener('change',glWheel09Environment);
+document.addEventListener('visibilitychange',glWheel09Environment);
 
 const wantsOpenFramePilot=new URLSearchParams(location.search).get('glGearReview')==='open-frame';
 const openFramePilotSHA='96679127e1d6db553242a5db647cfa2d9a7493848c2c024eaf4b88e60334d9ea';
@@ -1032,7 +1075,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -1145,7 +1188,7 @@ async function startSideFx(){
     const URLRef=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));
     try{return await import(URLRef);}finally{URL.revokeObjectURL(URLRef);}
    }),
-   readJSON('./side-effects-v16/retained-side-receivers.json','ed8f4a35553e0c5f7e5b7f28e46db865d5f689245eec2757f4297a0041071a2b')
+   readJSON('./side-effects-v16/retained-side-receivers.json','141bb7f4eda8c8509dd6a5c3db0bbc59fcef7b5c8d03fa5a3a4cc3ca85c0a6fe')
   ]).catch(e=>{sideFxPackage=null;throw e;});
   const [{mountSideFx},registry]=await sideFxPackage;
   if(sideFxVisit!==claim||a!==current||!sideFxHere()||sideFxBlocked())return;
@@ -1194,8 +1237,8 @@ document.addEventListener('visibilitychange',sideFxEnvironment);
 
 const g38UI={panel:$('#g38-clearance-review'),note:$('#g38-note'),play:$('#g38-play'),reset:$('#g38-reset')};
 const g38TrialURL='./right-side-v16/g38-clearance-trial.mjs';
-const g38TrialSHA='21f268b859cd3d1fac97d798ffa3042ec6251e7d3e6f4bac7a802546753b8e9b';
-const g38KeeperSHA='9771c648a84c1e127ab79c315641e9cdd525a6622c42c4d4d4472166d8bc59ea';
+const g38TrialSHA='003b384b7c44e9cbfdfed917756df7802838262910d33a4c3a0b29ba1062edf6';
+const g38KeeperSHA='329e85ee40a47e3a5087190fe61fe19189171d201a02674f91071fe1246b1b68';
 const g38Here=()=>Boolean(current&&state.phase==='ready'&&state.wallId==='right-side'&&
  map?.variant==='compact'&&!navigating&&!wantStock&&map.byWall['right-side']?.keeper?.sha256===g38KeeperSHA);
 const g38Blocked=()=>grReduced.matches||document.hidden;
@@ -1367,6 +1410,49 @@ document.addEventListener('visibilitychange',dwGearTrialEnvironment);
 
 
 // Optional, camera-off House history. There is no House clip in the signed V16 manifest.
+
+const hsUI={panel:$('#house-seam-panel'),note:$('#house-seam-note'),toggle:$('#house-seam-toggle')};
+let hsLease=null,hsJob=null,hsModule=null,hsWanted=true,hsHold=null;
+const hsHere=()=>!navigating&&!wantStock&&current?.stats.wallId==='house'&&state.wallId==='house'&&state.phase==='ready'&&map?.variant==='compact'&&state.result?.cameraOff===true;
+function hsStatus(phase){
+ const open=hsHere();
+ hsUI.panel.hidden=!open;
+ if(!open){hsUI.toggle.disabled=true;delete state.houseExteriorSeam;return;}
+ hsUI.toggle.disabled=phase==='held'||phase==='checking';
+ hsUI.toggle.setAttribute('aria-pressed',String(phase==='on'));
+ hsUI.toggle.textContent=phase==='on'?'Restore original seams':'Fix corner flicker';
+ hsUI.note.textContent=phase==='on'?'Overlapping exterior corner faces corrected. The inner recess and corner finishes are unchanged.':phase==='held'?'Corner repair did not validate. Original seams kept.':phase==='checking'?'Checking the exact House corner faces.':'Original corner seams shown.';
+ state.houseExteriorSeam={phase,...hsLease?.report()};
+}
+function releaseHouseSeam(hide=false){
+ const j=hsJob;hsJob=null;j?.abort();const h=hsLease;hsLease=null;
+ try{h?.dispose();}catch(e){state.log('house-seam-cleanup-warning',String(e.message||e));}
+ if(h)dirty=true;
+ if(hide){hsUI.panel.hidden=true;hsUI.toggle.disabled=true;delete state.houseExteriorSeam;}
+ else hsStatus('off');
+}
+async function maybeHouseSeam(){
+ if(!hsHere()||!hsWanted||hsLease||hsJob||hsHold===current||!state.renderedTriangles)return;
+ const a=current,g=generation,j=new AbortController();hsJob=j;hsStatus('checking');
+ const valid=()=>hsJob===j&&a===current&&g===generation&&hsHere()&&hsWanted&&!j.signal.aborted;
+ const guard=()=>{if(!valid())throw new DOMException('House seam no longer current','AbortError');};
+ let h=null;
+ try{
+  if(!hsModule){
+   const r=await fetch('./house-border-review/house-exterior-seam-r1.mjs',{cache:'no-store',redirect:'error',signal:AbortSignal.any([j.signal,AbortSignal.timeout(10000)])});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'House seam module did not load');
+   const b=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',b))==='005daa1b325eaac1bda38b25469c0827af81aa0177866f5ec876f6393235317a','House seam module changed');
+   guard();const u=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));try{hsModule=await import(u);}finally{URL.revokeObjectURL(u);}
+  }
+  guard();
+  h=await hsModule.mountHouseOuterReturnSeam({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,bankPins:map.byWall.house,cameraOff:true,wallId:'house',variant:map.variant,isCurrent:guard});
+  guard();hsLease=h;h=null;dirty=true;hsStatus('on');
+ }catch(e){h?.dispose();if(valid()){hsHold=a;hsStatus('held');state.log('house-exterior-seam-held',String(e.message||e));}}
+ finally{if(hsJob===j)hsJob=null;}
+}
+hsUI.toggle.onclick=()=>{if(!hsHere())return;if(hsLease){hsWanted=false;releaseHouseSeam();}else{hsWanted=true;void maybeHouseSeam();}};
+
 const houseHistoryUI=(()=>{
  const panel=document.createElement('section');panel.id='house-history-controls';panel.className='wip-panel';panel.hidden=true;
  panel.setAttribute('aria-label','House motion review');
@@ -1380,8 +1466,8 @@ const houseHistoryUI=(()=>{
  panel.append(text,buttons);$('#side-effects-controls').after(panel);
  return {panel,gear,all,steam,note};
 })();
-const houseHistoryFile='./house-v16/house-pass07-review-v2.mjs';
-const houseHistorySHA='4957421aa66bb96fb8238597eb700e2bf3d692c421ba70fcd7bbb5271a1e7bb1';
+const houseHistoryFile='./house-v16/house-pass07-review-v3.mjs';
+const houseHistorySHA='652b875ee3d494fad3845ab0abb1d3a7d850b518ab06e1cc9b4da2a6f6ba2889';
 let houseHistoryPackage=null,houseHistoryLease=null,houseHistoryTicket=null,houseHistoryLast=null,houseHistoryOwner=null;
 let houseHistoryGear=false,houseHistoryAll=false,houseHistorySteam=false,houseHistoryNote='';
 function houseHistoryAvailable(){return !wantStock&&!navigating&&map?.variant==='compact'&&state.phase==='ready'&&state.wallId==='house'&&current;}
@@ -1390,12 +1476,12 @@ function houseHistoryButtons(){
  houseHistoryUI.panel.hidden=!has;
  houseHistoryUI.gear.disabled=houseHistoryUI.all.disabled=houseHistoryUI.steam.disabled=!has||blocked;
  houseHistoryUI.gear.textContent=houseHistoryGear?'Restore stock gear':'Try cleared House gear';
- houseHistoryUI.all.textContent=houseHistoryAll?'Restore five stock gear poses':'Try five cleared House gears';
+ houseHistoryUI.all.textContent=houseHistoryAll?'Restore six stock gear poses':'Try all six House gears';
  houseHistoryUI.steam.textContent=houseHistorySteam?'Stop draft House steam':'Try draft House steam';
  houseHistoryUI.gear.setAttribute('aria-pressed',String(houseHistoryGear));
  houseHistoryUI.all.setAttribute('aria-pressed',String(houseHistoryAll));
  houseHistoryUI.steam.setAttribute('aria-pressed',String(houseHistorySteam));
- const text=houseHistoryNote||(grReduced.matches?'House review is off while reduced motion is on.':'Try one or all five original gear tracks. Three small inward moves provide clearance, not mounting. Steam is a separate draft.');
+ const text=houseHistoryNote||(grReduced.matches?'House review is off while reduced motion is on.':'Try one or all six gears. Five follow their original motion; the large right gear has a new preview turn. Draft steam is separate.');
  if(houseHistoryUI.note.textContent!==text)houseHistoryUI.note.textContent=text;
  if(!has){delete state.houseMotionReview;return;}
  state.houseMotionReview={gear:houseHistoryGear||houseHistoryAll,all:houseHistoryAll,steam:houseHistorySteam,loading:Boolean(houseHistoryTicket),
@@ -1425,14 +1511,14 @@ async function switchHouseHistory(key){
     const url=URL.createObjectURL(new Blob([raw],{type:'text/javascript'}));
     try{return await import(url);}finally{URL.revokeObjectURL(url);}
    })().catch(e=>{houseHistoryPackage=null;throw e;});
-   const {mountHouseHistoryV2}=await houseHistoryPackage;
+   const {mountHouseHistoryV3}=await houseHistoryPackage;
    const isCurrent=()=>{
     if(houseHistoryTicket!==ticket||!houseHistoryAvailable()||owner!==current||grReduced.matches||document.hidden)
      throw new DOMException('House review closed','AbortError');
    };
    isCurrent();
    const bankDigests=Object.fromEntries(Object.entries(map.byWall.house).map(([k,v])=>[k,v.sha256]));
-   lease=await mountHouseHistoryV2({T,assembly:owner,manifest,sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,
+   lease=await mountHouseHistoryV3({T,assembly:owner,manifest,sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,
     bankDigests,cameraOff:true,wallId:'house',isCurrent});
    isCurrent();houseHistoryLease=lease;owned=true;houseHistoryOwner=owner;
   }
@@ -1440,7 +1526,7 @@ async function switchHouseHistory(key){
   houseHistoryLease.set(key,enabled,t);
   if(key==='steam')houseHistorySteam=enabled;else{houseHistoryGear=key==='gear'&&enabled;houseHistoryAll=key==='all'&&enabled;}
   houseHistoryLast=houseHistoryLease.tick(t);
-  houseHistoryNote=houseHistoryAll?'Five original gear tracks running. Three Z changes clear the teeth. Mounts are still unverified.':
+  houseHistoryNote=houseHistoryAll?'Six mechanism gears turning: five original tracks and one new preview turn. The large right gear keeps its original position.':
    houseHistoryGear?'One original gear track running with a small inward clearance move. No physical mount.':
    houseHistorySteam?'Two original outward draft plumes. Physical outlets are not verified.':'';
   if(!houseHistoryGear&&!houseHistoryAll&&!houseHistorySteam){releaseHouseHistory();return;}
@@ -1693,7 +1779,7 @@ document.addEventListener('visibilitychange',leftFitEnvironment);
 
 const rightPairUI={panel:$('#right-pair-review'),toggle:$('#right-pair-toggle'),note:$('#right-pair-note')};
 const rightPairSource='./right-valve-review/';
-const rightPairModuleSHA='4389afd0428ebfefeda7482ad13f6aefc7c5056daa5f70461b840fbf803861c6';
+const rightPairModuleSHA='b676b4d3751497d125d99e50f891b10e523f5cd3dd31e6624c5e599ec396f62b';
 let rightPairLease=null,rightPairJob=null;
 const rightPairHere=()=>Boolean(current&&state.wallId==='right-side'&&state.phase==='ready'&&!wantStock&&!navigating&&state.result?.cameraOff===true&&map?.variant==='compact');
 function rightPairStatus(phase){
@@ -1751,7 +1837,7 @@ rightPairUI.toggle.onclick=async()=>{
 
 const nwReview={panel:$('#narrow-nw-review'),button:$('#narrow-nw-toggle'),note:$('#narrow-nw-note')};
 const nwReviewRoot='./narrow-nw09-review/';
-const nwReviewSHA='d975998d066721e61e6e496665ea735f07fc293d69597664523d5b1f9bd133b8';
+const nwReviewSHA='1ae693982ea8ed5ff66ecfdf9c478b6428167e74d58856b7f86492c1d4141a5c';
 let nwReviewLease=null,nwReviewJob=null;
 const nwReady=()=>Boolean(current&&state.phase==='ready'&&state.wallId==='narrow'&&state.result?.cameraOff&&map?.variant==='compact'&&!navigating&&!wantStock&&
  narrowCenter&&narrowDarkMiddle&&narrowClipInsets&&narrowBorder&&narrowCompletion&&state.narrowCenterBorder?.phase==='on'&&state.narrowDarkMiddle?.phase==='active'&&
@@ -1817,7 +1903,7 @@ async function readNarrowNW09Plan(signal){
 
 
 const nrSeat={panel:$('#narrow-seat-review'),button:$('#narrow-seat-toggle'),note:$('#narrow-seat-note')};
-const nrSeatSHA='31f6de7db8295969605a7b815c1d53b1b7ed3d3034878ffc321bbc89c920cc32';
+const nrSeatSHA='141ff48a652673b74e6479404e0f586a325a3a7c0724caba0f8c6fe8380f73f7';
 let nrSeatLease=null,nrSeatJob=null;
 const narrowSeatFinishReady=()=>nwReady()&&state.narrowClipInsets?.phase==='active'&&state.narrowPrintBorder?.phase==='active';
 function narrowSeatStatus(phase){
@@ -1865,7 +1951,7 @@ nrSeat.button.onclick=async()=>{
 
 
 const ncUI={panel:$('#narrow-history-review'),play:$('#narrow-history-play'),reset:$('#narrow-history-reset'),note:$('#narrow-history-note')};
-const ncSHA='c17e399abca737fdfa21b0bee6b3cef573983970e6e67abafc0f473d0dcca0a2';
+const ncSHA='24bd92d4781a206c5cd14de1c505d0b83c7156335eaf99095825e0f5855c5602';
 let ncLease=null,ncJob=null,ncOn=false,ncSec=0,ncLast=0;
 const ncReady=()=>nwReady()&&!document.hidden&&!grReduced.matches;
 function ncStatus(phase){
@@ -1938,10 +2024,10 @@ function refresh(now){
   sampleLeftFitClipTime();
   dirty=true;
  }
- if(glOpenFrame&&clipStart===null&&state.glOpenFrameReview.phase==='playing')state.glOpenFrameReview.phase='paused';
+ if(glOpenFrame&&clipStart===null&&state.glOpenFrameReview.phase==='playing')state.glOpenFrameReview.phase='paused';tickGLWheel09();
   advanceSteam(now);advanceGarageRightSparks(now);
  advanceGarageRightWindowBlink(now);
- tickGRClockHands(now);tickSideFx(now);tickG38Trial(now);tickDwGearTrial(now);tickWheelReview(now);tickDwSteam(now);tickHouseHistory(now);
+ tickGRClockHands(now);tickSideFx(now);tickG38Trial(now);tickDwGearTrial(now);tickWheelReview(now);tickDwSteam(now);tickHouseHistory(now);void maybeHouseSeam();
  tickNarrowCorners(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  updateNWReviewCamera();
@@ -2011,7 +2097,7 @@ async function selectWall(wall){
   while(queued){
    const {id,generation:start}=queued;queued=null;
     releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});
-   releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseSideFx(true);releaseHouseHistory(true);clearWip({hide:true});releaseGarageLeftSeats(true);dropGarageLeftDialPair();current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});releaseGarageLeftSeats(true);dropGarageLeftDialPair();current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
@@ -2142,6 +2228,7 @@ async function selectWall(wall){
     state.loadStage={wall:id,key:'ready',stockReview:wantStock&&id==='garage-right'};
     banner('ready',label+(wantStock&&id==='garage-right'?' stock 3D loaded':' loaded'));
     updateNarrowCompletion();
+    if(id==='house')hsStatus(hsWanted?'checking':'off');
     if(id==='garage-left')glSeatsStatus(glSeatsWanted?'checking':'stock');
     if(id==='narrow'){nwReviewStatus('off');narrowSeatStatus('off');ncStatus('off');}
     if(sideFxHere()){sideFxStatus('off');if(!sideFxBlocked())sideFxPendingPair=current;}
@@ -2328,7 +2415,7 @@ btn.reset.onclick=()=>{
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){releaseNarrowCorners();if(nrSeatJob)releaseNarrowSeat();if(nwReviewJob)releaseNWReview();narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
  else if(state.wallId==='garage-right'){grBlinkAutoClaim=current;releaseCenterDepth();releaseWheelReview();cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();retireOrResetGrOptics();resetGRClockHands();}
- else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();if(state.wallId==='garage-left'){glSeatsWanted=false;releaseGarageLeftSeats();}dirty=true;}
+ else{if(state.wallId==='left-side')releaseLeftFit();if(state.wallId==='right-side'&&rightPairJob)releaseRightPair();releaseSideFx();stop();current?.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(state.wallId==='garage-left'){glSeatsWanted=false;releaseGarageLeftSeats();}dirty=true;}
 };
 select.onchange=()=>{
  if(map?.variant==='exact'){
@@ -2337,7 +2424,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseRightPair(true);releaseSideFx(true);releaseHouseHistory(true);lock(true);select.disabled=true;
+     navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseRightPair(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -2347,7 +2434,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
- try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
