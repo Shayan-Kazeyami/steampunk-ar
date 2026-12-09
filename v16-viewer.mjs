@@ -1531,6 +1531,7 @@ function houseHistoryButtons(){
 }
 function releaseHouseHistory(hide=false){
  const work=Boolean(houseHistoryLease||houseHistoryTicket||houseHistoryGear||houseHistoryAll||houseHistorySteam);
+ houseAutoFreeze=null;houseAutoOffset=0;
  houseHistoryTicket=null;houseHistoryOwner=null;houseHistoryLast=null;houseHistoryGear=false;houseHistoryAll=false;houseHistorySteam=false;houseHistoryNote='';
  const h=houseHistoryLease;houseHistoryLease=null;
  try{h?.dispose();}catch(e){state.log('house-motion-review-cleanup',String(e.message||e));}
@@ -1564,7 +1565,7 @@ async function switchHouseHistory(key){
     bankDigests,cameraOff:true,wallId:'house',isCurrent,allowsBronze:(...args)=>hbLease?.allowsWitness(...args)===true});
    isCurrent();houseHistoryLease=lease;owned=true;houseHistoryOwner=owner;
   }
-  const t=performance.now();
+  const t=autoHouseTime(performance.now());
   houseHistoryLease.set(key,enabled,t);
   if(key==='steam')houseHistorySteam=enabled;else{houseHistoryGear=key==='gear'&&enabled;houseHistoryAll=key==='all'&&enabled;}
   houseHistoryLast=houseHistoryLease.tick(t);
@@ -1591,9 +1592,9 @@ function tickHouseHistory(now){
   return;
  }
  if(houseHistoryUI.panel.hidden)houseHistoryButtons();
- if(!houseHistoryLease||(!houseHistoryGear&&!houseHistoryAll&&!houseHistorySteam))return;
+ if(!houseHistoryLease||(!houseHistoryGear&&!houseHistoryAll&&!houseHistorySteam)||houseAutoFreeze!==null)return;
  try{
-  houseHistoryLast=houseHistoryLease.tick(now);
+  houseHistoryLast=houseHistoryLease.tick(autoHouseTime(now));
   if(state.houseMotionReview)state.houseMotionReview.sample=houseHistoryLast;
   dirty=true;
  }catch(e){releaseHouseHistory();houseHistoryNote='House review stopped. Stock geometry was restored.';houseHistoryButtons();
@@ -1606,6 +1607,136 @@ const houseHistoryEnvironment=()=>{if(grReduced.matches||document.hidden)release
 grReduced.addEventListener('change',houseHistoryEnvironment);
 document.addEventListener('visibilitychange',houseHistoryEnvironment);
 
+
+// Preview-only startup policy. Reuses the same guarded motion/effect owners.
+const autoMotionPin='fdf279fba784fcfa88775a3cc63e370b43145d36cb9aae97b3f7ae09f9ffcc78';
+const autoRoster=Object.freeze({
+ 'garage-right':['a0','a1','a11','a12'],'garage-left':['a2','a3','a4'],
+ 'left-side':['a6','a7','a8','a13','a14','a15','a16'],'right-side':['a9'],
+ 'narrow':['a5'],'driveway':['a10'],'house':[]
+});
+const finiteAutoSide={'left-side':2.5,'right-side':24.599998474121094};
+let autoIntegrity=false,autoUserPaused=false,autoVisit=null,houseAutoFreeze=null,houseAutoOffset=0;
+const autoScope=()=>!wantStock&&!navigating&&map?.variant==='compact';
+const autoHere=()=>autoScope()&&Boolean(current)&&state.phase==='ready'&&state.result?.cameraOff===true;
+const autoBlocked=()=>grReduced.matches||document.hidden;
+const autoHouseTime=now=>(houseAutoFreeze??now)-houseAutoOffset;
+function clearAutoVisit(){
+ autoVisit=null;delete state.motionAutoplay;
+}
+function autoAdmission(wall){
+ if(!autoIntegrity||!autoHere()||!equal(current.motion.clipIds,autoRoster[wall]))return false;
+ if(wall==='garage-right')return Boolean(grGear);
+ if(wall==='garage-left')return glLoopReady;
+ if(wall==='narrow')return Boolean(narrowCompletion);
+ if(wall==='driveway')return Boolean(dw);
+ return true;
+}
+function syncAutoMotion(){
+ if(!autoHere()||autoVisit?.owner!==current)return;
+ const phase=autoBlocked()?'reduced-or-hidden':autoVisit.phase;
+ state.motionAutoplay={wall:state.wallId,phase,pausedAcrossWalls:autoUserPaused,
+  firstPaintFrame:autoVisit.frame,startAfterPaintFrame:autoVisit.started,request:autoVisit.request,cameraOff:true};
+ if(phase==='held'){btn.play.disabled=autoBlocked()||!current.motion.clipIds.length;return;}
+ const blocked=autoBlocked();
+ const canPlay=!blocked&&state.frames>autoVisit.frame;
+ if(btn.play.disabled===canPlay)btn.play.disabled=!canPlay;
+ const label=phase==='playing'?'Pause motion':phase==='paused'?'Resume motion':
+  phase==='complete'?'Replay motion':phase==='held'?'Motion unavailable':'Play motion';
+ if(btn.play.textContent!==label)setClipLabel(label);
+}
+function startAutoMotion(now,why){
+ if(!autoHere()||autoBlocked()||autoVisit?.owner!==current)return;
+ const v=autoVisit,w=state.wallId;
+ if(!autoAdmission(w)){
+  // Preserve the prior manual path if any of the added autoplay admission checks fail.
+  v.phase='held';syncAutoMotion();return;
+ }
+ const again=v.phase==='complete';
+ v.phase='playing';v.started=state.frames;v.request=why;dirty=true;
+ if(w==='narrow'){
+  if(narrowCompletion.status().phase!=='playing')narrowCompletion.toggle(now);
+  updateNarrowCompletion();
+ }else if(w==='house'){
+  if(houseAutoFreeze!==null){houseAutoOffset+=now-houseAutoFreeze;houseAutoFreeze=null;}
+  if(!houseHistoryAll&&!houseHistoryTicket){
+   void switchHouseHistory('all').then(()=>{
+    if(v===autoVisit&&v.phase==='playing'&&!houseHistoryAll&&!houseHistoryTicket){v.phase='held';syncAutoMotion();}
+   });
+  }
+ }else{
+  if(again){if(w==='driveway')restoreDriveway();else{current.reset();clipT=0;}}
+  clipStart=now-clipT*1000;
+  if(w==='driveway')dwReport('playing');
+  if(w==='garage-right')updateGarageRightControls();
+  if(w==='left-side'&&leftFitLease)leftFitStatus('playing');
+ }
+ if(ownSideFxWall())void startSideFx();
+ if(w==='garage-right'){
+  grSparkWanted=true;void startGarageRightSparks();
+  if(grBlinkAllowed()&&(why==='play'||grBlinkAutoClaim!==current)){
+   grBlinkAutoClaim=current;void startGarageRightWindowBlink();
+  }
+ }
+ syncAutoMotion();
+}
+function autoAfterPaint(now){
+ if(!autoHere()||state.draws<=0||state.renderedTriangles<=0)return;
+ if(autoVisit?.owner!==current){
+  autoVisit={owner:current,frame:state.frames,started:null,request:null,phase:autoUserPaused?'paused':'ready',ran:false};
+  // Give the browser the static frame before preparing the motion on a later RAF.
+  dirty=true;
+ }
+ if(!autoVisit.ran&&!autoUserPaused&&!autoBlocked()&&state.frames>autoVisit.frame){
+  autoVisit.ran=true;startAutoMotion(now,'autoplay');
+ }
+ syncAutoMotion();
+}
+function pauseAutoMotion(now){
+ autoUserPaused=true;autoVisit.phase='paused';autoVisit.ran=true;
+ if(state.wallId==='narrow'&&narrowCompletion?.status().phase==='playing')narrowCompletion.toggle(now);
+ if(state.wallId==='driveway'&&dw)dwReport('paused');
+ if(state.wallId==='garage-right'){
+  endSteam();grSparkWanted=false;stopGarageRightSparks();stopGarageRightWindowBlink();
+ }
+ if(state.wallId==='left-side'&&leftFitLease)leftFitStatus('paused');
+ if(ownSideFxWall())releaseSideFx();
+ if(state.wallId==='house'){
+  if(houseHistoryTicket)releaseHouseHistory();
+  if(houseHistoryLease)houseAutoFreeze=now;
+ }
+ clipStart=null;dirty=true;syncAutoMotion();
+}
+function autoClick(){
+ // Keep the pre-existing manual control available when a new startup guard holds.
+ if(!autoHere()||autoVisit?.phase==='held')return false;
+ if(autoVisit?.owner!==current||state.frames<=autoVisit.frame)return true;
+ if(autoBlocked())return true;
+ const now=performance.now();
+ if(autoVisit.phase==='playing')pauseAutoMotion(now);
+ else{autoUserPaused=false;autoVisit.ran=true;startAutoMotion(now,'play');}
+ return true;
+}
+function resetAutoPreference(){
+ if(!autoHere())return;
+ autoUserPaused=true;
+ if(autoVisit?.owner===current){autoVisit.ran=true;autoVisit.phase='paused';autoVisit.started=null;}
+}
+function autoEnvironment(){
+ if(!autoHere())return;
+ if(autoBlocked()){
+  if(autoVisit?.owner===current&&autoVisit.ran)autoVisit.phase='ready';
+  if(!['garage-right','driveway','narrow','house'].includes(state.wallId)){
+   stop();current.reset();resetGarageLeftOpenFrame();resetGLWheel09();if(leftFitLease)releaseLeftFit();
+  }
+ }
+ dirty=true;syncAutoMotion();
+}
+function onMotionFinish(wall){
+ if(autoScope()&&autoVisit?.owner===current&&autoVisit.phase==='playing'&&state.wallId===wall){
+  autoVisit.phase='complete';syncAutoMotion();
+ }
+}
 
 function boundsFor(obj){
  box=new T.Box3().setFromObject(obj);check(!box.isEmpty(),'Decoded geometry is empty');
@@ -2108,14 +2239,18 @@ function refresh(now){
   if(dp!==lastDpr){renderer.setPixelRatio(dp);lastDpr=dp;}
   renderer.setSize(width,height,false);camera.aspect=width/height;align();dirty=true;
  }
- if(narrowCompletion&&narrowCompletion.tick(now,narrowBlocked())){dirty=true;updateNarrowCompletion();}
+ if(narrowCompletion&&narrowCompletion.tick(now,narrowBlocked())){
+  dirty=true;updateNarrowCompletion();if(narrowCompletion.status().phase==='complete')onMotionFinish('narrow');syncAutoMotion();
+ }
  if(current&&clipStart!==null&&state.wallId==='driveway'){tickDriveway(now);}
  else if(current&&clipStart!==null){
-  clipT=Math.max(0,(now-clipStart)/1000);
+  const limit=autoScope()&&autoVisit?.phase==='playing'&&!leftFitLease?finiteAutoSide[state.wallId]:undefined;
+  clipT=Math.min(limit??Infinity,Math.max(0,(now-clipStart)/1000));
   for(const id of current.motion.clipIds){if((!grGear||(id!=='a0'&&id!=='a1'))&&(!grSteam||!steamNeedleClips.includes(id)))current.motion.applyClip(id,garageLeftClipSeconds(state.wallId,id,clipT));}
   if(grGear)grGear.sample(clipT);
    if(glOpenFrame&&!grReduced.matches&&!document.hidden){glOpenFrame.sample(clipT);state.glOpenFrameReview.phase='playing';}
   sampleLeftFitClipTime();
+  if(limit!==undefined&&clipT>=limit){clipStart=null;onMotionFinish(state.wallId);}
   dirty=true;
  }
  if(glOpenFrame&&clipStart===null&&state.glOpenFrameReview.phase==='playing')state.glOpenFrameReview.phase='paused';tickGLWheel09();
@@ -2131,7 +2266,7 @@ function refresh(now){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
    warmGarageLeftDialPair();
   if(state.wallId==='garage-right'&&grBlinkPainted!==current){grBlinkPainted=current;grBlinkStatus('off');}
-  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);afterGarageRightPaint(now);afterSideFxPaint();
+  updateRenderFps(now,true);statsRendered=currentSubmission(renderer);updateStats(now);autoAfterPaint(now);afterGarageRightPaint(now);afterSideFxPaint();
  }
 }
 // Driveway owns its signed, one-shot playback without changing the other wall players.
@@ -2174,7 +2309,7 @@ function tickDriveway(now){
  const t=Math.min(dw.duration,Math.max(clipT,(now-clipStart)/1000));
  try{
   dw.sample(t);clipT=t;dirty=true;
-  if(t===dw.duration){clipStart=null;setClipLabel('Replay motion');dwReport('finished');}
+  if(t===dw.duration){clipStart=null;setClipLabel('Replay motion');dwReport('finished');onMotionFinish('driveway');}
   else dwReport('playing');
  }catch(e){
   state.log('driveway-cue-held',String(e.message||e));releaseDriveway();restoreDriveway();
@@ -2182,7 +2317,7 @@ function tickDriveway(now){
 }
 function stop(){clipT=0;clipStart=null;setClipLabel('Play motion');}
 async function selectWall(wall){
- offRepeatReview();
+ clearAutoVisit();offRepeatReview();
   releaseRightPair(true);
  releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);
  generation++;loadAttempt?.abort(new DOMException('Wall changed','AbortError'));
@@ -2327,7 +2462,7 @@ async function selectWall(wall){
     if(id==='house'){hsStatus(hsWanted?'checking':'off');hbStatus();}
     if(id==='garage-left')glSeatsStatus(glSeatsWanted?'checking':'stock');
     if(id==='narrow'){nwReviewStatus('off');narrowSeatStatus('off');ncStatus('off');}
-    if(sideFxHere()){sideFxStatus('off');if(!sideFxBlocked())sideFxPendingPair=current;}
+    if(sideFxHere()){sideFxStatus('off');if(!sideFxBlocked()&&!autoScope())sideFxPendingPair=current;}
     if(g38Here())g38Status('off');
     if(dwGearHere())dwGearStatus('off');
     if(id==='left-side'){leftFitStatus('off');ls031Status('off');}
@@ -2339,7 +2474,7 @@ async function selectWall(wall){
       updateGarageRightControls();markedStatus();
       grSparkStatus('off','Sparks are off.');labelSteam();wheelReviewStatus();
       grClockStatus('off',grClockBlocked()?'Clock hands are off while reduced motion is on or the tab is hidden.':'Clock hands are off. Play to start them at real clock speed.');
-      if(!wantStock&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
+      if(!wantStock&&!grReduced.matches&&!document.hidden&&!autoScope())grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
     }
    }catch(e){
      attempt.abort(e);
@@ -2362,7 +2497,7 @@ btn.fit.onclick=()=>{if(current)boundsFor(current.anchor);orbit.zoom=1;align();}
 wb.focus.onclick=()=>{const host=current?.nodes.get('n5123');if(host&&state.wallId==='left-side'){boundsFor(host);view('front');state.log('wip-focus','Inspecting the verified casting and its unchanged lens/bulb');}};
 wb.toggle.onclick=showWip;
 wb.restore.onclick=()=>clearWip();
-btn.play.onclick=()=>{if(!current)return;
+btn.play.onclick=()=>{if(!current||autoClick())return;
  if(narrowCompletion){narrowCompletion.toggle(performance.now(),narrowBlocked());updateNarrowCompletion();return;}
  if(state.wallId==='driveway'){
   if(!dw||dwBlock())return;
@@ -2506,7 +2641,10 @@ function narrowEnvironment(){
 }
 grReduced.addEventListener('change',narrowEnvironment);
 document.addEventListener('visibilitychange',narrowEnvironment);
+grReduced.addEventListener('change',autoEnvironment);
+document.addEventListener('visibilitychange',autoEnvironment);
 btn.reset.onclick=()=>{
+ resetAutoPreference();
  releaseLS031();
  releaseHouseHistory();releaseG38Trial();releaseDwGearTrial();
  if(state.wallId==='driveway')restoreDriveway();
@@ -2685,6 +2823,10 @@ try{
  ]);
  profile=manifest.reviewProfile;
  glLoopReady=await admitGarageLeftLoopClock();
+ if(autoScope())try{
+  autoIntegrity=map.sceneSHA256===glLoopScenePin&&autoMotionPin===
+   hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(animation))));
+ }catch{}
  if(map.variant==='compact')$('.badge').textContent='Camera off · Compact preview textures';
  check(profile?.notProductionApproval&&approval.isDemoOnly&&approval.expectedOriginalAttachmentCount===map.renderAuthorityCount,'Demo authority was not loaded');
  setup();requestAnimationFrame(refresh);
