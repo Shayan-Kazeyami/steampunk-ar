@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
 <link rel="stylesheet" href="./v16.css?v=stats-fps-v1">
-<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}#gr-clock-hands-controls[hidden]{display:none}#gr-clock-hands-note,#gr-blink-note,#gr-steam-note,#gr-marked-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}#left-gear-fit-control[hidden]{display:none}#left-gear-fit-control{align-items:center}#left-gear-fit-note{max-width:220px}#right-pair-review[hidden]{display:none} #right-pair-toggle{min-height:44px}#narrow-nw-review[hidden]{display:none} #narrow-nw-toggle{min-height:44px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
 window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
@@ -55,6 +55,14 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="g38-reset" type="button" aria-describedby="g38-note" hidden disabled>Restore stock G38</button>
     </div>
   </section>
+  <section id="right-pair-review" class="wip-panel" aria-label="Right Side lighter valve bodies" hidden>
+    <div class="wip-copy"><p id="right-pair-note" role="status">Optional 3D comparison.</p></div>
+    <div class="buttonset"><button id="right-pair-toggle" type="button" aria-pressed="false" aria-describedby="right-pair-note" disabled>Review lighter valve bodies</button></div>
+  </section>
+  <section id="narrow-nw-review" class="wip-panel" aria-label="Narrow static pipe batching" hidden>
+    <div class="wip-copy"><p id="narrow-nw-note" role="status">Optional 3D comparison.</p></div>
+    <div class="buttonset"><button id="narrow-nw-toggle" type="button" aria-pressed="false" aria-describedby="narrow-nw-note" disabled>Review pipe batching</button></div>
+  </section>
   <section class="wip-panel" id="wip-panel" aria-label="Optional material review" hidden>
     <div class="wip-copy"><p class="eyebrow">WB11 R3 / Weathered Bronze</p><p id="wip-state" role="status" aria-live="polite">Stock material</p></div>
     <div class="buttonset wip-buttons">
@@ -66,12 +74,14 @@ if(navigator.mediaDevices?.getUserMedia){
   <section id="gr82" class="controls" aria-label="Garage Right materials and effects" hidden>
     <div class="buttonset">
       <button id="gr82-toggle" type="button" aria-pressed="false" aria-describedby="gr82-note" disabled>Restore stock materials</button>
+      <button id="gr-marked-toggle" type="button" hidden aria-pressed="false" aria-describedby="gr-marked-note" disabled>Show 21 restored finishes</button>
       <button id="gr-spark-toggle" type="button" aria-pressed="false" aria-describedby="gr-spark-note" disabled>Play sparks</button>
       <button id="gr-steam-play" type="button" hidden aria-pressed="false" aria-describedby="gr-steam-note" disabled>Try WIP steam</button>
       <button id="gr-blink-toggle" type="button" aria-pressed="false" aria-describedby="gr-blink-note" title="Original Garage Right window-light timing; existing glass stays in place" hidden disabled>Blink windows</button>
        <button id="gr-optics-toggle" type="button" hidden disabled aria-pressed="false" aria-describedby="gr-optics-note">Try one-pass glass</button>
     </div>
     <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
+    <p id="gr-marked-note" role="status" hidden></p>
     <p id="gr-spark-note" role="status">Sparks are off.</p>
     <p id="gr-steam-note" role="status" hidden>Steam and gauges are opt-in. Physical outlet fit is unverified.</p>
     <span id="gr-blink-note" role="status" hidden>Optional camera-off window blink.</span>
@@ -107,6 +117,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=three-wall-gear-clearance-reviews-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=materials-and-batching-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>
