@@ -1075,7 +1075,7 @@ function setup(){
  try{const room=new RoomEnvironment();const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.02).texture;room.dispose?.();pmrem.dispose();}catch(e){state.log('environment-warning',String(e.message||e));}
  draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
 
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;generation++;queued=null;loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -1453,6 +1453,48 @@ async function maybeHouseSeam(){
 }
 hsUI.toggle.onclick=()=>{if(!hsHere())return;if(hsLease){hsWanted=false;releaseHouseSeam();}else{hsWanted=true;void maybeHouseSeam();}};
 
+
+const hbUI={panel:$('#house-bronze-panel'),note:$('#house-bronze-note'),toggle:$('#house-bronze-toggle')};
+let hbLease=null,hbJob=null,hbModule=null;
+function hbStatus(phase='off'){
+ if(!hsHere()){hbUI.panel.hidden=true;delete state.houseChamberBronze;return;}
+ hbUI.panel.hidden=false;hbUI.toggle.disabled=phase==='checking';
+ hbUI.toggle.setAttribute('aria-pressed',String(phase==='on'));
+ hbUI.toggle.textContent=phase==='on'?'Restore stock chambers':'Try archived bronze';
+ hbUI.note.textContent=phase==='on'?'Original bronze and UV charts restored on five chambers.':phase==='checking'?'Validating the archived bronze charts.':phase==='held'?'Archive did not validate. Stock finish kept.':'Compare the original archived bronze on five pipe chambers.';
+ state.houseChamberBronze={phase,...hbLease?.info()};
+}
+function releaseHouseBronze(hide=false){
+ const j=hbJob;hbJob=null;j?.abort();const h=hbLease;hbLease=null;h?.dispose();if(h)dirty=true;
+ if(hide){hbUI.panel.hidden=true;delete state.houseChamberBronze;}else hbStatus();
+}
+async function startHouseBronze(){
+ if(!hsHere()||hbJob||hbLease)return;
+ const a=current,g=generation,j=new AbortController();hbJob=j;hbStatus('checking');
+ const valid=()=>hbJob===j&&a===current&&g===generation&&hsHere()&&!j.signal.aborted;
+ let h=null;
+ try{
+  if(!hbModule){
+   const r=await fetch('./house-material-review/house-archive-bronze-chambers.mjs',{cache:'no-store',redirect:'error',signal:AbortSignal.any([j.signal,AbortSignal.timeout(12000)])});
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'House bronze module did not load');
+   const b=await r.arrayBuffer();
+   check(hex(await crypto.subtle.digest('SHA-256',b))==='3bb0aced3b6a64e18d6bd6506abb88888a8894021afa0dd132f90ed447034f99','House bronze module changed');
+   if(!valid())return;
+   const src=new TextDecoder().decode(b), key='new URL(file,import.meta.url)';
+   check(src.split(key).length===2,'House archive module link changed');
+   const absolute=src.replace(key,'new URL(file,'+JSON.stringify(r.url)+')');
+   const u=URL.createObjectURL(new Blob([absolute],{type:'text/javascript'}));
+   try{hbModule=await import(u);}finally{URL.revokeObjectURL(u);}
+  }
+  if(!valid())return;
+  h=await hbModule.prepareHouseChamberBronze({T,assembly:a,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall.house,wallId:'house',cameraOff:true,liveCheck:valid,signal:j.signal});
+  if(!valid())return;
+  h.install();hbLease=h;h=null;dirty=true;hbStatus('on');
+ }catch(e){if(valid()){hbStatus('held');state.log('house-chamber-bronze-held',String(e.message||e));}}
+ finally{h?.dispose();if(hbJob===j)hbJob=null;}
+}
+hbUI.toggle.onclick=()=>{if(hbLease)releaseHouseBronze();else void startHouseBronze();};
+
 const houseHistoryUI=(()=>{
  const panel=document.createElement('section');panel.id='house-history-controls';panel.className='wip-panel';panel.hidden=true;
  panel.setAttribute('aria-label','House motion review');
@@ -1466,8 +1508,8 @@ const houseHistoryUI=(()=>{
  panel.append(text,buttons);$('#side-effects-controls').after(panel);
  return {panel,gear,all,steam,note};
 })();
-const houseHistoryFile='./house-v16/house-pass07-review-v3.mjs';
-const houseHistorySHA='652b875ee3d494fad3845ab0abb1d3a7d850b518ab06e1cc9b4da2a6f6ba2889';
+const houseHistoryFile='./house-v16/house-pass07-review-v4.mjs';
+const houseHistorySHA='85083d0213db56e7349db9d9e1950575ea9ecaff8d53f56898727d5b588ddef6';
 let houseHistoryPackage=null,houseHistoryLease=null,houseHistoryTicket=null,houseHistoryLast=null,houseHistoryOwner=null;
 let houseHistoryGear=false,houseHistoryAll=false,houseHistorySteam=false,houseHistoryNote='';
 function houseHistoryAvailable(){return !wantStock&&!navigating&&map?.variant==='compact'&&state.phase==='ready'&&state.wallId==='house'&&current;}
@@ -1511,15 +1553,15 @@ async function switchHouseHistory(key){
     const url=URL.createObjectURL(new Blob([raw],{type:'text/javascript'}));
     try{return await import(url);}finally{URL.revokeObjectURL(url);}
    })().catch(e=>{houseHistoryPackage=null;throw e;});
-   const {mountHouseHistoryV3}=await houseHistoryPackage;
+   const {mountHouseHistoryV4}=await houseHistoryPackage;
    const isCurrent=()=>{
     if(houseHistoryTicket!==ticket||!houseHistoryAvailable()||owner!==current||grReduced.matches||document.hidden)
      throw new DOMException('House review closed','AbortError');
    };
    isCurrent();
    const bankDigests=Object.fromEntries(Object.entries(map.byWall.house).map(([k,v])=>[k,v.sha256]));
-   lease=await mountHouseHistoryV3({T,assembly:owner,manifest,sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,
-    bankDigests,cameraOff:true,wallId:'house',isCurrent});
+   lease=await mountHouseHistoryV4({T,assembly:owner,manifest,sceneSHA:reviewReceipt.sceneSHA256,variant:map.variant,
+    bankDigests,cameraOff:true,wallId:'house',isCurrent,allowsBronze:(...args)=>hbLease?.allowsWitness(...args)===true});
    isCurrent();houseHistoryLease=lease;owned=true;houseHistoryOwner=owner;
   }
   const t=performance.now();
@@ -1712,6 +1754,57 @@ function leftFitStatus(phase,message){
  if(show)state.leftGearClearanceReview={phase,clockSeconds:on?Math.max(0,clipT-leftFitTimeStart):0,...leftFitLease?.proof};
  else delete state.leftGearClearanceReview;
 }
+let ls031Lease=null,ls031Attempt=null;
+const ls031UI={pane:$('#ls031-exact-control'),toggle:$('#ls031-exact-toggle'),note:$('#ls031-exact-note')};
+const ls031Here=()=>state.phase==='ready'&&state.wallId==='left-side'&&state.result?.cameraOff===true&&map?.variant==='compact'&&Boolean(current);
+function ls031Status(phase){
+ const can=ls031Here();
+ ls031UI.pane.hidden=!can;
+ ls031UI.toggle.disabled=!can||phase==='checking';
+ ls031UI.toggle.setAttribute('aria-pressed',String(Boolean(ls031Lease)));
+ ls031UI.toggle.textContent=ls031Lease?'Restore stock gauge':'Review two lighter parts';
+ ls031UI.note.textContent=phase==='on'?'Needle and hub use 612 fewer triangles. Their placement, finish and movement are unchanged.'
+    :phase==='checking'?'Checking both parts against this wall.'
+    :phase==='held'?'Could not verify both parts. The stock gauge was kept.'
+    :'Two lighter parts. Camera-off 3D only; stock AR remains unchanged.';
+ if(can)state.ls031Review={phase,...ls031Lease?.stats};else delete state.ls031Review;
+}
+function releaseLS031(hide=false){
+ const old=ls031Lease;ls031Lease=null;ls031Attempt?.abort();ls031Attempt=null;
+ if(old){old.dispose();dirty=true;}
+ if(hide){ls031UI.pane.hidden=true;ls031UI.toggle.disabled=true;delete state.ls031Review;}
+ else ls031Status('off');
+}
+ls031UI.toggle.onclick=async()=>{
+ if(!ls031Here()||ls031Attempt)return;
+ if(ls031Lease){releaseLS031();return;}
+ const attempt=new AbortController(),pair=current;ls031Attempt=attempt;
+ const keep=()=>ls031Attempt===attempt&&!attempt.signal.aborted&&ls031Here()&&pair===current;
+ const fetchLocal=async path=>{
+   const request=await fetch(path,{signal:AbortSignal.any([attempt.signal,AbortSignal.timeout(12000)])});
+   check(request.ok,'LS031 resource unavailable');return request.arrayBuffer();
+ };
+ let candidate=null;
+ ls031Status('checking');
+ try{
+   const [code,body,signedMotion]=await Promise.all([fetchLocal('./left-ls031-exact.mjs'),fetchLocal('./left-ls031-fans.u16le'),
+     readJSON('./animation.v1.json','4c79782c3b0c5437d06d28cac6e59c95b499d1905c65f04c648195c9357a0165')]);
+   if(!keep())return;
+   check(JSON.stringify(signedMotion)===JSON.stringify(animation),'LS031 animation manifest changed');
+   check(hex(await crypto.subtle.digest('SHA-256',code))==='2e007c8aff7f62b6c00e4ea6dcf79d04a02a66b01c9b9d00435fe7a2047ff005','LS031 module integrity');
+   const ref=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let mod;
+   try{mod=await import(ref);}finally{URL.revokeObjectURL(ref);}
+   if(!keep())return;
+   candidate=await mod.prepareExactLS031({T,pair,manifest,map,receipt:reviewReceipt,cameraOff:true,body,current:keep});
+   if(!keep())return;
+   candidate.start();ls031Lease=candidate;candidate=null;dirty=true;ls031Status('on');
+ }catch(e){
+   if(keep()){ls031Status('held');state.log('ls031-review-held',String(e.message||e));}
+ }finally{
+   candidate?.dispose();
+   if(ls031Attempt===attempt)ls031Attempt=null;
+ }
+};
 function releaseLeftFit(hide=false){
  const old=leftFitLease;leftFitLease=null;
  leftFitAttempt?.abort();leftFitAttempt=null;leftFitTimeStart=0;
@@ -2006,6 +2099,7 @@ document.addEventListener('visibilitychange',ncEnvironment);
 
 function refresh(now){
  requestAnimationFrame(refresh);
+ if(narrowRepeatReviewFlag&&narrowRepeatControl.s.hidden===narrowRepeatCapable())markRepeatUI();
  if(!renderer)return;
  if(renderer.getContext().isContextLost()){if(state.phase==='ready')clearRenderFps('idle');return;}
  const rect=canvas.getBoundingClientRect(),dp=Math.min(1.5,window.devicePixelRatio||1);
@@ -2031,6 +2125,7 @@ function refresh(now){
  tickNarrowCorners(now);
  if(!dirty){updateRenderFps(now,false);updateStats(now);afterGarageRightPaint(now);return;}
  updateNWReviewCamera();
+ if(narrowRepeatReviewFlag&&narrowRepeatLease)narrowRepeatLease.updateCull(camera);
  renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;state.renderedPoints=renderer.info.render.points;
@@ -2087,6 +2182,7 @@ function tickDriveway(now){
 }
 function stop(){clipT=0;clipStart=null;setClipLabel('Play motion');}
 async function selectWall(wall){
+ offRepeatReview();
   releaseRightPair(true);
  releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);
  generation++;loadAttempt?.abort(new DOMException('Wall changed','AbortError'));
@@ -2097,7 +2193,7 @@ async function selectWall(wall){
   while(queued){
    const {id,generation:start}=queued;queued=null;
     releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});
-   releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});releaseGarageLeftSeats(true);dropGarageLeftDialPair();current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);dropNarrowCenter();dropNarrowCompletion();stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});releaseGarageLeftSeats(true);dropGarageLeftDialPair();releaseLS031(true);current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
@@ -2228,13 +2324,13 @@ async function selectWall(wall){
     state.loadStage={wall:id,key:'ready',stockReview:wantStock&&id==='garage-right'};
     banner('ready',label+(wantStock&&id==='garage-right'?' stock 3D loaded':' loaded'));
     updateNarrowCompletion();
-    if(id==='house')hsStatus(hsWanted?'checking':'off');
+    if(id==='house'){hsStatus(hsWanted?'checking':'off');hbStatus();}
     if(id==='garage-left')glSeatsStatus(glSeatsWanted?'checking':'stock');
     if(id==='narrow'){nwReviewStatus('off');narrowSeatStatus('off');ncStatus('off');}
     if(sideFxHere()){sideFxStatus('off');if(!sideFxBlocked())sideFxPendingPair=current;}
     if(g38Here())g38Status('off');
     if(dwGearHere())dwGearStatus('off');
-    if(id==='left-side')leftFitStatus('off');
+    if(id==='left-side'){leftFitStatus('off');ls031Status('off');}
     if(id==='right-side')rightPairStatus('off');
     if(id==='driveway')restoreDriveway();
     if(id==='garage-right'){
@@ -2411,6 +2507,7 @@ function narrowEnvironment(){
 grReduced.addEventListener('change',narrowEnvironment);
 document.addEventListener('visibilitychange',narrowEnvironment);
 btn.reset.onclick=()=>{
+ releaseLS031();
  releaseHouseHistory();releaseG38Trial();releaseDwGearTrial();
  if(state.wallId==='driveway')restoreDriveway();
  else if(narrowCompletion){releaseNarrowCorners();if(nrSeatJob)releaseNarrowSeat();if(nwReviewJob)releaseNWReview();narrowCompletion.reset();dirty=true;updateNarrowCompletion();}
@@ -2424,7 +2521,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseRightPair(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);lock(true);select.disabled=true;
+     navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});stop();releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -2434,7 +2531,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;releaseG38Trial({hide:true});releaseDwGearTrial({hide:true});loadAttempt?.abort();releaseNarrowCorners(true);releaseNarrowSeat(true);releaseNWReview(true);releaseGarageLeftSeats(true);dropGarageLeftDialPair();dropNarrowCenter();dropNarrowCompletion();stop();
- try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{releaseDriveway();stopGarageRightWindowBlink(true);releaseGRClockHands();releaseGarageRight82();dropGarageRightGears();releaseLeftFit(true);releaseRightPair(true);releaseSideFx(true);releaseHouseBronze(true);releaseHouseSeam(true);releaseHouseHistory(true);clearWip({hide:true});dropGarageLeftDialPair();dropGLWheel09();releaseLS031(true);current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
@@ -2517,6 +2614,66 @@ $('#reset').addEventListener('click',offDwSteam);
 dwPreference.addEventListener('change',()=>{if(dwSteamBlocked())offDwSteam();else dwSteamLabel('off');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)offDwSteam();});
 canvas.addEventListener('webglcontextlost',offDwSteam);
+
+
+
+
+// Detached test only; no ordinary 3D path uses the new shader.
+const narrowRepeatReviewFlag=new URL(location.href).searchParams.get('geometry-repeats')==='detached-exact';
+const narrowRepeatCapable=()=>narrowRepeatReviewFlag&&!navigating&&state.phase==='ready'&&['driveway','narrow'].includes(state.wallId)&&renderer?.capabilities?.isWebGL2&&map?.variant==='compact';
+let narrowRepeatRequest=null,narrowRepeatLease=null,narrowRepeatMessage='';
+const narrowRepeatControl=narrowRepeatReviewFlag?(()=>{
+ const s=document.createElement('section');s.id='exact-repeat-review';s.className='wip-panel';s.hidden=true;
+ const title=document.createElement('h2');title.className='eyebrow';title.textContent='Detached repeated parts review';
+ const text=document.createElement('p');text.id='exact-repeat-note';text.setAttribute('role','status');
+ const button=document.createElement('button');button.id='exact-repeat-toggle';button.type='button';button.setAttribute('aria-describedby',text.id);s.append(title,text,button);
+ $('#dw-steam-review').after(s);
+ return {s,text,button};
+})():null;
+function markRepeatUI(){
+ if(!narrowRepeatControl)return;
+ const c=narrowRepeatControl,can=narrowRepeatCapable();
+ c.s.hidden=!can;
+ if(!can){delete state.exactRepeatReview;return;}
+ const f=narrowRepeatLease?.report();
+ c.button.textContent=f?'Restore stock repeated parts':narrowRepeatRequest?'Cancel repeat check':'Review exact repeated parts';
+ c.button.setAttribute('aria-pressed',String(!!f));c.text.textContent=narrowRepeatMessage||(f?f.placements.length+' authored placements share '+f.groups+' draws at full view. Stock placements, pose and finish remain. No download change.':'Camera-free detached tests only. Original parts restore in one click.');
+ state.exactRepeatReview={phase:f?'on':narrowRepeatRequest?'loading':'off',...(f??{})};
+}
+function offRepeatReview(reset=true){
+ if(!narrowRepeatReviewFlag)return;
+ const ac=narrowRepeatRequest,x=narrowRepeatLease;narrowRepeatRequest=null;narrowRepeatLease=null;ac?.abort();x?.dispose();
+ if(reset)narrowRepeatMessage='';
+ if(x)dirty=true;
+ markRepeatUI();
+}
+async function onRepeatReview(){
+ if(!narrowRepeatCapable()||narrowRepeatRequest||narrowRepeatLease)return;
+ const pin=current,wall=state.wallId,ac=new AbortController();narrowRepeatRequest=ac;narrowRepeatMessage='';markRepeatUI();
+ const valid=()=>narrowRepeatRequest===ac&&narrowRepeatCapable()&&current===pin&&wall===state.wallId&&!ac.signal.aborted;
+ let l=null;
+ try{
+  const file=new URL('./exact-repeat-review/exact-repeat-seat-charts.mjs',import.meta.url);
+  const response=await fetch(file,{cache:'no-store',redirect:'error',signal:AbortSignal.any([ac.signal,AbortSignal.timeout(10000)])});
+  check(response.ok&&/javascript|ecmascript/i.test(response.headers.get('content-type')||''),'repeat module missing');
+  const bytes=await response.arrayBuffer();
+  check(hex(await crypto.subtle.digest('SHA-256',bytes))==='0db33b65b56a100c536b901158521d6d7dc522cb20e231e34772a113bb47d187'&&valid(),'repeat module identity / wall changed');
+  const load=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));let module;
+  try{module=await import(load);}finally{URL.revokeObjectURL(load);}
+  l=await module.prepareExactRepeatSeatCharts({T,renderer,assembly:pin,manifest,wall,sceneSHA:reviewReceipt.sceneSHA256,banks:map.byWall[wall],
+   cameraOff:state.result?.cameraOff,explicitReview:true,isCurrent:valid,signal:ac.signal});
+  check(valid(),'wall changed during repeat plan');
+  l.install();narrowRepeatLease=l;dirty=true;markRepeatUI();
+ }catch(e){
+  l?.dispose();if(narrowRepeatRequest===ac){narrowRepeatMessage='The current repeated parts did not match. Stock kept.';offRepeatReview(false);state.log('repeat-seat-held',String(e?.message||e));}
+ }
+}
+if(narrowRepeatControl){
+ narrowRepeatControl.button.onclick=()=>{if(narrowRepeatLease||narrowRepeatRequest)offRepeatReview();else void onRepeatReview();};
+ window.addEventListener('pagehide',()=>offRepeatReview(),{capture:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)offRepeatReview();});
+ canvas.addEventListener('webglcontextlost',()=>offRepeatReview());
+}
 
 
 try{

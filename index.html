@@ -29,7 +29,7 @@ if(navigator.mediaDevices?.getUserMedia){
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2732%27%20height=%2732%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%231c2021%27/%3E%3Cpath%20fill=%27%23edb782%27%20d=%27M7%208h4l5%2011%205-11h4l-9%2019z%27/%3E%3C/svg%3E"></head><body>
-<header class="mast"><div><p class="eyebrow">KAZEYAMI / STEAMPUNK AR</p><h1>V16 · Seven-wall 3D demo</h1></div><p class="badge">Camera off · Compact preview textures</p></header>
+<header class="mast"><div><p class="eyebrow">KAZEYAMI / STEAMPUNK AR</p><h1>V16 Â· Seven-wall 3D demo</h1></div><p class="badge">Camera off Â· Compact preview textures</p></header>
 <main aria-label="Seven-wall review">
   <div class="controls" role="toolbar" aria-label="Preview controls">
     <div class="wallfield"><label for="wall">Wall</label><select id="wall" aria-label="Wall" disabled></select></div>
@@ -40,6 +40,10 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="play" type="button" disabled>Play motion</button><button id="reset" type="button" disabled>Reset motion</button>
     </div>
   </div>
+  <section id="house-bronze-panel" class="wip-panel" hidden aria-label="House archived bronze">
+    <div class="wip-copy"><p id="house-bronze-note" role="status">Compare the original archived bronze on five pipe chambers.</p></div>
+    <div class="buttonset"><button id="house-bronze-toggle" type="button" aria-pressed="false" aria-describedby="house-bronze-note">Try archived bronze</button></div>
+  </section>
   <section id="house-seam-panel" class="wip-panel" aria-label="House corner seam repair" hidden>
     <div class="wip-copy"><p id="house-seam-note" role="status">Correcting the overlapping exterior corner faces.</p></div>
     <div class="buttonset"><button id="house-seam-toggle" type="button" aria-pressed="false" aria-describedby="house-seam-note" disabled>Restore original seams</button></div>
@@ -48,6 +52,13 @@ if(navigator.mediaDevices?.getUserMedia){
     <div class="wip-copy"><p id="gl-upright-seat-note" role="status">Checking Garage Left rivet seating.</p></div>
     <div class="buttonset"><button id="gl-upright-seat-toggle" type="button" aria-pressed="false" aria-describedby="gl-upright-seat-note" disabled>Restore original seats</button></div>
   </section>
+    <section id="ls031-exact-control" class="wip-panel" aria-labelledby="ls031-exact-title" hidden>
+      <div class="wip-copy">
+        <h2 class="eyebrow" id="ls031-exact-title">Left Side / Gauge mesh review</h2>
+        <p id="ls031-exact-note" role="status">Two lighter parts. Camera-off 3D only; stock AR remains unchanged.</p>
+      </div>
+      <div class="buttonset"><button id="ls031-exact-toggle" type="button" aria-pressed="false" aria-describedby="ls031-exact-note" disabled>Review two lighter parts</button></div>
+    </section>
   <section id="side-effects-controls" class="wip-panel" aria-label="Side wall effects" hidden>
     <div class="wip-copy"><p id="side-effects-note" role="status">Original side wall effects are available.</p></div>
     <div id="left-gear-fit-control" class="buttonset" hidden><button id="left-gear-fit-toggle" type="button" aria-pressed="false" aria-describedby="left-gear-fit-note" disabled>Review cleared gears</button><p id="left-gear-fit-note" role="status" aria-live="polite">3D gear clearance review.</p></div>
@@ -91,7 +102,7 @@ if(navigator.mediaDevices?.getUserMedia){
 <section id="dw-clearance-gears" class="wip-panel" aria-labelledby="dw-clearance-title" hidden>
     <div class="wip-copy">
       <h2 class="eyebrow" id="dw-clearance-title">Driveway / Two clearance-tested gears</h2>
-      <p id="dw-clearance-note" role="status">Optional 3× camera-off trial on two gears. The original signed gear is separate.</p>
+      <p id="dw-clearance-note" role="status">Optional 3Ã— camera-off trial on two gears. The original signed gear is separate.</p>
     </div>
     <div class="buttonset">
       <button id="dw-clearance-play" type="button" aria-pressed="false" aria-describedby="dw-clearance-note" disabled>Play 2 cleared gears</button>
@@ -128,34 +139,34 @@ if(navigator.mediaDevices?.getUserMedia){
   </section>
   <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
     <dl class="stats-grid">
-      <div><dt>Draws / frame</dt><dd id="stats-draws">–</dd></div>
-      <div><dt>Tris / frame</dt><dd id="stats-tris">–</dd></div>
-      <div><dt>Stored verts</dt><dd id="stats-verts">–</dd></div>
-      <div><dt>Vertex refs / frame*</dt><dd id="stats-refs">–</dd></div>
-      <div><dt>Est. wall VRAM</dt><dd id="stats-vram">–</dd></div>
-      <div><dt>Render FPS</dt><dd id="stats-fps" title="Actual scene renders per second; Idle means on-demand rendering is waiting.">–</dd></div>
+      <div><dt>Draws / frame</dt><dd id="stats-draws">â€“</dd></div>
+      <div><dt>Tris / frame</dt><dd id="stats-tris">â€“</dd></div>
+      <div><dt>Stored verts</dt><dd id="stats-verts">â€“</dd></div>
+      <div><dt>Vertex refs / frame*</dt><dd id="stats-refs">â€“</dd></div>
+      <div><dt>Est. wall VRAM</dt><dd id="stats-vram">â€“</dd></div>
+      <div><dt>Render FPS</dt><dd id="stats-fps" title="Actual scene renders per second; Idle means on-demand rendering is waiting.">â€“</dd></div>
     </dl>
     <details class="stats-details">
       <summary>How these are counted</summary>
       <p id="stats-breakdown">Stats appear after the first render of a wall.</p>
-      <p>Render FPS counts this preview’s completed scene render calls over about one second, not display refresh or GPU presentation. Idle means no scene render in the last second.</p>
-      <p>Draws and triangles are Three.js submission counts from the most recent sampled rendered frame, not a GPU trace. *Vertex references estimate: 3 × triangles + 2 × lines + points, including instances; not unique GPU shader invocations. Stored verts count shared position buffers once across visible scene objects, including parts outside the camera.</p>
-      <p>Wall VRAM is a resource estimate: distinct index, vertex and instance buffers plus texture size × GPU-format bytes across their mip levels. This is not measured VRAM. Framebuffers, shadow maps, environment maps, and browser/driver overhead are excluded.</p>
+      <p>Render FPS counts this previewâ€™s completed scene render calls over about one second, not display refresh or GPU presentation. Idle means no scene render in the last second.</p>
+      <p>Draws and triangles are Three.js submission counts from the most recent sampled rendered frame, not a GPU trace. *Vertex references estimate: 3 Ã— triangles + 2 Ã— lines + points, including instances; not unique GPU shader invocations. Stored verts count shared position buffers once across visible scene objects, including parts outside the camera.</p>
+      <p>Wall VRAM is a resource estimate: distinct index, vertex and instance buffers plus texture size Ã— GPU-format bytes across their mip levels. This is not measured VRAM. Framebuffers, shadow maps, environment maps, and browser/driver overhead are excluded.</p>
     </details>
   </section>
   <section id="stage" aria-label="Interactive 3D preview">
     <canvas id="preview" aria-label="3D model viewport"></canvas>
-    <div id="notice" class="notice"><p id="status" role="status" aria-live="polite">Preparing preview…</p><p id="detail"></p><div class="buttonset">
+    <div id="notice" class="notice"><p id="status" role="status" aria-live="polite">Preparing previewâ€¦</p><p id="detail"></p><div class="buttonset">
       <button id="retry-wall" type="button" onclick="location.reload()" hidden>Retry preview</button>
       <button id="stock-wall" type="button" hidden>Open stock 3D</button>
     </div></div>
-    <div class="hint">Drag to orbit · Scroll to zoom</div>
+    <div class="hint">Drag to orbit Â· Scroll to zoom</div>
   </section>
   <section class="summary" aria-label="Review status">
     <div><h2 id="wall-name">Wall preview</h2><p id="wall-metrics"></p><p id="gr-motion-note" role="status" hidden></p></div>
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Garage Right sparks are camera-off only. Phone tracking is not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=house-six-seam-right-valve-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=v16-house-bronze-and-repeat-qa-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>
