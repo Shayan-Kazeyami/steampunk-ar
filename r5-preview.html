@@ -12,4 +12,13 @@
 </section>
 <section class="panel camera" aria-label="Camera AR"><h2>Camera AR</h2><p>Phone and installed-target checks are still in progress. This page does not open the camera.</p></section>
 <footer><a href="./v17/">Previous V17 3D preview</a></footer>
-</main><script type="module" src="./r5/client.mjs"></script></body></html>
+</main><script type="module">
+const archiveReview=new URLSearchParams(location.search).get('legacyGearDraft')==='1';
+if(archiveReview){
+ document.querySelector('header .kicker').textContent='MOTION REVIEW / V18 R5';
+ document.querySelector('header p').textContent='Archived V17 gear motion on R5 geometry. Clearance has not been checked. Camera is off.';
+ await import('./r5/legacy-gear-client.mjs');
+}else{
+ await import('./r5/client.mjs');
+}
+</script></body></html>

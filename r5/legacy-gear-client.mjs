@@ -1,0 +1,130 @@
+import * as T from 'three';
+import {GLTFLoader} from '../v17/vendor/GLTFLoader.js';
+import {DRACOLoader} from '../v17/vendor/DRACOLoader.js';
+import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
+import {inspectPinnedGlb,R5} from './model.mjs';
+import {stageNarrowCorners} from "./narrow-corners.mjs";
+import {prepareR5HouseMotion} from "./house-r5-motion.mjs";
+import {createLegacyController,bindLegacyGears} from './legacy-gear-motion.mjs';
+import {mountR5SignedOptics} from './glass/optics.mjs';
+import {bindR5GarageSparks} from './gr-r5-sparks.mjs';
+import {mountR5SideEffects} from './side-fx/r5-side-effects.mjs';
+const el=x=>document.getElementById(x);
+const start=el('start'),status=el('status'),wall=el('wall'),canvas=el('view'),bar=el('progress'),front=el('front'),angle=el('angle');
+const controller=new AbortController(),signal=controller.signal;
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',x))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const model=new URL('./assets/',import.meta.url);
+let pkg,draco,re,scene,cam,env,current,ag=0,busy=false,yaw=0,phi=0,distance=1,center=new T.Vector3();
+const motion=createLegacyController({play:el('play-motion'),reset:el('reset-motion'),render});
+let sideFx=null,sparks=null,optics=null,houseMotion=null,narrowCorners=null,fxRaf=0,fxEpoch,dead=false;
+let housePaused=false,houseTime=0,houseLast=null;
+const reduceFx=matchMedia('(prefers-reduced-motion: reduce)');
+function stopFx(){
+ if(fxRaf)cancelAnimationFrame(fxRaf);
+ fxRaf=0;fxEpoch=undefined;houseLast=null;sideFx?.stop();sparks?.reset();optics?.reset();
+}
+function refreshFx(){
+ stopFx();
+ if(reduceFx.matches||document.hidden||dead||!(sideFx||sparks||optics||(houseMotion&&!housePaused))){if(!dead)render();return;}
+ const step=now=>{
+  fxEpoch??=now;const t=(now-fxEpoch)/1000;
+  sideFx?.update(t,true);sparks?.frame(t);optics?.step(t);
+  if(houseMotion&&!housePaused){
+   if(houseLast!==null)houseTime+=Math.min(.1,Math.max(0,(now-houseLast)/1000));
+   houseLast=now;houseMotion.sample(houseTime);
+  }
+  render();
+  fxRaf=requestAnimationFrame(step);
+ };
+ fxRaf=requestAnimationFrame(step);
+}
+function clearFx(){
+ stopFx();sideFx?.dispose();sparks?.dispose();optics?.dispose();houseMotion?.dispose();narrowCorners?.dispose();sideFx=sparks=optics=houseMotion=narrowCorners=null;housePaused=false;houseTime=0;
+}
+reduceFx.addEventListener('change',refreshFx);
+el('play-motion').addEventListener('click',()=>{
+ if(!houseMotion)return;
+ housePaused=!housePaused;el('play-motion').textContent=housePaused?'Play motion':'Pause motion';refreshFx();
+});
+el('reset-motion').addEventListener('click',()=>{
+ if(!houseMotion)return;
+ houseTime=0;houseMotion.reset();refreshFx();
+});
+document.addEventListener('visibilitychange',refreshFx);
+function resize(){
+ if(!re)return;
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+ const dpr=Math.min(devicePixelRatio||1,1.25);
+ if(re.getPixelRatio()!==dpr)re.setPixelRatio(dpr);
+ if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr)||cam.aspect!==w/h){re.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+}
+function render(){
+ if(!current)return;narrowCorners?.sample(motion.getElapsed());resize();cam.position.set(center.x+Math.sin(yaw)*Math.cos(phi)*distance,center.y+Math.sin(phi)*distance,center.z+Math.cos(yaw)*Math.cos(phi)*distance);cam.lookAt(center);motion.draw(()=>re.render(scene,cam));
+}
+function dispose(group){
+ const sets=[new Set(),new Set(),new Set(),new Set()];
+ group.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.geometry)sets[0].add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])if(a){sets[1].add(a);for(const t of Object.values(a))if(t?.isTexture){sets[2].add(t);if(t.image?.close)sets[3].add(t.image);}}});
+ sets[0].forEach(x=>x.dispose());sets[1].forEach(x=>x.dispose());sets[2].forEach(x=>x.dispose());sets[3].forEach(x=>x.close());
+}
+function webgl(){
+ re=new T.WebGLRenderer({canvas,antialias:true});re.outputColorSpace=T.SRGBColorSpace;re.toneMapping=T.ACESFilmicToneMapping;
+ scene=new T.Scene();scene.background=new T.Color('#242a2d');cam=new T.PerspectiveCamera(34,1,.0001,100);
+ const P=new T.PMREMGenerator(re),room=new RoomEnvironment();env=P.fromScene(room,.04);scene.environment=env.texture;room.dispose();P.dispose();
+ scene.add(new T.HemisphereLight(0xfff4e5,0x716779,1.9));const k=new T.DirectionalLight(0xffefe2,1.8);k.position.set(2,3,5);scene.add(k);
+ draco=new DRACOLoader().setDecoderPath(new URL('../v17/vendor/draco/',import.meta.url).href).setWorkerLimit(2);
+}
+async function draw(k){
+ const id=++ag;clearFx();motion.detach();if(current){current.removeFromParent();dispose(current);current=null;re.clear();}
+ status.textContent='Opening '+wall.selectedOptions[0].textContent+'â€¦';wall.disabled=true;
+ try{
+  const def=pkg.byWall.get(k);check(def,'Wall unavailable.');
+  const j=pkg.json, only={...j,scene:0,scenes:[{nodes:[def.id]}],animations:def.clips};
+  const manager=new T.LoadingManager();manager.setURLModifier(u=>{if(u.startsWith('blob:')||u.startsWith('data:'))return u;throw Error('Unexpected remote model asset.');});
+  const ld=new GLTFLoader(manager).setDRACOLoader(draco);
+  ld.register(()=>({name:'one-pinned-wall',loadBufferView(i){const v=j.bufferViews[i];const a=pkg.start+(v.byteOffset??0);return pkg.blob.slice(a,a+v.byteLength).arrayBuffer();},loadBuffer(){throw Error('Unexpected full buffer decode.');}}));
+  const g=await ld.parseAsync(JSON.stringify(only),location.href);
+  if(id!==ag||signal.aborted){dispose(g.scene);return;}
+  check(g.scene.children.length===1&&g.scene.children[0].userData.wall===k&&g.animations.length===def.clips.length,'Wall identity mismatch.');
+  current=g.scene;scene.add(current);canvas.hidden=false;resize();
+  const b=new T.Box3().setFromObject(current),s=b.getSize(new T.Vector3());b.getCenter(center);
+  distance=(Math.max(s.y,s.x/cam.aspect)/2)/Math.tan(T.MathUtils.degToRad(17))*1.12+s.z*.45;
+  const root=g.scene.children[0];
+  if(k==='garage-right')try{sparks=bindR5GarageSparks({T,gltf:g,json:j,wall:k,verifiedSha:R5.sha});}catch(error){console.warn('Spark receiver held',error);}
+  if(k==='left-side'||k==='right-side')try{sideFx=mountR5SideEffects(T,root,{includeSteam:true});}catch(error){console.warn('Side effect receiver held',error);}
+  if(k==='garage-right'||k==='garage-left')try{
+   const lease=await mountR5SignedOptics({T,root,wall:k,modelSHA:R5.sha,signal,stillCurrent:()=>id===ag&&!signal.aborted,cameraOff:true});
+   if(id!==ag||signal.aborted){lease?.dispose();return;}optics=lease;
+  }catch(error){console.warn('Window receiver held',error);}
+  if(id!==ag||signal.aborted)return;
+  yaw=phi=0;const legacy=bindLegacyGears(T,root,k,R5.sha);motion.attach(legacy);
+  if(houseMotion){el('play-motion').disabled=false;el('reset-motion').disabled=false;el('play-motion').textContent=reduceFx.matches?'Play motion':'Pause motion';}
+  refreshFx();status.textContent=legacy.count+' archived gear tracks | '+wall.selectedOptions[0].textContent+' Â· camera off';front.disabled=angle.disabled=false;
+ }finally{wall.disabled=false;}
+}
+async function boot(){
+ if(busy)return;busy=true;start.disabled=true;bar.hidden=false;let loaded=0;
+ try{
+  const manifest=await (await fetch(new URL('manifest.json',model),{signal,redirect:'error'})).json();
+  check(manifest.bytes===R5.bytes&&manifest.sha256===R5.sha&&manifest.parts?.length===3,'Model manifest did not match R5.');
+  const blocks=[];
+  for(const [i,row] of manifest.parts.entries()){
+   check(row.name==='model-r5-0'+i+'.bin'&&Number.isInteger(row.bytes)&&row.bytes>0&&row.bytes<=56*1024**2&&/^[a-f0-9]{64}$/.test(row.sha256),'Unexpected model part.');
+   const r=await fetch(new URL(row.name,model),{signal,redirect:'error'});check(r.ok&&r.body,'A model part did not load.');
+   const stream=r.body.pipeThrough(new TransformStream({transform(part,out){loaded+=part.byteLength;check(loaded<=R5.bytes,'Model exceeded its expected size.');bar.value=Math.min(97,loaded/R5.bytes*97);status.textContent='Loading R5 model: '+Math.round(loaded/1e6)+' / 167 MB';out.enqueue(part);}}));
+   const part=await new Response(stream).blob();check(part.size===row.bytes&&await sha(await part.arrayBuffer())===row.sha256,'A model part did not verify.');blocks.push(part);
+  }
+  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R5 modelâ€¦';
+  check(blob.size===R5.bytes&&await sha(await blob.arrayBuffer())===R5.sha,'R5 verification failed.');
+  pkg=await inspectPinnedGlb(blob,signal);webgl();bar.value=100;bar.hidden=true;await draw(wall.value);
+  start.hidden=true;
+ }catch(err){status.textContent='The R5 preview could not load. Retry or use the V17 preview below.';bar.hidden=true;start.disabled=false;start.textContent='Retry R5 preview';console.error(err);}
+ finally{busy=false;}
+}
+start.addEventListener('click',()=>void boot());wall.addEventListener('change',()=>void draw(wall.value).catch(()=>{status.textContent='This wall could not open.'}));
+front.addEventListener('click',()=>{yaw=phi=0;render()});angle.addEventListener('click',()=>{yaw=.34;phi=.18;render()});
+let tracking;
+canvas.addEventListener('pointerdown',e=>{tracking={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!tracking)return;yaw+=(e.clientX-tracking.x)*.009;phi=Math.max(-.55,Math.min(.55,phi+(e.clientY-tracking.y)*.007));tracking={x:e.clientX,y:e.clientY};render();});
+for(const s of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(s,()=>{tracking=null});
+addEventListener('resize',render);addEventListener('pagehide',()=>{ag++;dead=true;controller.abort();clearFx();motion.destroy();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
