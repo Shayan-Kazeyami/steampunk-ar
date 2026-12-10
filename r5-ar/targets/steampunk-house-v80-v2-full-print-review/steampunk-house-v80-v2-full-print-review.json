@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-house-v80-v2-full-print-review_luminance.png",
+  "metadata": null,
+  "name": "steampunk-house-v80-v2-full-print-review",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1800,
+    "height": 1163,
+    "isRotated": false,
+    "originalWidth": 1800,
+    "originalHeight": 1163
+  },
+  "resources": {
+    "originalImage": "steampunk-house-v80-v2-full-print-review_original.png",
+    "croppedImage": "steampunk-house-v80-v2-full-print-review_cropped.png",
+    "thumbnailImage": "steampunk-house-v80-v2-full-print-review_thumbnail.png",
+    "luminanceImage": "steampunk-house-v80-v2-full-print-review_luminance.png"
+  },
+  "created": 1796672794576,
+  "updated": 1796672794576
+}

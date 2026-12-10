@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-narrow-full-print-october-detached-v1_luminance.png",
+  "metadata": null,
+  "name": "steampunk-narrow-full-print-october-detached-v1",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 2250,
+    "height": 10725,
+    "isRotated": false,
+    "originalWidth": 2250,
+    "originalHeight": 10725
+  },
+  "resources": {
+    "originalImage": "steampunk-narrow-full-print-october-detached-v1_original.png",
+    "croppedImage": "steampunk-narrow-full-print-october-detached-v1_cropped.png",
+    "thumbnailImage": "steampunk-narrow-full-print-october-detached-v1_thumbnail.png",
+    "luminanceImage": "steampunk-narrow-full-print-october-detached-v1_luminance.png"
+  },
+  "created": 1796672808069,
+  "updated": 1796672808069
+}

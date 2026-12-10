@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-driveway-full-print-offline-r1_luminance.png",
+  "metadata": null,
+  "name": "steampunk-driveway-full-print-offline-r1",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1222,
+    "height": 2763,
+    "isRotated": true,
+    "originalWidth": 1222,
+    "originalHeight": 2763
+  },
+  "resources": {
+    "originalImage": "steampunk-driveway-full-print-offline-r1_original.png",
+    "croppedImage": "steampunk-driveway-full-print-offline-r1_cropped.png",
+    "thumbnailImage": "steampunk-driveway-full-print-offline-r1_thumbnail.png",
+    "luminanceImage": "steampunk-driveway-full-print-offline-r1_luminance.png"
+  },
+  "created": 1796672740959,
+  "updated": 1796672740959
+}
