@@ -2,7 +2,7 @@ import {mountR10HistoricalHouseDrivewayFX} from './r10-house-driveway-fx.mjs';
 import {bindR5GarageSparks} from './gr-sparks.mjs';
 import {createCameraOffGarageOptics} from './camera-off-glass-hook.mjs';
 import {R10_OPTICS_MANIFEST} from './r10-optics-manifest.mjs';
-import {prepareR10GarageMotion} from './r10-garage-motion.mjs';
+import {prepareR10GarageMotion} from './r10-garage-motion.mjs?v=r10-garage-gear-v2';
 import {mountR5SideEffects} from './r7-side-effects.mjs';
 import {mountOriginalR5Cues} from './pilot-fx/mount-original-r5-cues.mjs';
 import {R10_LINEAGE} from '../r10-ar/r10-asset-pin.mjs';
@@ -58,7 +58,7 @@ export function createPreviewLegacy({T,render,getSignedSeconds,advanceSigned,sig
    if(archiveWalls.has(key))a.archive=admitted('Archived gears',()=>bindLegacyGears(T,root,key,sha));
    if(key==='house'||key==='driveway')a.history=admitted('Historical effects',()=>mountR10HistoricalHouseDrivewayFX({T,gltf,root,assetSHA256:sha,cameraOff:true,geometryLineage:R10_LINEAGE}));
    if(a.isGarage){
-    try{const lease=await prepareR10GarageMotion({T,gltf,root,wall:key,verifiedOwnerSHA:'5cf2a096dfb678b45715c0ad3816ef0f8dd879f2f92aa751aa9b299f56b96155',protectedIDs:['n5']});if(id!==gen||signal.aborted){lease?.dispose();return;}a.garage=lease;}
+    try{const lease=await prepareR10GarageMotion({T,gltf,root,wall:key,verifiedAssetSHA256:sha,readBufferView,verifiedOwnerSHA:'5cf2a096dfb678b45715c0ad3816ef0f8dd879f2f92aa751aa9b299f56b96155',protectedIDs:['n5']});if(id!==gen||signal.aborted){lease?.dispose();return;}a.garage=lease;}
     catch(e){console.warn('R10 archive garage motion held:',e);}
     await optics.attach({root,wall:key,verifiedModelSHA:sha,signal});
    }

@@ -2,7 +2,7 @@ import {pins} from '../r5-ar/pins.mjs';
 import {prepareDiagnosticTargets} from '../r5-ar/target-intake.mjs';
 import {createTargetChoice} from '../r5-ar/target-choice.mjs';
 import {bindCameraView} from '../r5-ar/camera-view.mjs';
-import {createR10RenderBinder} from './r10-binder.mjs?v=r10-motion-full';
+import {createR10RenderBinder} from './r10-binder.mjs?v=r10-garage-gear-v2';
 import {bindImmersiveScreen} from './immersive-screen.mjs';
 const $=id=>document.getElementById(id),status=$('camera-status'), startup=$('startup'), progress=$('preload-bar'), caption=$('preload-detail'), retry=$('retry-prepare');
 const motionButton=$('camera-motion'), reduced=matchMedia('(prefers-reduced-motion: reduce)');

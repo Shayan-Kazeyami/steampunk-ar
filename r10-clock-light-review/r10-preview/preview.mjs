@@ -5,7 +5,7 @@ import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
 import {inspectPinnedGlb} from '../r10-ar/r10-binder.mjs';
 import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
 import {continueClip} from '../r5/continuity.mjs';
-import {createPreviewLegacy} from './legacy-preview.mjs?v=r10-motion-full';
+import {createPreviewLegacy} from './legacy-preview.mjs?v=r10-garage-gear-v2';
 
 const el=x=>document.getElementById(x);
 const {start,status,wall,view:canvas,progress:bar,front,angle}=Object.fromEntries(
@@ -23,6 +23,11 @@ function motionControls(){
  play.disabled=reset.disabled=!activeKey;
  play.textContent=playing?'Pause motion & effects':'Play motion & effects';
  legacy.setPlaying(playing);
+ if(activeKey){
+  const pausedForReducedMotion=activeKey.startsWith('garage-')&&!playing&&reduced.matches;
+  const motionHint=pausedForReducedMotion?' | Reduced motion is on. Select Play motion & effects to start.':'';
+  status.textContent=wall.selectedOptions[0].textContent+' | camera off'+motionHint;
+ }
 }
 function detachMotion(){
  if(mixer){mixer.stopAllAction();mixer.uncacheRoot(current);}mixer=null;actions=[];
@@ -84,7 +89,7 @@ async function draw(k){
   actions=g.animations.map(c=>{const {clip,repeat}=continueClip(T,c);const a=mixer.clipAction(clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);a.clampWhenFinished=!repeat;return a.play()});
   mixer.update(0);
   await legacy.attach(g,k,R10_PIN.sha256,readPinnedView);if(id!==epoch||signal.aborted)return;activeKey=k;motionControls();render();
-  status.textContent=wall.selectedOptions[0].textContent+' | camera off';front.disabled=angle.disabled=false;
+  front.disabled=angle.disabled=false;
  }finally{wall.disabled=false;}
 }
 async function boot(){

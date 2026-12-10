@@ -1,6 +1,6 @@
 import {R10_PIN} from "./r10-asset-pin.mjs";
 import {continueClip} from '../r5/continuity.mjs';
-import {mountR10Runtime} from './r10-runtime.mjs';
+import {mountR10Runtime} from './r10-runtime.mjs?v=r10-garage-gear-v2';
 import {mountCandidateFeatures} from './candidate-motion-and-features.mjs';
 
 
@@ -200,7 +200,7 @@ export function createR10RenderBinder({overlayCanvas,assets,registrations,onProg
    const root=gltf.scene.children[0];
    fail(gltf.scene.children.length===1&&root?.userData?.wall===wall&&gltf.animations.length===def.clips.length,'Incorrect decoded wall or motions.');
    root.updateWorldMatrix(true,true);
-   const legacy=await mountR10Runtime({T,gltf,root,wall,assetSHA256:R10.sha,signal,isCurrent:()=>id===token&&!closed&&!signal.aborted});
+   const legacy=await mountR10Runtime({T,gltf,root,wall,assetSHA256:R10.sha,readBufferView,signal,isCurrent:()=>id===token&&!closed&&!signal.aborted});
    ({effects=null,houseMotion=null,narrowCorners=null,archive=null,originalEffects=null,glass=null}=legacy??{});
    if(closed||id!==token){glass?.dispose?.();archive?.dispose?.();originalEffects?.dispose();narrowCorners?.dispose();houseMotion?.dispose();effects?.dispose();liquidate(gltf.scene);return false;}
    features=await mountCandidateFeatures({T,gltf,root,wall,scope:'camera-compositor',signal,readBufferView,
