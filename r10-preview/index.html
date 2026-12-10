@@ -1,20 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b22"><meta name="robots" content="noindex,nofollow">
-<title>Steampunk AR | V18 R10 3D Preview</title>
+<meta name="theme-color" content="#14110e"><meta name="robots" content="noindex,nofollow">
+<title>JZ Light Show | 3D Preview</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wPAWnbNdcA62S5FD+ZG7ctU0bT4NbZ3oRYo4MxkADUA='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=()">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="../r5/client.css">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./preview-ui.css?v=r10-client">
 <script type="importmap">{"imports":{"three":"../v17/vendor/three.module.min.js"}}</script></head>
 <body><main>
-<header><div class="kicker">CLIENT REVIEW / V18 R10</div><h1>Steampunk in 3D</h1><p>Inspect all seven walls with the R10 model and restored R7 motion and effects. No camera required.</p></header>
-<section class="panel" aria-label="R10 model preview"><div class="nav">
-<button id="start" type="button">Load R10 3D preview</button><label for="wall">Wall</label><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select>
-<button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="play-motion" type="button" disabled>Play motion &amp; effects</button><button id="reset-motion" type="button" disabled>Reset motion &amp; effects</button>
-</div>
-<p id="status" role="status">Camera off. Initial model download: 74 MB.</p>
-<progress id="progress" max="100" value="0" hidden aria-label="R10 download progress"></progress>
+<header><div class="identity"><div class="eyebrow">JZ Light Show</div><h1><span class="full-title">Wall preview</span><span class="short-title">3D preview</span></h1></div><a class="back" href="../r10-ar/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>Camera AR</a></header>
+<section class="viewer" aria-label="Interactive wall preview">
+<div class="screen">
 <canvas id="view" hidden aria-label="Interactive preview of the selected wall. Drag to orbit."></canvas>
+<div class="intro">
+<svg class="ornament" width="92" height="92" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="43" stroke="currentColor" opacity=".28"/><circle cx="50" cy="50" r="33" stroke="currentColor" stroke-dasharray="2 5" opacity=".38"/><path d="m50 24 22 13v26L50 76 28 63V37l22-13Zm0 26 22-13M50 50 28 37m22 13v26" stroke="currentColor" stroke-width="1.5"/></svg>
+<p class="lead">Explore the seven walls</p><p class="caption">Orbit the artwork and watch it come to life. No camera needed.</p>
+<button id="start" type="button">Load 3D preview</button>
+</div>
+</div>
+<div class="load-state"><p id="status" role="status">Initial download: 74 MB.</p><progress id="progress" max="100" value="0" hidden aria-label="Model download progress"></progress></div>
+<div class="toolbar">
+<label class="wall-control" for="wall"><span>Wall</span><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select></label>
+<span class="hint">Drag to orbit</span>
+<button id="play-motion" type="button" disabled>Play motion &amp; effects</button>
+<div hidden><button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="reset-motion" type="button" disabled>Reset motion &amp; effects</button></div>
+</div>
 </section>
-<section class="panel camera" aria-label="Camera AR"><h2>Camera AR</h2><p>This is the camera-off model preview. The <a href="../r10-ar/">R10 camera preview</a> is separate.</p></section>
+<footer>AR experience by <span>Kazeyami Innovations</span></footer>
 </main><script type="module" src="./preview.mjs?v=r10-motion-full"></script></body></html>

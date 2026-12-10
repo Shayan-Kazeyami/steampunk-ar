@@ -71,6 +71,29 @@ main:has(#preload-bar[value="100"]) .jz-intro{display:none}
  .jz-intro{margin:.55rem auto .05rem}
  .jz-footer{margin-top:.3rem}
 }
+</style>
+<style id="jz-camera-cta">
+main:has(#camera-view[hidden]) #start-camera:not(:disabled){
+ position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.66rem;
+ min-height:56px;padding:.78em 2.7em;border-radius:10px;
+ background:linear-gradient(155deg,#ffe1a8 0%,#f8be79 45%,#d78b48 100%);color:#281409;border-color:#ffdca3;
+ box-shadow:0 0 0 3px #e9a76523,0 8px 28px #0008,inset 0 1px #fff6dc;
+ font-size:1.06rem;letter-spacing:.01em;transition:box-shadow .22s ease,transform .22s ease,filter .22s ease;
+}
+#start-camera .camera-icon{width:1.26em;height:1.26em;flex:none}
+main:has(#camera-view[hidden]) #start-camera:not(:disabled)::after{
+ content:"";position:absolute;inset:-40% auto -40% -34%;width:29%;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#fff6d878,transparent);transform:translateX(-45%) skewX(-23deg);
+ animation:jz-brass-catch 3.4s ease-in-out .15s 2 both;
+}
+@keyframes jz-brass-catch{0%,18%{transform:translateX(-45%) skewX(-23deg)}50%,100%{transform:translateX(540%) skewX(-23deg)}}
+@media(hover:hover){main:has(#camera-view[hidden]) #start-camera:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 0 0 4px #e9a76532,0 10px 28px #0008,inset 0 1px #fff6dc;filter:brightness(1.04)}}
+main:has(#camera-view[hidden]) #start-camera:not(:disabled):active{transform:translateY(1px)}
+#start-camera:focus-visible,.jz-preview:focus-visible{outline:2px solid #fff0ce;outline-offset:4px}
+main:has(#camera-view[hidden]) #start-camera:disabled{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:56px}
+.jz-preview{min-height:44px;padding:0 .66rem;border:0;background:none;box-shadow:none;color:#d7c3ac;font-weight:500;font-size:.84rem;text-decoration:underline;text-decoration-color:#aa8667}
+.jz-preview:hover{color:#fff0ce;text-decoration-color:currentColor}
+@media(prefers-reduced-motion:reduce){main:has(#camera-view[hidden]) #start-camera:not(:disabled){transition:none}main:has(#camera-view[hidden]) #start-camera:not(:disabled)::after{animation:none;opacity:0}}
 </style></head>
 <body><main>
 <section class="jz-hero" aria-labelledby="show-title">
@@ -82,9 +105,9 @@ main:has(#preload-bar[value="100"]) .jz-intro{display:none}
 <div id="camera-view" class="camera-view" hidden><canvas id="camera-canvas" aria-label="Rear camera view" hidden></canvas><canvas id="overlay-canvas" aria-hidden="true" hidden></canvas></div>
 <section id="startup" aria-label="Preparing seven walls"><progress id="preload-bar" value="0" max="100" aria-label="Wall file download progress"></progress><p id="preload-detail">Preparing the seven walls.</p><button id="retry-prepare" type="button" hidden>Retry loading</button></section>
 <p id="camera-status" role="status" aria-live="polite">Camera off</p>
-<div id="camera-actions"><button id="start-camera" class="primary" type="button" disabled>Start Camera</button><button id="fullscreen-camera" type="button" hidden>Fullscreen</button><button id="camera-motion" type="button" hidden>Play motion &amp; effects</button><button id="pause-camera" type="button" hidden>Pause</button><button id="close-camera" type="button" hidden>Close camera</button></div>
+<div id="camera-actions"><button id="start-camera" class="primary" type="button" disabled><svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7.5h3.4l1.65-2.1h6.9l1.65 2.1h3.4v11h-17z"/><circle cx="12" cy="13" r="3.05"/></svg><span>Start Camera</span></button><button id="fullscreen-camera" type="button" hidden>Fullscreen</button><button id="camera-motion" type="button" hidden>Play motion &amp; effects</button><button id="pause-camera" type="button" hidden>Pause</button><button id="close-camera" type="button" hidden>Close camera</button></div>
 <footer class="jz-footer">
-<a class="jz-preview" href="../r10-preview/">View in 3D <span aria-hidden="true">&nbsp;↗</span></a>
+<a class="jz-preview" href="../r10-preview/">3D preview (optional)</a>
 <p id="camera-privacy">No camera footage is uploaded.</p>
 </footer></main><script type="module" src="./entry.mjs?v=r10-motion-full"></script></body></html>
 
