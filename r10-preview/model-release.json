@@ -1,30 +1,32 @@
 {
   "schemaVersion": 1,
-  "revision": "r10-r9c-v5",
-  "engine": "./models/r9c-v5/r10-preview/preview.mjs?v=r9c-v5",
+  "revision": "r10-r9c-v5-major",
+  "engine": "./models/r9c-v5-major/r10-preview/preview.mjs?v=r9c-v5-major",
   "model": {
-    "name": "Steampunk-R10-V5-Dark-Lining-Left-Brick-112.glb",
-    "bytes": 37182420,
-    "sha256": "16438d9f71aec483fedb90bf8401c3fe36443117b61b075b268969d6e9549101",
-    "manifest": "./models/r9c-v5/r10-ar/assets/manifest.json"
+    "name": "steampunk-v5-geometry.glb",
+    "bytes": 37094636,
+    "sha256": "e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389",
+    "manifest": "./models/r9c-v5-major/r10-ar/assets/manifest.json"
+  },
+  "externalAnimation": {
+    "clips": 17,
+    "channels": 19,
+    "manifest": "./models/r9c-v5-major/r10-ar/assets/v5-motion.json",
+    "manifestSha256": "d144bfbfe419801415fa9db188cf79c4950f7593b45e34e989c7ca98dd9e5937",
+    "binary": "./models/r9c-v5-major/r10-ar/assets/v5-motion.bin",
+    "binarySha256": "c323169198c499bbe4b39f4d628f2acdf71cc6d4ec09410e9dfe8419f18f3271"
   },
   "sharedGarageClock": {
     "name": "Shared Garage Clock - Bronze Recess Relief.glb",
     "bytes": 206884,
     "sha256": "1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144",
-    "asset": "./models/r9c-v5/r10-ar/quality/shared-garage-clock.glb"
+    "asset": "./models/r9c-v5-major/r10-ar/quality/shared-garage-clock.glb"
   },
-  "specifications": "./models/r9c-v5/latest-glb-specs.json",
+  "specifications": "./models/r9c-v5-major/latest-glb-specs.json",
   "reviewPayload": {
     "scope": "public camera-off model and runtime",
-    "bytes": 40062200,
-    "files": 73,
-    "aggregateSha256": "44e3bb816204991d2a8c34189f1798fb55c4aa63817d60c69b21f9750b888ffd"
-  },
-  "portablePackage": {
-    "scope": "private portable preview and AR review",
-    "bytes": 49765598,
-    "files": 109,
-    "aggregateSha256": "3e6408132491f2ced82bafa49ae616d51ce56875b81e64d5a4cb5ad796f1d6f8"
+    "bytes": 40252547,
+    "files": 95,
+    "aggregateSha256": "923314414bb59236cc7440efc02cf83b8c6564ded89cb0ebce2d48baa2b2cdc8"
   }
 }
