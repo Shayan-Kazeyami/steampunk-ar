@@ -1,0 +1,74 @@
+import {bindR5GarageSparks} from './gr-sparks.mjs';
+import {createCameraOffGarageOptics} from './camera-off-glass-hook.mjs';
+import {R10_OPTICS_MANIFEST} from './r10-optics-manifest.mjs';
+import {prepareR10GarageMotion} from './r10-garage-motion.mjs';
+import {mountR5SideEffects} from './r7-side-effects.mjs';
+import {mountOriginalR5Cues} from './pilot-fx/mount-original-r5-cues.mjs';
+import {stageNarrowCorners} from './narrow-corners.mjs';
+import {prepareR5HouseMotion} from './house-r5-motion.mjs';
+import {bindLegacyGears} from './legacy-gear-motion.mjs';
+
+const archiveWalls=new Set(['driveway','house','left-side','right-side']);
+const handwheelName='V15 signed motion | narrow | NW | Marked six-spoke handwheel';
+
+export function createPreviewLegacy({T,render,getSignedSeconds,signal}){
+ const optics=createCameraOffGarageOptics({T,manifest:R10_OPTICS_MANIFEST,assetBase:new URL('../r5/glass/assets/',import.meta.url),render,onStatus:info=>{if(active)active.glassStatus=info}});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let active=null,gen=0,raf=0,last=null,elapsed=0,signedLast=0;
+ function stop(){
+  if(raf)cancelAnimationFrame(raf);raf=0;last=null;elapsed=0;signedLast=0;
+  optics.step(0);active?.garage?.reset();active?.sparks?.reset();active?.side?.stop();active?.cues?.reset();active?.house?.reset();active?.corners?.sample(0);
+ }
+ function release(){
+  gen++;stop();optics.detach();
+  if(active){active.garage?.dispose();active.sparks?.dispose();active.side?.dispose();active.cues?.dispose();active.house?.dispose();active.corners?.dispose();active=null;}
+ }
+ function schedule(){
+  if(!raf&&active&&!signal.aborted&&!document.hidden&&!reduced.matches&&(active.garage||active.isGarage||active.sparks||active.side||active.cues||active.house||active.corners||active.archive))raf=requestAnimationFrame(step);
+ }
+ function step(now){
+  raf=0;if(!active||signal.aborted||document.hidden||reduced.matches)return;
+  const dt=last===null?0:Math.max(0,Math.min(.1,(now-last)/1000));last=now;elapsed+=dt;
+  const signed=getSignedSeconds();
+  if(signed<signedLast)active.cues?.reset();
+  optics.step(elapsed);active.garage?.apply(elapsed);
+  active.sparks?.frame(elapsed);
+  active.side?.update(elapsed,true);
+  active.cues?.tick({dt,tracked:true,visible:true,reducedMotion:false,handwheelSeconds:signed,handwheelPlaying:active.hasHandwheel&&signed>signedLast});
+  active.house?.sample(elapsed);active.corners?.sample(elapsed);signedLast=signed;
+  render();schedule();
+ }
+ function visibility(){stop();render();schedule();}
+ document.addEventListener('visibilitychange',visibility,{signal});
+ reduced.addEventListener('change',visibility,{signal});
+ function admitted(label,fn){
+  try{return fn();}catch(e){console.warn(label+' unavailable in this preview:',e);return null;}
+ }
+ return {
+  async attach(gltf,key,sha){
+   release();if(signal.aborted)return;
+   const id=gen,root=gltf.scene.children[0];
+   const a={isGarage:key.startsWith("garage-"),garage:null,glassStatus:null,sparks:null,side:null,cues:null,house:null,corners:null,archive:null,hasHandwheel:gltf.animations.some(c=>c.name===handwheelName)};
+   active=a;
+   if(key==='garage-right')a.sparks=admitted('Garage Right signed sparks',()=>bindR5GarageSparks({T,gltf,json:gltf.parser.json,wall:key,verifiedSha:sha}));
+   if(key==='left-side'||key==='right-side')a.side=admitted('Side effects',()=>mountR5SideEffects(T,root,{includeSteam:true,validatedAssetSHA:sha}));
+   if(key==='right-side'||key==='narrow')a.cues=admitted('Original effects',()=>mountOriginalR5Cues({T,gltf,assetSHA256:sha,authorized:true}));
+   if(key==='narrow')a.corners=admitted('Narrow corner motion',()=>stageNarrowCorners(T,root,sha));
+   if(archiveWalls.has(key))a.archive=admitted('Archived gears',()=>bindLegacyGears(T,root,key,sha));
+   if(a.isGarage){
+    try{const lease=await prepareR10GarageMotion({T,gltf,root,wall:key,verifiedOwnerSHA:'5cf2a096dfb678b45715c0ad3816ef0f8dd879f2f92aa751aa9b299f56b96155',protectedIDs:['n5']});if(id!==gen||signal.aborted){lease?.dispose();return;}a.garage=lease;}
+    catch(e){console.warn('R10 archive garage motion held:',e);}
+    await optics.attach({root,wall:key,verifiedModelSHA:sha,signal});
+   }
+   if(key==='house')try{
+    const lease=await prepareR5HouseMotion({T,root,assetSHA256:sha,isCurrent:()=>id===gen&&!signal.aborted});
+    if(id!==gen||signal.aborted){lease?.dispose();return;}a.house=lease;
+   }catch(e){if(id===gen&&!signal.aborted)console.warn('House motion unavailable in this preview:',e);}
+   if(id===gen&&!signal.aborted)schedule();
+  },
+  draw(drawFrame){return active?.archive?active.archive.draw(elapsed,drawFrame):drawFrame();},
+  report(){return {elapsed,life:!!active,garage:!!active?.garage,glass:active?.glassStatus??null,sparks:!!active?.sparks,side:!!active?.side,cues:!!active?.cues,house:!!active?.house,archive:!!active?.archive,corners:!!active?.corners};},
+  release,
+ };
+}
+
