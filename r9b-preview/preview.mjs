@@ -2,9 +2,10 @@ import * as T from 'three';
 import {GLTFLoader} from '../v17/vendor/GLTFLoader.js';
 import {DRACOLoader} from '../v17/vendor/DRACOLoader.js';
 import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
-import {inspectPinnedGlb} from '../r9b-ar/r9b-binder.mjs';
-import {R9B_PIN} from '../r9b-ar/r9b-asset-pin.mjs';
+import {inspectPinnedGlb} from './inspect-r9c.mjs';
+import {R9C_PIN} from './r9c-asset-pin.mjs';
 import {createSignedMotion} from '../r5/signed-motion.mjs';
+import {createPreviewLegacy} from './legacy-preview.mjs';
 
 const el=x=>document.getElementById(x);
 const {start,status,wall,view:canvas,progress:bar,front,angle}=Object.fromEntries(
@@ -15,6 +16,7 @@ const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',x))].
 const rootURL=new URL('../',import.meta.url);
 let pkg,draco,re,scene,cam,env,current,epoch=0,busy=false,yaw=0,phi=0,distance=1,box,center=new T.Vector3();
 const motion=createSignedMotion({play:el('play-motion'),reset:el('reset-motion'),render});
+const legacy=createPreviewLegacy({T,render,getSignedSeconds:()=>motion.getElapsed(),signal});
 function resize(){
  if(!re)return;
  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(devicePixelRatio||1,1.25);
@@ -26,7 +28,7 @@ function render(){
  resize();const s=box.getSize(new T.Vector3());
  distance=(Math.max(s.y,s.x/cam.aspect)/2)/Math.tan(T.MathUtils.degToRad(17))*1.12+s.z*.45;
  cam.position.set(center.x+Math.sin(yaw)*Math.cos(phi)*distance,center.y+Math.sin(phi)*distance,center.z+Math.cos(yaw)*Math.cos(phi)*distance);
- cam.lookAt(center);re.render(scene,cam);
+ cam.lookAt(center);legacy.draw(()=>re.render(scene,cam));
 }
 function dispose(group){
  const sets=[new Set(),new Set(),new Set(),new Set()];
@@ -42,7 +44,7 @@ function webgl(){
  draco=new DRACOLoader().setDecoderPath(new URL('v17/vendor/draco/',rootURL).href).setWorkerLimit(2);
 }
 async function draw(k){
- const id=++epoch;motion.detach();if(current){current.removeFromParent();dispose(current);current=null;re.clear();}
+ const id=++epoch;legacy.release();motion.detach();if(current){current.removeFromParent();dispose(current);current=null;re.clear();}
  status.textContent='Opening '+wall.selectedOptions[0].textContent+'...';wall.disabled=front.disabled=angle.disabled=true;
  try{
   const def=pkg.byWall.get(k);check(def,'Wall unavailable.');
@@ -54,7 +56,8 @@ async function draw(k){
   if(id!==epoch||signal.aborted){dispose(g.scene);return;}
   if(g.scene.children.length!==1||g.scene.children[0].userData.wall!==k||g.animations.length!==def.clips.length){dispose(g.scene);throw Error('Wall identity mismatch.');}
   current=g.scene;scene.add(current);canvas.hidden=false;box=new T.Box3().setFromObject(current);box.getCenter(center);
-  yaw=phi=0;motion.attach(current,g.animations);render();
+  yaw=phi=0;motion.attach(current,g.animations);
+  await legacy.attach(g,k,R9C_PIN.sha256);if(id!==epoch||signal.aborted)return;render();
   status.textContent=wall.selectedOptions[0].textContent+' | camera off';front.disabled=angle.disabled=false;
  }finally{wall.disabled=false;}
 }
@@ -62,22 +65,22 @@ async function boot(){
  if(busy)return;
  busy=true;start.disabled=true;bar.hidden=false;bar.value=0;let loaded=0;
  try{
-  const r=await fetch(new URL(R9B_PIN.manifestPath,rootURL),{signal,redirect:'error',credentials:'same-origin',cache:'no-cache'});
+  const r=await fetch(new URL(R9C_PIN.manifestPath,rootURL),{signal,redirect:'error',credentials:'same-origin',cache:'no-cache'});
   check(r.ok,'Model manifest unavailable.');const manifest=await r.json();
-  check(manifest.bytes===R9B_PIN.bytes&&manifest.sha256===R9B_PIN.sha256&&manifest.parts?.length===3,'Model manifest did not match R9B.');
+  check(manifest.bytes===R9C_PIN.bytes&&manifest.sha256===R9C_PIN.sha256&&manifest.parts?.length===3,'Model manifest did not match R9C.');
   const blocks=[];
   for(const [i,row] of manifest.parts.entries()){
-   const p=R9B_PIN.parts[i];
+   const p=R9C_PIN.parts[i];
    check(row.name===p.name&&row.sha256===p.sha256&&row.bytes===p.bytes,'Unexpected model part.');
-   const partRes=await fetch(new URL(R9B_PIN.partsDirectory+row.name,rootURL),{signal,redirect:'error',credentials:'same-origin'});
+   const partRes=await fetch(new URL(R9C_PIN.partsDirectory+row.name,rootURL),{signal,redirect:'error',credentials:'same-origin'});
    check(partRes.ok&&partRes.body,'A model part did not load.');
-   const stream=partRes.body.pipeThrough(new TransformStream({transform(part,out){loaded+=part.byteLength;check(loaded<=R9B_PIN.bytes,'Model exceeded its expected size.');bar.value=Math.min(97,loaded/R9B_PIN.bytes*97);status.textContent='Loading R9B model: '+Math.round(loaded/1e6)+' / 167 MB';out.enqueue(part);}}));
+   const stream=partRes.body.pipeThrough(new TransformStream({transform(part,out){loaded+=part.byteLength;check(loaded<=R9C_PIN.bytes,'Model exceeded its expected size.');bar.value=Math.min(97,loaded/R9C_PIN.bytes*97);status.textContent='Loading R9C model: '+Math.round(loaded/1e6)+' / 155 MB';out.enqueue(part);}}));
    const part=await new Response(stream).blob();check(part.size===row.bytes&&await sha(await part.arrayBuffer())===row.sha256,'A model part did not verify.');blocks.push(part);
   }
-  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R9B model...';
-  check(blob.size===R9B_PIN.bytes&&await sha(await blob.arrayBuffer())===R9B_PIN.sha256,'R9B verification failed.');
+  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R9C model...';
+  check(blob.size===R9C_PIN.bytes&&await sha(await blob.arrayBuffer())===R9C_PIN.sha256,'R9C verification failed.');
   pkg=await inspectPinnedGlb(blob,signal);if(!re)webgl();await draw(wall.value);bar.value=100;bar.hidden=true;start.hidden=true;
- }catch(error){status.textContent='Could not open the R9B model. Retry the preview.';bar.hidden=true;start.disabled=false;start.textContent='Retry R9B preview';if(!signal.aborted)console.error(error);}
+ }catch(error){status.textContent='Could not open the R9C model. Retry the preview.';bar.hidden=true;start.disabled=false;start.textContent='Retry R9C preview';if(!signal.aborted)console.error(error);}
  finally{busy=false;}
 }
 start.addEventListener('click',()=>void boot());wall.addEventListener('change',()=>void draw(wall.value).catch(error=>{status.textContent='This wall could not open. Select another wall to keep reviewing.';console.error(error);}));
@@ -87,5 +90,5 @@ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;tracking={id:e.
 canvas.addEventListener('pointermove',e=>{if(tracking?.id!==e.pointerId)return;yaw+=(e.clientX-tracking.x)*.009;phi=Math.max(-.55,Math.min(.55,phi+(e.clientY-tracking.y)*.007));tracking={id:e.pointerId,x:e.clientX,y:e.clientY};render();});
 for(const s of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(s,e=>{if(tracking?.id===e.pointerId)tracking=null;});
 addEventListener('resize',render);
-addEventListener('pagehide',()=>{epoch++;life.abort();motion.destroy();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
+addEventListener('pagehide',()=>{epoch++;life.abort();legacy.release();motion.destroy();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
 addEventListener('pageshow',e=>{if(e.persisted&&signal.aborted)location.reload();});
