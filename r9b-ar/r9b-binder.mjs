@@ -216,7 +216,6 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
  }
  function show({kind='found',wallId,detail}){
   if(!ready||closed||!WALLS.includes(wallId))return Promise.resolve(false);
-  if(wallId==='garage-left'||wallId==='garage-right'){hide();return Promise.resolve(false);}
   if(kind==='lost'){hide({wallId});return Promise.resolve(false);}
   const pose=poseFor(detail);if(!pose){hide({wallId});return Promise.resolve(false);}
   if(kind==='updated'&&wanted?.wall!==wallId)return Promise.resolve(false);

@@ -28,7 +28,7 @@ async function prepare(){
   binder=createR5RenderBinder({overlayCanvas:overlay,assets,registrations,onProgress({loaded,total,stage}){
     const frac=loaded/total;
     progress.value=stage==='ready'?100:Math.min(99,Math.floor(frac*98));
-    caption.textContent=stage==='ready'?'Model ready. Five wall overlays are available in this preview.':stage==='verifying'?'Verifying wall files.':`Loading walls · ${(loaded/1e6).toFixed(1)} of ${(total/1e6).toFixed(1)} MB`;
+    caption.textContent=stage==='ready'?'Model ready. All seven wall overlays are available for review.':stage==='verifying'?'Verifying wall files.':`Loading walls · ${(loaded/1e6).toFixed(1)} of ${(total/1e6).toFixed(1)} MB`;
    },onError(){if(phase==='running')set('That wall could not be shown. Point away and try the test print again.');}});
   await binder.load({signal});
   signal.throwIfAborted();
@@ -48,10 +48,6 @@ async function prepare(){
      if(['paused','closed','failed'].includes(phase)){choices.reset();binder.hide();}
      if(phase==='closed'||phase==='failed')startup.hidden=false;
     },onTarget:o=>{
-     if(o.wallId==='garage-left'||o.wallId==='garage-right'){
-      if(o.kind==='lost')return;
-      choices.reset();binder.hide();set('Garage overlays are not available in this preview. Try a different wall.');return;
-     }
      choices.accept(o);
     },manualTargetStatus:true});
   ui.setReady(true);
