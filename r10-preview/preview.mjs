@@ -26,8 +26,13 @@ try {
   }
 
   await import(engineURL.href);
+  const versionLabel = typeof release.displayName === 'string' && /^R[0-9]+$/.test(release.displayName)
+    ? release.displayName
+    : '';
+  if (versionLabel) document.title = `${document.title} | ${versionLabel}`;
   if (/^Initial download: [0-9.]+ MB\.$/.test(status.textContent.trim())) {
-    status.textContent = `Initial download: ${(release.model.bytes / 1e6).toFixed(1)} MB.`;
+    const prefix = versionLabel ? `${versionLabel} · ` : '';
+    status.textContent = `${prefix}Initial download: ${(release.model.bytes / 1e6).toFixed(1)} MB.`;
   }
   start.disabled = startWasDisabled;
 } catch (error) {

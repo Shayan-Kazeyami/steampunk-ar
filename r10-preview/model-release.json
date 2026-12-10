@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "r10-r9c-v5-major",
+  "revision": "r11",
   "engine": "./models/r9c-v5-major/r10-preview/preview.mjs?v=r9c-v5-major",
   "model": {
     "name": "steampunk-v5-geometry.glb",
@@ -22,11 +22,14 @@
     "sha256": "1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144",
     "asset": "./models/r9c-v5-major/r10-ar/quality/shared-garage-clock.glb"
   },
-  "specifications": "./models/r9c-v5-major/latest-glb-specs.json",
+  "specifications": "./r11-glb-specs.json",
   "reviewPayload": {
     "scope": "public camera-off model and runtime",
     "bytes": 40252547,
     "files": 95,
     "aggregateSha256": "923314414bb59236cc7440efc02cf83b8c6564ded89cb0ebce2d48baa2b2cdc8"
-  }
+  },
+  "displayName": "R11",
+  "description": "R11 camera-off preview with restored wall motion and effects, external V5 animation, and local-time Garage clocks.",
+  "status": "camera-off review"
 }

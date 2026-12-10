@@ -1,0 +1,72 @@
+{
+  "release": {
+    "id": "r11",
+    "displayName": "R11",
+    "description": "R11 camera-off preview with restored wall motion and effects, external V5 animation, and local-time Garage clocks.",
+    "status": "camera-off review"
+  },
+  "base": {
+    "file": "steampunk-v5-geometry.glb",
+    "bytes": 37094636,
+    "sha256": "e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389",
+    "servingManifest": "r10-ar/assets/manifest.json",
+    "gltf": "2.0",
+    "nodes": 8469,
+    "materials": 49,
+    "textures": 101,
+    "images": 75,
+    "meshes": 601,
+    "meshPrimitives": 635,
+    "storedMeshTriangles": 1073052,
+    "animations": 0,
+    "extensionsUsed": [
+      "KHR_draco_mesh_compression",
+      "KHR_materials_clearcoat",
+      "KHR_materials_transmission",
+      "KHR_materials_emissive_strength",
+      "KHR_materials_specular",
+      "KHR_materials_ior",
+      "EXT_texture_webp",
+      "KHR_materials_sheen",
+      "KHR_texture_transform",
+      "EXT_mesh_gpu_instancing"
+    ],
+    "activeSceneGlbMeshTrianglesWithPlacements": 4064109,
+    "declaredInstancePlacements": 2976,
+    "walls": 7
+  },
+  "clock": {
+    "file": "Shared Garage Clock.glb",
+    "bytes": 206884,
+    "sha256": "1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144",
+    "gltf": "2.0",
+    "nodes": 2,
+    "materials": 2,
+    "textures": 2,
+    "images": 2,
+    "meshes": 2,
+    "meshPrimitives": 2,
+    "storedMeshTriangles": 2826,
+    "animations": 0,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "activeSceneGlbMeshTrianglesWithPlacements": 2826,
+    "declaredInstancePlacements": 0
+  },
+  "externalMotion": {
+    "sourceSHA256": "16438d9f71aec483fedb90bf8401c3fe36443117b61b075b268969d6e9549101",
+    "channels": 19,
+    "clips": 17,
+    "tracks": 26,
+    "manifest": "r10-ar/assets/v5-motion.json",
+    "manifestBytes": 11016,
+    "manifestSHA256": "d144bfbfe419801415fa9db188cf79c4950f7593b45e34e989c7ca98dd9e5937",
+    "binary": "r10-ar/assets/v5-motion.bin",
+    "binaryBytes": 80556,
+    "binarySHA256": "c323169198c499bbe4b39f4d628f2acdf71cc6d4ec09410e9dfe8419f18f3271"
+  },
+  "combinedGLBBytes": 37301520,
+  "combinedGLBAndMotionBytes": 37393092,
+  "scope": "Stored mesh triangle totals count decoded primitives once per mesh slot. Placement totals come from scene-reachable nodes and instancing before runtime visibility and clock substitution. The separate runtime mounts the external clips and effects."
+}
