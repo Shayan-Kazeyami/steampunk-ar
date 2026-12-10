@@ -52,6 +52,7 @@ export function createSignedMotion({play,reset,render}){
    active={root,mixer,actions};mixer.update(0);refresh();schedule();
   },
   detach,
+  getElapsed(){return active?.mixer.time??0;},
   destroy(){
    detach();play.removeEventListener('click',toggle);reset.removeEventListener('click',restart);
    document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',preference);

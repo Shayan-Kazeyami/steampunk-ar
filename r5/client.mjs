@@ -3,6 +3,7 @@ import {GLTFLoader} from '../v17/vendor/GLTFLoader.js';
 import {DRACOLoader} from '../v17/vendor/DRACOLoader.js';
 import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
 import {inspectPinnedGlb,R5} from './model.mjs';
+import {stageNarrowCorners} from "./narrow-corners.mjs";
 import {prepareR5HouseMotion} from "./house-r5-motion.mjs";
 import {createSignedMotion} from './signed-motion.mjs';
 import {mountR5SignedOptics} from './glass/optics.mjs';
@@ -16,7 +17,7 @@ const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',x))].
 const model=new URL('./assets/',import.meta.url);
 let pkg,draco,re,scene,cam,env,current,ag=0,busy=false,yaw=0,phi=0,distance=1,center=new T.Vector3();
 const motion=createSignedMotion({play:el('play-motion'),reset:el('reset-motion'),render});
-let sideFx=null,sparks=null,optics=null,houseMotion=null,fxRaf=0,fxEpoch,dead=false;
+let sideFx=null,sparks=null,optics=null,houseMotion=null,narrowCorners=null,fxRaf=0,fxEpoch,dead=false;
 let housePaused=false,houseTime=0,houseLast=null;
 const reduceFx=matchMedia('(prefers-reduced-motion: reduce)');
 function stopFx(){
@@ -39,7 +40,7 @@ function refreshFx(){
  fxRaf=requestAnimationFrame(step);
 }
 function clearFx(){
- stopFx();sideFx?.dispose();sparks?.dispose();optics?.dispose();houseMotion?.dispose();sideFx=sparks=optics=houseMotion=null;housePaused=false;houseTime=0;
+ stopFx();sideFx?.dispose();sparks?.dispose();optics?.dispose();houseMotion?.dispose();narrowCorners?.dispose();sideFx=sparks=optics=houseMotion=narrowCorners=null;housePaused=false;houseTime=0;
 }
 reduceFx.addEventListener('change',refreshFx);
 el('play-motion').addEventListener('click',()=>{
@@ -59,7 +60,7 @@ function resize(){
  if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr)||cam.aspect!==w/h){re.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 }
 function render(){
- if(!current)return;resize();cam.position.set(center.x+Math.sin(yaw)*Math.cos(phi)*distance,center.y+Math.sin(phi)*distance,center.z+Math.cos(yaw)*Math.cos(phi)*distance);cam.lookAt(center);re.render(scene,cam);
+ if(!current)return;narrowCorners?.sample(motion.getElapsed());resize();cam.position.set(center.x+Math.sin(yaw)*Math.cos(phi)*distance,center.y+Math.sin(phi)*distance,center.z+Math.cos(yaw)*Math.cos(phi)*distance);cam.lookAt(center);re.render(scene,cam);
 }
 function dispose(group){
  const sets=[new Set(),new Set(),new Set(),new Set()];
@@ -75,7 +76,7 @@ function webgl(){
 }
 async function draw(k){
  const id=++ag;clearFx();motion.detach();if(current){current.removeFromParent();dispose(current);current=null;re.clear();}
- status.textContent='Opening '+wall.selectedOptions[0].textContent+'…';wall.disabled=true;
+ status.textContent='Opening '+wall.selectedOptions[0].textContent+'â€¦';wall.disabled=true;
  try{
   const def=pkg.byWall.get(k);check(def,'Wall unavailable.');
   const j=pkg.json, only={...j,scene:0,scenes:[{nodes:[def.id]}],animations:def.clips};
@@ -89,6 +90,7 @@ async function draw(k){
   const b=new T.Box3().setFromObject(current),s=b.getSize(new T.Vector3());b.getCenter(center);
   distance=(Math.max(s.y,s.x/cam.aspect)/2)/Math.tan(T.MathUtils.degToRad(17))*1.12+s.z*.45;
   const root=g.scene.children[0];
+  if(k==='narrow')try{narrowCorners=stageNarrowCorners(T,root,R5.sha);}catch(error){console.warn('Narrow corner motion admission failed',error);}
   if(k==='house')try{
    const h=await prepareR5HouseMotion({T,root,assetSHA256:R5.sha,isCurrent:()=>id===ag&&!signal.aborted});
    if(id!==ag||signal.aborted){h?.dispose();return;}houseMotion=h;
@@ -102,7 +104,7 @@ async function draw(k){
   if(id!==ag||signal.aborted)return;
   yaw=phi=0;motion.attach(current,g.animations);
   if(houseMotion){el('play-motion').disabled=false;el('reset-motion').disabled=false;el('play-motion').textContent=reduceFx.matches?'Play motion':'Pause motion';}
-  refreshFx();status.textContent=wall.selectedOptions[0].textContent+' · camera off';front.disabled=angle.disabled=false;
+  refreshFx();status.textContent=wall.selectedOptions[0].textContent+' Â· camera off';front.disabled=angle.disabled=false;
  }finally{wall.disabled=false;}
 }
 async function boot(){
@@ -117,7 +119,7 @@ async function boot(){
    const stream=r.body.pipeThrough(new TransformStream({transform(part,out){loaded+=part.byteLength;check(loaded<=R5.bytes,'Model exceeded its expected size.');bar.value=Math.min(97,loaded/R5.bytes*97);status.textContent='Loading R5 model: '+Math.round(loaded/1e6)+' / 167 MB';out.enqueue(part);}}));
    const part=await new Response(stream).blob();check(part.size===row.bytes&&await sha(await part.arrayBuffer())===row.sha256,'A model part did not verify.');blocks.push(part);
   }
-  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R5 model…';
+  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R5 modelâ€¦';
   check(blob.size===R5.bytes&&await sha(await blob.arrayBuffer())===R5.sha,'R5 verification failed.');
   pkg=await inspectPinnedGlb(blob,signal);webgl();bar.value=100;bar.hidden=true;await draw(wall.value);
   start.hidden=true;
