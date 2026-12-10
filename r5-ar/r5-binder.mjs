@@ -1,5 +1,6 @@
 // Local-only AR renderer for a byte-pinned self-contained R5 asset.
 // Inactive walls stay encoded. GLTFLoader is admitted exactly one root per parse.
+import {mountR5SideEffects} from "../r5/side-fx/r5-side-effects.mjs";
 const WALLS=Object.freeze(['garage-right','garage-left','narrow','house','left-side','right-side','driveway']);
 const EXPECTED_ROOT=Object.freeze({'garage-right':'n470','garage-left':'n3960',narrow:'n4190',house:'n5118','left-side':'n11194','right-side':'n16905',driveway:'n18656'});
 export const R5=Object.freeze({path:'Steampunk-V18-R5-Embedded-Materials.glb',bytes:167104264,sha:'0f96d9f0986cfd4c6c5bc6113f18423a5bf362747015dcad08310de9de34b52c'});
@@ -73,8 +74,9 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
  let T,GL,renderer,draco,pmrem,environment,scene,camera,pkg;
  let pending,ready=false,closed=false,wanted,active,token=0,xrCanvas,lastViewport,viewReady=false,lastTime=null,frames=0,mounts=0,totalRead=0,decodedClips=[];
  let queue=Promise.resolve();const shutdown=new AbortController();
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  const state=()=>Object.freeze({ready,closed,encodedBytes:pkg?.blob.size??0,wallCount:pkg?.byWall.size??0,activeWall:active?.wall??null,decodedWallCount:active?1:0,
-   activeClips:active?.clipRules??[],renderedFrames:frames,draws:renderer?.info.render.calls??0,decodedBufferBytes:totalRead,everMounted:mounts,allClips:decodedClips});
+   activeClips:active?.clipRules??[],animationSeconds:active?.mixer.time??0,activeEffects:active?.effects?.report().cues??[],renderedFrames:frames,draws:renderer?.info.render.calls??0,decodedBufferBytes:totalRead,everMounted:mounts,allClips:decodedClips});
  async function load({signal}={}){
   if(pending)return pending;
   const sig=signal?AbortSignal.any([signal,shutdown.signal]):shutdown.signal;
@@ -133,7 +135,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   for(const i of images)i.close();
  }
  function drop(){
-  if(active){active.mixer.stopAllAction();active.mixer.uncacheRoot(active.gltf.scene);active.anchor.removeFromParent();liquidate(active.gltf.scene);}
+  if(active){active.effects?.dispose();active.mixer.stopAllAction();active.mixer.uncacheRoot(active.gltf.scene);active.anchor.removeFromParent();liquidate(active.gltf.scene);}
   active=null;lastTime=null;
  }
  function render(){
@@ -157,7 +159,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   const package0=pkg, def=package0.byWall.get(wall);
   const {json,blob,start}=package0;
   const selected={...json,scene:0,scenes:[{nodes:[def.id]}],animations:def.clips};
-  let gltf,anchor;
+  let gltf,anchor,effects=null;
   try{
    const manager=new T.LoadingManager();
    manager.setURLModifier(u=>{
@@ -179,7 +181,8 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
    if(closed||id!==token){liquidate(gltf.scene);return false;}
    const root=gltf.scene.children[0];
    fail(gltf.scene.children.length===1&&root?.userData?.wall===wall&&gltf.animations.length===def.clips.length,'Incorrect decoded wall or motions.');
-   root.updateWorldMatrix(true,false);
+   root.updateWorldMatrix(true,true);
+   if(wall==="left-side"||wall==="right-side")try{effects=mountR5SideEffects(T,root,{includeSteam:true});}catch(e){console.warn("R5 side effect admission failed",e);}
    const placement=new T.Group();placement.matrix.fromArray(registrations[wall].targetToModel).multiply(root.matrixWorld.clone().invert());placement.matrixAutoUpdate=false;
    placement.add(gltf.scene);anchor=new T.Group();anchor.add(placement);scene.add(anchor);
    const mixer=new T.AnimationMixer(gltf.scene),clipRules=[];
@@ -188,9 +191,9 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
     const action=mixer.clipAction(clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
     action.clampWhenFinished=!repeat;action.play();clipRules.push({name:clip.name,repeat});
    }
-   active={wall,anchor,gltf,mixer,clipRules};decodedClips=clipRules;mounts++;applyPose(wanted.pose);render();return true;
+   active={wall,anchor,gltf,mixer,clipRules,effects};decodedClips=clipRules;mounts++;applyPose(wanted.pose);render();return true;
   }catch(e){
-   if(anchor)anchor.removeFromParent();if(gltf)liquidate(gltf.scene);if(id===token&&!closed){wanted=null;render();onError(e);}return false;
+   effects?.dispose();if(anchor)anchor.removeFromParent();if(gltf)liquidate(gltf.scene);if(id===token&&!closed){wanted=null;render();onError(e);}return false;
   }
  }
  function show({kind='found',wallId,detail}){
@@ -225,8 +228,11 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
  function drawFrame(now=performance.now()){
   if(active&&viewReady){
    const dt=lastTime===null?0:Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;
-   if(!document.hidden)active.mixer.update(dt);
-  }else lastTime=null;
+   if(!document.hidden&&!reduced.matches){
+    active.mixer.update(dt);
+    active.effects?.update(active.mixer.time,true);
+   }else{active.effects?.stop();lastTime=null;}
+  }else{lastTime=null;active?.effects?.stop();}
   render();
  }
  const pipelineModules=[{name:'steampunk-r5-overlay-render',onStart:updateProjection,onCanvasSizeChange:updateProjection,onVideoSizeChange:updateProjection,
