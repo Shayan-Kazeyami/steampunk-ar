@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b22"><title>Steampunk AR | V18 R7 Staged Edits</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./r5/client.css"><script type="importmap">{"imports":{"three":"./v17/vendor/three.module.min.js"}}</script><link rel="stylesheet" href="./r7/review/review.css"></head>
+<body><main>
+<header><div class="kicker">REVIEW ONLY / V18 R7</div><h1>Review staged edits</h1><p>Compare against live R7 without changing the client AR page.</p></header>
+<section class="panel" aria-label="R7 model preview">
+<div class="nav">
+<button id="start" type="button">Load staged 3D review</button><label for="wall">Wall</label><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select><button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="play-motion" type="button" disabled>Play motion</button><button id="reset-motion" type="button" disabled>Reset motion</button>
+<button id="side-view" disabled>Side</button><button id="top-view" disabled>Top</button><button id="archive-motion" type="button" aria-pressed="false" disabled>Archived gear review</button>
+</div>
+<p class="review-pose">View: <strong id="active-view">Front</strong></p><p id="status" role="status">Camera off. One-time model download: 161 MB.</p>
+<progress id="progress" max="100" value="0" hidden aria-label="R7 download progress"></progress>
+<canvas id="view" hidden aria-label="Interactive preview of the selected wall"></canvas>
+</section>
+<section class="panel review" aria-label="Staged edit choices">
+<div class="review-heading"><div><h2>Stock or staged</h2><p id="review-state" role="status">Load the model to see this wall’s staged edits.</p></div><div class="nav"><button id="stock-all" disabled>Stock R7</button><button id="staged-all" disabled>Show staged</button></div></div>
+<div id="review-items"></div><div id="review-links" aria-label="Separate evidence"></div>
+<div class="review-motion"><h3>Motion comparison</h3><label for="motion-variant">Motion</label> <select id="motion-variant" disabled><option value="signed">Signed R7 playback</option></select> <label for="motion-seconds">Time (s)</label> <input type="number" id="motion-seconds" min="0" max="10800" step="0.1" value="2" disabled> <button type="button" id="sample-motion" disabled>Sample pose</button><p id="motion-hint">Only one motion source runs at a time.</p></div></section>
+<section class="panel review"><h2>What’s separate</h2><ul>
+<li>The R6-B switch shows alternate positions on R7. It is not a second full GLB and may show overlaps.</li>
+<li>Exterior holdout is an optical review, not phone sign-off. The client camera is unchanged.</li>
+<li>R7 already includes the checked Garage Left brace UVs, Garage Right shared-bronze UVs, and 21,968 GPU-instanced placements on five walls. No new compatible instancing toggle is staged.</li>
+<li>The experimental clock, older House batching and the GL Wheel 09 reset lease are not part of the combined review.</li></ul></section>
+<footer><a href="./r7-preview.html">Live R7 3D baseline</a> · <a href="./r7-ar/">Client AR</a></footer></main><script type="module" src="./r7/review-client.mjs"></script></body></html>
