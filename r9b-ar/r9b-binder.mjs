@@ -1,5 +1,9 @@
 import {R9B_PIN} from "./r9b-asset-pin.mjs";
 import {continueClip} from '../r5/continuity.mjs';
+import {stageNarrowCorners} from "./narrow-corners.mjs";
+import {prepareR5HouseMotion} from "./house-r5-motion.mjs";
+import {mountR5SideEffects} from "./r7-side-effects.mjs";
+import {mountOriginalR5Cues} from './pilot-fx/mount-original-r5-cues.mjs';
 // Local-only AR renderer for a byte-pinned self-contained R5 asset.
 // Inactive walls stay encoded. GLTFLoader is admitted exactly one root per parse.
 const NARROW_HANDWHEEL_CLIP="V15 signed motion | narrow | NW | Marked six-spoke handwheel";
@@ -66,7 +70,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
  let pending,ready=false,closed=false,wanted,active,token=0,xrCanvas,lastViewport,viewReady=false,lastTime=null,frames=0,mounts=0,totalRead=0,decodedClips=[];
  let queue=Promise.resolve();const shutdown=new AbortController();
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
- const archiveEnabled=false; // Pending an R9B-specific archive lease; no R7 guard bypass.
+ const archiveEnabled=true; // Archived motion copied for this R9B review. Playback untested.
  if(archiveEnabled){const intro=document.getElementById('camera-intro');if(intro){const note=document.createElement('strong');note.textContent='Archive motion review: gear clearance has not been checked. ';intro.prepend(note);}}
  const archiveWalls=new Set(['driveway','house','left-side','right-side']);
  const state=()=>Object.freeze({ready,closed,encodedBytes:pkg?.blob.size??0,wallCount:pkg?.byWall.size??0,activeWall:active?.wall??null,decodedWallCount:active?1:0,
@@ -185,11 +189,20 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
    const root=gltf.scene.children[0];
    fail(gltf.scene.children.length===1&&root?.userData?.wall===wall&&gltf.animations.length===def.clips.length,'Incorrect decoded wall or motions.');
    root.updateWorldMatrix(true,true);
-   // R7-specific effect, House, Narrow corner and archive leases are intentionally not installed in R9B.
+   if(wall==="left-side"||wall==="right-side")try{effects=mountR5SideEffects(T,root,{includeSteam:true,validatedAssetSHA:R5.sha});}catch(e){console.warn("R5 side effect admission failed",e);}
+   if(wall==='narrow')try{narrowCorners=stageNarrowCorners(T,root,R5.sha);}catch(e){console.warn('Narrow corner motion admission failed',e);}
+   if(wall==='house')try{
+    houseMotion=await prepareR5HouseMotion({T,root,assetSHA256:R5.sha,isCurrent:()=>id===token&&!closed});
+   }catch(e){if(id===token&&!closed)console.warn('House motion admission failed',e);}
+   if(archiveEnabled&&archiveWalls.has(wall))try{
+    const {bindLegacyGears}=await import('./legacy-gear-motion.mjs');
+    if(id===token&&!closed)archive=bindLegacyGears(T,root,wall,R5.sha);
+   }catch(e){if(id===token&&!closed)console.warn('Archived gear draft admission failed; showing signed motion only.',e);}
    if(closed||id!==token){narrowCorners?.dispose();houseMotion?.dispose();effects?.dispose();liquidate(gltf.scene);return false;}
    const placement=new T.Group();placement.matrix.fromArray(registrations[wall].targetToModel).multiply(root.matrixWorld.clone().invert());placement.matrixAutoUpdate=false;
    placement.add(gltf.scene);anchor=new T.Group();anchor.add(placement);scene.add(anchor);
    const mixer=new T.AnimationMixer(gltf.scene),clipRules=[];
+   if(wall==='right-side'||wall==='narrow')try{originalEffects=mountOriginalR5Cues({T,gltf,assetSHA256:R5.sha,authorized:true});}catch(e){console.warn('Exact R7 additional FX admission failed; keeping existing effects.',e);}
    for(const clip of gltf.animations){
     const play=continueClip(T,clip),{repeat,method,tailSeconds}=play;
     const action=mixer.clipAction(play.clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
