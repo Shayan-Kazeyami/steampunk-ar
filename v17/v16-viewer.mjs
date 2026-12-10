@@ -3360,8 +3360,7 @@ const v17Border=(()=>{
     !state.result?.cameraOff||map?.variant!=='compact'||pending?.pair===pair||active?.pair===pair)return;
   if(wallId==='garage-left'&&!['on','held'].includes(state.glStructuralFinish?.phase))return;
   if(wallId==='garage-left'&&state.glStructuralFinish.phase!=='on'){stopped=pair;state.v17BorderMaterials={phase:'held',wallId,reason:'Existing structural finish is not active'};return;}
-  // Garage Right already has its signed dark and bronze faces, so this layer does not claim them.
-  if(wallId==='garage-right'){stopped=pair;state.v17BorderMaterials={phase:'preserved',wallId,mode:'current exact authored finishes'};return;}
+  if(wallId==='garage-right'&&(state.grScreenshotMaterials?.phase!=='on'||state.grMarkedBronze?.phase!=='on'))return;
   if(wallId==='narrow'){
    if(!['on','held','blocked'].includes(state.narrowCenterBorder?.phase)||!['active','held','blocked'].includes(state.narrowPrintBorder?.phase))return;
    stopped=pair;
@@ -3377,11 +3376,10 @@ const v17Border=(()=>{
   void(async()=>{
    let next=null;
    try{
-    const {mountV17BorderMaterials}=await import('./v17-border-materials/v17-border-materials.mjs');
+    const {mountApprovedBorders}=await import('./v17-border-materials/approved-narrow/mount-approved.mjs?v=approved-1210');
     if(!still())return;
-    next=await mountV17BorderMaterials({T,assembly:pair,manifest,map,wallId,
-     sharedTileParent:new URL('./',import.meta.url).href,reviewOnly:true,cameraOff:true,
-     allowSharedTrials:true,signal:controller.signal,still,redraw:()=>{dirty=true;}});
+    next=await mountApprovedBorders({T,assembly:pair,manifest,map,wallId,
+     assetRoot:new URL('./',import.meta.url).href,signal,still,redraw:()=>{dirty=true;}});
     if(!still())return;
     active={pair,lease:next};next=null;
     state.v17BorderMaterials={phase:'on',...active.lease.report()};
@@ -3759,7 +3757,11 @@ function restoreGLUpperRightPlateReturn(pair){
  outside.material=authored.material;
  return true;
 }
+let dwSignLease=null;
+function releaseDwSign(){dwSignLease?.dispose();dwSignLease=null;state.drivewaySignR2=null;}
+window.addEventListener('pagehide',releaseDwSign,{capture:true});
 async function selectWall(wall){
+ releaseDwSign();
  releaseDwRed();
  v17Border.release();
  releaseGLUpperGap();releaseGRUpperSupports();
@@ -3783,7 +3785,7 @@ async function selectWall(wall){
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    const attempt=new AbortController();loadAttempt=attempt;
-   let pair=null,grController=null,eightyTwo=null,markController=null,markReceipt=null,dwController=null,narrowController=null,centerController=null,rimController=null,darkController=null,clipInsetController=null,stageKey='geometry',lastProgress=0;
+   let pair=null,signController=null,grController=null,eightyTwo=null,markController=null,markReceipt=null,dwController=null,narrowController=null,centerController=null,rimController=null,darkController=null,clipInsetController=null,stageKey='geometry',lastProgress=0;
    const latest=()=>start===generation&&!attempt.signal.aborted&&!navigating;
    const dwFinishPreflight=id==='driveway'&&map?.variant==='compact'&&!wantStock&&dwTubeWanted?loadDwTubeFinish(attempt.signal).then(m=>({m}),err=>({err})):null;
    const assertLatest=()=>{if(!latest())throw new DOMException('Superseded preview','AbortError');};
@@ -3851,6 +3853,21 @@ async function selectWall(wall){
      stage('driveway-cues','Checking Driveway cues','Geometry is ready. Checking the signed one-shot motion.');
      dwController=await run('Driveway cue check',materialBudgetMs,()=>prepareDriveway(pair,id,assertLatest));
      assertLatest();
+     if(map.variant==='compact'&&!wantStock&&new URLSearchParams(location.search).get('dwSignR2')!=='stock'){
+      try {
+       signController=await run('Driveway sign relief R2',16000,async()=>{
+        const {mountDrivewayOwnerSignR2}=await import('./driveway-v16/driveway-owner-sign-r2.mjs');
+        assertLatest();
+        return mountDrivewayOwnerSignR2({T,GLTFLoader,assembly:pair,manifest,map,wallId:id,
+         mode:'camera-off-preview',isCurrent:latest,signal:attempt.signal});
+       });
+       assertLatest();
+      }catch(e){
+       signController?.dispose();signController=null;
+       assertLatest();
+       state.log('driveway-sign-r2-held',String(e?.message||e));
+      }
+     }
     }
     if(id==='narrow'){
      stage('narrow-cues','Checking Narrow cues','Geometry is ready. Checking the signed narrow motion.');
@@ -3906,12 +3923,17 @@ async function selectWall(wall){
     if(id==='narrow')state.narrowPrintBorder=rimController?{phase:'active',...rimController.report()}:{phase:'held'};
     dw=dwController;grGear=grController;gr82Controller=eightyTwo;gr82Active=Boolean(eightyTwo);
     grMarkedBronze=markController;grMarkedReport=markReceipt;
+    dwSignLease=signController;
     current=pair;scene.add(pair.anchor);draftMount(pair,id);materialControlsFor(id);view('front');lock(false);
     $('#wall-metrics').textContent=fmt.format(stats.placements)+' placements · '+fmt.format(stats.approvedOriginals)+' approved originals · '+fmt.format(stats.unverifiedOriginalsDemoOnly)+' unverified originals';
     state.result={...pair.stats,cameraOff:true,variant:map.variant,wall:id,approvedOriginals:stats.approvedOriginals,
       demoOnlyUnverifiedOriginals:stats.unverifiedOriginalsDemoOnly,crossesOmitted:stats.omittedCrosses,
-      expectedTriangles:stats.triangles,clips:pair.motion.clipIds,bounds:size.toArray(),bankBytes:map.bytesByWall[id],
+      expectedTriangles:stats.triangles+(signController?.delta??0),clips:pair.motion.clipIds,bounds:size.toArray(),bankBytes:map.bytesByWall[id]+(signController?.assetBytes??0),
       decodedInMs:Math.round(performance.now()-startAt)};
+    if(id==='driveway'){
+     const {dispose,...proof}=signController??{};
+     state.drivewaySignR2=signController?{phase:'active',...proof}:{phase:'stock'};
+    }
     state.loadStage={wall:id,key:'ready',stockReview:wantStock&&id==='garage-right'};
     let tubePhase='stock';
     if(dwFinishPreflight){
@@ -3949,7 +3971,7 @@ async function selectWall(wall){
      attempt.abort(e);
      if(current===pair&&ownSideFxWall()){releaseLeftFit(true);releaseNWReview(true);releaseSideFx(true);}
      if(pair&&current!==pair){
-      for(const x of [clipInsetController,darkController,rimController,centerController,narrowController,dwController,markController,eightyTwo,grController,pair])try{disposeLease(x);}catch(err){state.log('attempt-cleanup-error',String(err));}
+      for(const x of [clipInsetController,darkController,rimController,centerController,narrowController,dwController,signController,markController,eightyTwo,grController,pair])try{disposeLease(x);}catch(err){state.log('attempt-cleanup-error',String(err));}
      }
      if(start!==generation||navigating)continue;
      const msg=String(e.message||e);
