@@ -2,6 +2,10 @@
 
 The first private snapshot is preserved at commit 52461d05. Work in progress goes to the dedicated work/r9c-v5-runtime branch in Shayan-Kazeyami/steampunk-ar. Verified major releases go to private main in Kazeyami-Innovations/jz-lights-show. This ledger tracks changes after the first snapshot.
 
+## R12 working checkpoint
+
+House and Driveway rear depth coverage is enabled in this camera-off snapshot. The expanded Garage depth remains an optional diagnostic while the Garage Left front artwork is checked. Registered AR, physical phone tests, and installed-print alignment remain separate release checks.
+
 | Area | Status | Remaining work |
 | --- | --- | --- |
 | Seven-wall motion and effects | In progress | Compare the shipped runtime against the original wall-by-wall. Record each missing, recovered or held gear, clock, valve, lamp and steam cue. Verify the recovered cues on the wall and in the private tracked runtime. |

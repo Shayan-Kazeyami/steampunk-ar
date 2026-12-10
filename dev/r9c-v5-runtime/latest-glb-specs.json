@@ -1,4 +1,5 @@
 {
+  "release": "R12 working",
   "base": {
     "file": "steampunk-v5-geometry.glb",
     "bytes": 37094636,
@@ -36,8 +37,8 @@
     "gltf": "2.0",
     "nodes": 2,
     "materials": 2,
-    "textures": 2,
-    "images": 2,
+    "textures": 3,
+    "images": 3,
     "meshes": 2,
     "meshPrimitives": 2,
     "storedMeshTriangles": 2826,

@@ -1,6 +1,6 @@
 import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
 import {makeLampFlicker,mountFixtureBloom} from '../r10-ar/quality/r10-lamp-flicker-bloom.mjs';
-import {opticalTrialEnabled} from '../r10-ar/quality/optical-trials.mjs';
+import {registeredLampBloom} from '../r10-ar/quality/optical-trials.mjs';
 export const EXACT_FX_SHA="535e2674a98b2b3ee5074b37385740062606113e4d47a158905df6df1ad8405c";
 const STEAM=[{"id":"T1","owner":"n5107","position":[-0.22740182605512024,-0.1443984673404272,0.1308530139371855],"direction":[-0.22,0.77,0.72],"timeShift":3.18,"old":{"translation":[-0.2665252685546875,-0.17364399135112762,0.11336787790060043],"rotation":[-0.5000001192092896,0.4999999403953552,-0.5000001192092896,0.4999998211860657],"scale":[0.829562246799469,0.829562246799469,0.8295625448226929]},"current":{"translation":[-0.2665252685546875,-0.17364399135112762,0.07643492519855499],"rotation":[-0.5000001192092896,0.4999999403953552,-0.5000001192092896,0.4999998211860657],"scale":[0.829562246799469,0.829562246799469,0.8295625448226929]},"index":6701},{"id":"T2","owner":"n5108","position":[-0.38146766530216947,0.12287547423131844,0.14773739871780975],"direction":[0.21,0.77,0.72],"timeShift":3.71,"old":{"translation":[-0.3814678192138672,0.08375204354524612,0.1133677139878273],"rotation":[0,0.7071065902709961,-0.7071069478988647,5.882022424685829e-09],"scale":[0.8295624852180481,0.8295621871948242,0.8295621871948242]},"current":{"translation":[-0.3814678192138672,0.08375205099582672,0.07643476128578186],"rotation":[0,0.7071065902709961,-0.7071070075035095,5.8820233128642485e-09],"scale":[0.8295624256134033,0.8295621275901794,0.8295621275901794]},"index":6703}];
 function makeArchiveSteam(THREE,anchor,e){
@@ -90,7 +90,7 @@ export function mountR10HistoricalHouseDrivewayFX({
    lamps.push({id:'n18838/i'+i,bulb,m,local:null,gain:1});
   }
  }
- const usingBloom=lamps.length>0&&opticalTrialEnabled('lampBloom',cameraOff);
+ const usingBloom=lamps.length>0&&(cameraOff||registeredLampBloom);
  const flickers=usingBloom?lamps.map(({id})=>makeLampFlicker(wall,id)):null;
  const bloom=usingBloom?mountFixtureBloom(T,root,lamps.map(({bulb,m})=>({mesh:bulb,material:m}))):null;
  claimedRoots.add(root);

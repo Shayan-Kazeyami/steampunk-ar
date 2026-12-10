@@ -171,6 +171,9 @@ export async function mountR10GarageHoldout({T, gltf, wall, verifiedAssetSHA,
   }
   return Object.freeze({
     state: 'active', exteriorTriangles: plan.exteriorTriangles,
+    suspendHelperDepth() {
+      if (root[ACTIVE] === token && helper.mesh.material === depth) depth.depthWrite = false;
+    },
     historicallyHeld: plan.historicallyHeld, dispose,
   });
 }

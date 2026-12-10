@@ -3,19 +3,16 @@ import {GR_GLARE_SOURCE,deriveGarageRightPaneBalanceFragment} from './garage-rig
 import {deriveGarageRightGrazingV2Fragment} from './garage-right-grazing-v2-ab.mjs';
 import {R10_PIN} from '../r10-asset-pin.mjs';
 
-export function opticalTrialEnabled(name,defaultEnabled=false) {
- const value = new URLSearchParams(globalThis.location?.search).get(name);
- return value === null ? defaultEnabled : value === '1';
-}
+export const registeredLampBloom = true;
 
 export function configureSignedPaneTrials(T,geometry,material,wall,verifiedModelSHA,{cameraOff=false}={}) {
  if (verifiedModelSHA !== R10_PIN.sha256) {
   return {bloom:null,report:()=>({bloom:false,gains:null,glare:false,grazing:false,ownerWitness:false})};
  }
- const bloom = opticalTrialEnabled('lampBloom',cameraOff) ? applySignedWindowBloom(T,geometry,material,wall) : null;
- const grazing = wall === 'garage-right' && opticalTrialEnabled('garageRightGrazingV2',true);
- const glare = wall === 'garage-right' && (grazing || opticalTrialEnabled('garageRightGlare'));
- const ownerWitness = false;
+ const bloom = (cameraOff||registeredLampBloom) ? applySignedWindowBloom(T,geometry,material,wall) : null;
+ const grazing = wall === 'garage-right';
+ const glare = grazing;
+
  if (glare) {
   material.fragmentShader = deriveGarageRightPaneBalanceFragment(material.fragmentShader);
   material.uniforms.grPaneKnee = {value:GR_GLARE_SOURCE.defaultPane.knee};
@@ -27,5 +24,5 @@ export function configureSignedPaneTrials(T,geometry,material,wall,verifiedModel
   material.fragmentShader = deriveGarageRightGrazingV2Fragment(material.fragmentShader);
   material.uniforms.grPaneRecessStrength = {value:.90};
  }
- return {bloom,report:() => ({bloom:!!bloom,gains:bloom?.report()??null,glare,grazing,ownerWitness})};
+ return {bloom,report:() => ({bloom:!!bloom,gains:bloom?.report()??null,glare,grazing,ownerWitness:false})};
 }

@@ -3,7 +3,7 @@
 import FIX from './r10-side-fixtures.mjs';
 import {steam} from '../r5/side-fx/r5-side-steam.mjs';
 import {makeLampFlicker,mountFixtureBloom} from '../r10-ar/quality/r10-lamp-flicker-bloom.mjs';
-import {opticalTrialEnabled} from '../r10-ar/quality/optical-trials.mjs';
+import {registeredLampBloom} from '../r10-ar/quality/optical-trials.mjs';
 const EXACT_R10="e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389";
 
 const OWNER=Symbol.for('steampunk.r5.sideFx');
@@ -45,7 +45,7 @@ export function mountR5SideEffects(T,root,{reducedMotion=false,includeSteam=true
     }
    }catch(e){held.push({cue:r.cue,reason:String(e.message)});}
  }
- const usingBloom=opticalTrialEnabled('lampBloom',cameraOff);
+ const usingBloom=(cameraOff||registeredLampBloom);
  const flickers=usingBloom?lamps.map(({r})=>makeLampFlicker(wall,r.sourceId)):null;
  const bloom=usingBloom?mountFixtureBloom(T,root,lamps.map(({mesh,stock})=>({mesh,material:stock}))):null;
  const key={};root[OWNER]=key;

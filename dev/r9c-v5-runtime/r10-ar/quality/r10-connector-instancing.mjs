@@ -83,6 +83,12 @@ export async function mountR10ConnectorInstancing({T, gltf, wall, verifiedAssetS
         expected.add(i);
         const group = candidates.get(i);
         const source = spec.nodes[i];
+        // This exact collar retains its native draw so its signed projected-steam lease can track it.
+        if (wall === 'garage-left' && i === 3987) {
+          fail(source?.extras?.sourceId === 'n3813' && source.mesh === MESH &&
+            group?.parent === parent && group.visible, 'Garage Left steam collar changed');
+          continue;
+        }
         fail(group?.parent === parent && source.mesh === MESH &&
           (spec.nodes[parentID].children ?? []).includes(i) &&
           !source.children?.length && source.skin === undefined && !source.weights &&

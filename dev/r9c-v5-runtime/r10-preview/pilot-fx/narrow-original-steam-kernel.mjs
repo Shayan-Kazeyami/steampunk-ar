@@ -18,6 +18,12 @@ function localFrame(T,root){
  return box.isEmpty()?null:box;
 }
 const finite=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+const SIGNED_NARROW_ASSET='e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389';
+
+function narrowPuffExpansion(lifeProgress){
+ const t=clamp((lifeProgress-.03)/(.34-.03),0,1);
+ return .48*t*t*(3-2*t);
+}
 export function mountR38DraftEffects({THREE:T,modelRoot,rows,assetHash,wallId,invalidate=()=>{}}){
  if(!T||!modelRoot?.isObject3D||!Array.isArray(rows)||!/^[a-f0-9]{64}$/.test(assetHash??''))return {count:0,tick(){},dispose(){}};
  const box=localFrame(T,modelRoot);if(!box)return {count:0,tick(){},dispose(){}};
@@ -38,6 +44,7 @@ export function mountR38DraftEffects({THREE:T,modelRoot,rows,assetHash,wallId,in
   if(row.type==='Steam'){
    item.u=new T.Vector3().crossVectors(dir,Math.abs(dir.z)<.97?new T.Vector3(0,0,1):new T.Vector3(0,1,0)).normalize();
    item.v=new T.Vector3().crossVectors(dir,item.u).normalize();
+   item.expandPuff=wallId==='narrow'&&assetHash===SIGNED_NARROW_ASSET&&row.id==='NW-T1';
    steam.push(item);
   }else if(row.type==='Spark'){item.heading=Math.atan2(dir.y,dir.x);sparks.push(item);}
   else continue;
@@ -72,7 +79,7 @@ export function mountR38DraftEffects({THREE:T,modelRoot,rows,assetHash,wallId,in
   let at=0, any=false,m=0;
   if(smokeObj){
    for(let j=0;j<steam.length;j++){
-    const {pt,dir,u,v:pv,n}=steam[j],first=j%2===0,phase=(t+(first?.15:2.9))%(first?5.1:7.3);
+    const {pt,dir,u,v:pv,n,expandPuff}=steam[j],first=j%2===0,phase=(t+(first?.15:2.9))%(first?5.1:7.3);
     for(let i=0;i<n;i++,at++){
      const age=phase-.033*i,l=age/(first?1.84:1.64);
      if(l<=0||l>=1){fade.array[at]=0;continue;}
@@ -83,7 +90,10 @@ export function mountR38DraftEffects({THREE:T,modelRoot,rows,assetHash,wallId,in
      v.y+=scale*(.092*l*l+f*(.009*Math.sin(5.5*age-a)+.004*Math.cos(11.1*age+.54*a)));
      v.z+=scale*f*(.012*Math.cos(5.1*age+a)+.005*Math.sin(14.2*age+a));
      smokePos.setXYZ(at,v.x,v.y,v.z);
-     fade.array[at]=.72*Math.min(1,14*l)*Math.pow(1-l,1.55);puff.array[at]=(.014+.108*l)*scale;
+     // Keep the initial mouth tight and compensate gently for wider overlapping sprites.
+     const expansion=expandPuff?narrowPuffExpansion(l):0;
+     fade.array[at]=.72*Math.min(1,14*l)*Math.pow(1-l,1.55)/(1+.24*expansion);
+     puff.array[at]=(.014+.108*l)*scale*(1+expansion);
     }
    }
    smokeObj.visible=any;smokePos.needsUpdate=fade.needsUpdate=puff.needsUpdate=true;

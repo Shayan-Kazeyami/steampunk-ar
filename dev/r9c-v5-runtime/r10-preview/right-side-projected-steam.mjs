@@ -57,10 +57,14 @@ export async function mountRightSideProjectedSteam({T,gltf,root,assetSHA256,read
   if (!live()) return null;
   const plume=steam(T,root,[null,FRAME]);
   mounted=true;
-  let closed=false;
+  let closed=false,armed=true;
   return Object.freeze({
-   step:t=>{if(!closed)plume.update(t,true);},
-   reset:()=>{if(!closed)plume.reset();},
+   step(t){
+    if(closed)return;
+    if(armed&&t>0){plume.update(0,true);plume.turn('left',0);armed=false;}
+    plume.update(t,true);
+   },
+   reset(){if(!closed){plume.reset();armed=true;}},
    report:()=>({perValve:[0,plume.count()],receiver:'n11274'}),
    dispose(){
     if(closed)return;
