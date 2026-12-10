@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b22"><meta name="robots" content="noindex,nofollow">
+<title>Steampunk AR | V18 R10 Compact 3D Preview</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wPAWnbNdcA62S5FD+ZG7ctU0bT4NbZ3oRYo4MxkADUA='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=()">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../r5/client.css">
+<script type="importmap">{"imports":{"three":"../v17/vendor/three.module.min.js"}}</script></head>
+<body><main>
+<header><div class="kicker">DEVELOPMENT REVIEW / V5</div><h1>Steampunk in 3D</h1><p>Inspect the seven walls with externally loaded motion and effects. Camera stays off.</p></header>
+<section class="panel" aria-label="R10 model preview"><div class="nav">
+<button id="start" type="button">Load R10 3D preview</button><label for="wall">Wall</label><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select>
+<button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="play-motion" type="button" disabled>Play motion &amp; effects</button><button id="reset-motion" type="button" disabled>Reset motion &amp; effects</button>
+</div>
+<p id="status" role="status">Camera off. Load the compact seven-wall model.</p>
+<progress id="progress" max="100" value="0" hidden aria-label="R10 download progress"></progress>
+<canvas id="view" hidden aria-label="Interactive preview of the selected wall. Drag to orbit."></canvas>
+</section>
+</main><script type="module" src="./preview.mjs?v=v5-private-source"></script></body></html>
