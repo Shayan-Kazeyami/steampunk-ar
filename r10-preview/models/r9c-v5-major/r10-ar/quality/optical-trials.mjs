@@ -1,7 +1,7 @@
 import {applySignedWindowBloom} from './r10-lamp-flicker-bloom.mjs';
 import {GR_GLARE_SOURCE,deriveGarageRightPaneBalanceFragment} from './garage-right-glare-ab.mjs';
 import {deriveGarageRightGrazingV2Fragment} from './garage-right-grazing-v2-ab.mjs';
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-asset-pin.mjs?v=r12-assets';
 
 export const registeredLampBloom = true;
 

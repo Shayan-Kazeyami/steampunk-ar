@@ -1,4 +1,4 @@
-import {R10_PIN} from './r10-asset-pin.mjs';
+import {R10_PIN} from './r10-asset-pin.mjs?v=r12-assets';
 import {attachExternalMotion,readExternalMotion} from './r10-external-motion.mjs';
 
 export const WALLS=Object.freeze(['garage-right','garage-left','narrow','house','left-side','right-side','driveway']);

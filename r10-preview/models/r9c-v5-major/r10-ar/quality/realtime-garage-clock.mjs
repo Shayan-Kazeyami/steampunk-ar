@@ -1,4 +1,4 @@
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-asset-pin.mjs?v=r12-assets';
 
 // Calibrated from the decoded original blades and printed XII at each mounted axle.
 const GARAGES = {

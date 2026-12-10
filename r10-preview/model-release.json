@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
-  "revision": "r11",
-  "engine": "./models/r9c-v5-major/r10-preview/preview.mjs?v=r9c-v5-major",
+  "revision": "r12",
+  "engine": "./models/r9c-v5-major/r10-preview/preview.mjs?v=r12-preview-resume",
   "model": {
     "name": "steampunk-v5-geometry.glb",
     "bytes": 37094636,
     "sha256": "e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389",
-    "manifest": "./models/r9c-v5-major/r10-ar/assets/manifest.json"
+    "manifest": "../assets/r12/manifest.json"
   },
   "externalAnimation": {
     "clips": 17,
     "channels": 19,
-    "manifest": "./models/r9c-v5-major/r10-ar/assets/v5-motion.json",
+    "manifest": "../assets/r12/v5-motion.json",
     "manifestSha256": "d144bfbfe419801415fa9db188cf79c4950f7593b45e34e989c7ca98dd9e5937",
-    "binary": "./models/r9c-v5-major/r10-ar/assets/v5-motion.bin",
+    "binary": "../assets/r12/v5-motion.bin",
     "binarySha256": "c323169198c499bbe4b39f4d628f2acdf71cc6d4ec09410e9dfe8419f18f3271"
   },
   "sharedGarageClock": {
     "name": "Shared Garage Clock - Bronze Recess Relief.glb",
     "bytes": 206884,
     "sha256": "1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144",
-    "asset": "./models/r9c-v5-major/r10-ar/quality/shared-garage-clock.glb"
+    "asset": "../assets/r12/shared-garage-clock.glb"
   },
-  "specifications": "./r11-glb-specs.json",
+  "specifications": "../assets/r12/specs.json",
   "reviewPayload": {
     "scope": "public camera-off model and runtime",
-    "bytes": 40252547,
-    "files": 95,
-    "aggregateSha256": "923314414bb59236cc7440efc02cf83b8c6564ded89cb0ebce2d48baa2b2cdc8"
+    "bytes": 40267441,
+    "files": 97,
+    "aggregateSha256": "4cc7d6e36170a73b7908a567d0747cc3720bdd470a4f5cd4a61e6faba932820a"
   },
-  "displayName": "R11",
-  "description": "R11 camera-off preview with restored wall motion and effects, external V5 animation, and local-time Garage clocks.",
+  "displayName": "R12",
+  "description": "R12 camera-off preview with eight-triangle depth coverage on all seven walls, external V5 animation and local-time Garage clocks.",
   "status": "camera-off review"
 }

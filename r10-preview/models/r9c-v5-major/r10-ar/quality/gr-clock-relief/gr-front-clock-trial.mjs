@@ -1,4 +1,4 @@
-import {R10_PIN} from '../../r10-asset-pin.mjs';
+import {R10_PIN,r12Asset} from '../../r10-asset-pin.mjs?v=r12-assets';
 
 const SIDE_CLOCK = '1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144';
 const MATERIAL = 0;
@@ -24,7 +24,7 @@ async function digest(bytes) {
   .map(byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 async function fetchPinned(name,length,sha,signal) {
- const response=await fetch(new URL(name,import.meta.url),{signal,credentials:'same-origin',redirect:'error'});
+ const response=await fetch(r12Asset(name),{signal,credentials:'same-origin',redirect:'error'});
  if(!response.ok)throw Error('Front clock trial payload unavailable');
  const bytes=await response.arrayBuffer();
  if(bytes.byteLength!==length||await digest(bytes)!==sha)throw Error('Front clock trial payload changed');

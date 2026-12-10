@@ -1,4 +1,4 @@
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-asset-pin.mjs?v=r12-assets';
 
 const EXACT_R10 = '535e2674a98b2b3ee5074b37385740062606113e4d47a158905df6df1ad8405c';
 const claimed = new WeakSet();

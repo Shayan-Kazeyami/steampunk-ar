@@ -1,7 +1,8 @@
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {r12Asset} from '../r10-asset-pin.mjs?v=r12-assets';
+import {R10_PIN} from '../r10-asset-pin.mjs?v=r12-assets';
 
 const BAKE = Object.freeze({
- url:new URL('./left-side-contact-ao.png',import.meta.url).href,
+ url:r12Asset('left-side-contact-ao.png').href,
  bytes:43750, width:640, height:252,
  sha:'f3e3621119d5874e5846a1cb29b58c1610c038f041fd3ba311fa7fb57e040d4c',
 });

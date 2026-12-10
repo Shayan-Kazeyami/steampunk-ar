@@ -1,9 +1,9 @@
 import {GLTFLoader} from '../../v17/vendor/GLTFLoader.js';
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {R10_PIN,r12Asset} from '../r10-asset-pin.mjs?v=r12-assets';
 
 const BASE='e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389';
 const CLOCK=Object.freeze({
-  url:new URL('./shared-garage-clock.glb',import.meta.url),
+  url:r12Asset('shared-garage-clock.glb'),
   sha:'1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144',
   bytes:206884,
   triangles:2826,

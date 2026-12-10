@@ -1,5 +1,5 @@
-import {R10_PIN} from './r10-asset-pin.mjs';
-import {createR38SteamDraw} from './garage-right-projected-steam.mjs';
+import {R10_PIN} from './r10-asset-pin.mjs?v=r12-assets';
+import {createR38SteamDraw} from './garage-right-projected-steam.mjs?v=r12-assets';
 
 const BARE_SHA = 'e008ff30c7e81ecb0948d2bdef673899c550c25c95031b37fb361caa0d42c389';
 const SOURCE_SHA = '16438d9f71aec483fedb90bf8401c3fe36443117b61b075b268969d6e9549101';

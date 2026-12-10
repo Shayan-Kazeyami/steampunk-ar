@@ -1,7 +1,7 @@
-import {R10_LINEAGE} from './r10-asset-pin.mjs';
-import {mountR10RestoredHouseMotion} from './quality/r10-restored-house-motion.mjs';
-import {mountR10RestoredNarrowCorners} from './quality/r10-restored-narrow-corners.mjs';
-export {mountCandidateFeatures} from './candidate-features.mjs';
+import {R10_LINEAGE} from './r10-asset-pin.mjs?v=r12-assets';
+import {mountR10RestoredHouseMotion} from './quality/r10-restored-house-motion.mjs?v=r12-assets';
+import {mountR10RestoredNarrowCorners} from './quality/r10-restored-narrow-corners.mjs?v=r12-assets';
+export {mountCandidateFeatures} from './candidate-features.mjs?v=r12-assets';
 
 export async function mountRestoredMotion(options) {
   const mount = options.wall === 'house' ? mountR10RestoredHouseMotion :

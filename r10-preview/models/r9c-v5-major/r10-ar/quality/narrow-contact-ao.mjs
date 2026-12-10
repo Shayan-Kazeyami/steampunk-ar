@@ -1,3 +1,4 @@
+import {r12Asset} from '../r10-asset-pin.mjs?v=r12-assets';
 const ROOT_ID = 'n4190';
 const RECEIVER_ID = 'n4190/signed-v80-12t-inner-liner';
 const MATERIAL_NAME = 'Driveway | V80 Dark Metal Marked center';
@@ -8,7 +9,7 @@ const DIGEST = /^[a-f0-9]{64}$/;
 
 export const NARROW_AO_DEFAULT_STRENGTH = 0.35;
 export const NARROW_AO_ASSET = Object.freeze({
-  url: new URL('./narrow-contact-ao-gray16.deflate', import.meta.url).href,
+  url: r12Asset('narrow-contact-ao-gray16.deflate').href,
   bytes: 214065,
   sha256: 'f6665eb0299ae33b132f3d5568278b8c1370ec2fbbe020802693f00be171f97c',
   pixelSHA256: 'dfd891b0be8f0cb03a4482c0b57f07bddb4c060f2a2d4b7ea1a4903e9b14f99e',

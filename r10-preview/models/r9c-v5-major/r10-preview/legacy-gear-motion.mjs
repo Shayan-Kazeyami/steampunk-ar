@@ -1,4 +1,4 @@
-import {R7_PIN} from "./r7-asset-pin.mjs";
+import {R7_PIN} from "./r7-asset-pin.mjs?v=r12-assets";
 import packets from './r10-legacy-gear-data.mjs';
 const hash=R7_PIN.sha256;
 export function bindLegacyGears(T,root,key,sha){

@@ -1,4 +1,4 @@
-import {R7_PIN} from "./r7-asset-pin.mjs";
+import {R7_PIN} from "./r7-asset-pin.mjs?v=r12-assets";
 /**
  * Exact House-only viewer motion recovery. R5 static asset remains unchanged.
  * Provide exact GLB SHA and the decoded House root, then sample elapsed seconds

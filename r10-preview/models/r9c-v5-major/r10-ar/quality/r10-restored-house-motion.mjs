@@ -1,5 +1,5 @@
 import pin from './house-motion-pin.mjs';
-import {admitR10Motion} from './r10-motion-guard.mjs';
+import {admitR10Motion} from './r10-motion-guard.mjs?v=r12-assets';
 
 export async function mountR10RestoredHouseMotion(options = {}) {
  const admission = await admitR10Motion(pin, options);

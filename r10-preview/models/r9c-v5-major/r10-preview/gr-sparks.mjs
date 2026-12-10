@@ -1,7 +1,7 @@
 import {mountSignedSparkCore} from '../garage-right-v16/gr-signed-sparks-only.mjs';
 import {signedCompact} from '../r5/gr-r38-pins.mjs';
 const legacyScene='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
-import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
 const modelSha=R10_PIN.sha256;
 const sparkName='Gear contact hot metal particles';
 const pins=Object.freeze({"n15/keeper-mesh": [4237, 32], "n21/keeper-mesh": [4245, 32], "n246": [4231, 272], "n441": [4964, 320]});

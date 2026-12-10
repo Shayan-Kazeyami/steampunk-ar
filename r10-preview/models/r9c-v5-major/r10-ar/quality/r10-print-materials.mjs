@@ -1,4 +1,4 @@
-import {R10_LINEAGE} from '../r10-asset-pin.mjs';
+import {R10_LINEAGE} from '../r10-asset-pin.mjs?v=r12-assets';
 
 const brick = {
   driveway: [184, 30, 'n18770'], house: [6748, 375, 'n5116'],

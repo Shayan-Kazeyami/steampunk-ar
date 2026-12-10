@@ -1,4 +1,4 @@
-import {R10_PIN} from './r10-asset-pin.mjs';
+import {R10_PIN} from './r10-asset-pin.mjs?v=r12-assets';
 
 // R38 projection from exact-current-projected-steam.mjs, source c52ae38170f6.
 const ROOT = 5004;

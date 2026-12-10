@@ -1,5 +1,5 @@
 import pin from './narrow-motion-pin.mjs';
-import {admitR10Motion} from './r10-motion-guard.mjs';
+import {admitR10Motion} from './r10-motion-guard.mjs?v=r12-assets';
 
 export async function mountR10RestoredNarrowCorners(options = {}) {
  const admission = await admitR10Motion(pin, options);

@@ -1,4 +1,4 @@
-import {R10_PIN} from './r10-asset-pin.mjs';
+import {R10_PIN} from './r10-asset-pin.mjs?v=r12-assets';
 
 // V16 source phase from packet d612966880a4803171382a106f6c79d7457b2879afd05acf445d77fd3a01b9eb.
 // Current 18:18 seats use equal opposite motion about the measured V5 stock axes.

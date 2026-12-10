@@ -2,18 +2,19 @@ import * as T from 'three';
 import {GLTFLoader} from '../v17/vendor/GLTFLoader.js';
 import {DRACOLoader} from '../v17/vendor/DRACOLoader.js';
 import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
-import {inspectPinnedGlb} from '../r10-ar/r10-pinned-gltf.mjs';
-import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
+import {readVerifiedModelPart} from '../r10-ar/r10-model-transport.mjs?v=r12-resume';
+import {inspectPinnedGlb} from '../r10-ar/r10-pinned-gltf.mjs?v=r12-assets';
+import {R10_PIN,r12DeliveryBase} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
 import {resolveMotionPlayback} from '../r10-ar/quality/r10-motion-playback.mjs';
-import {createPreviewLegacy} from './legacy-preview.mjs?v=r10-garage-gear-v2';
+import {createPreviewLegacy} from './legacy-preview.mjs?v=r12-assets';
 
 const el=x=>document.getElementById(x);
 const {start,status,wall,view:canvas,progress:bar,front,angle}=Object.fromEntries(
  ['start','status','wall','view','progress','front','angle'].map(k=>[k,el(k)]));
-const life=new AbortController(),signal=life.signal;
+const life=new AbortController(),signal=life.signal,verifiedParts=new Map();
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',x))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const rootURL=new URL('../',import.meta.url);
+const rootURL=new URL('../',import.meta.url), sceneRoot=r12DeliveryBase(rootURL);
 let pkg,draco,re,scene,cam,env,current,epoch=0,busy=false,yaw=0,phi=0,distance=1,box,center=new T.Vector3();
 const play=el('play-motion'),reset=el('reset-motion'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let mixer=null,actions=[],playing=!reduced.matches;
@@ -96,22 +97,30 @@ async function boot(){
  if(busy)return;
  busy=true;start.disabled=true;bar.hidden=false;bar.value=0;let loaded=0;
  try{
-  const r=await fetch(new URL(R10_PIN.manifestPath,rootURL),{signal,redirect:'error',credentials:'same-origin',cache:'no-cache'});
+  const r=await fetch(new URL(R10_PIN.manifestPath,sceneRoot),{signal,redirect:'error',credentials:'same-origin',cache:'no-cache'});
   check(r.ok,'Model manifest unavailable.');const manifest=await r.json();
-  check(manifest.bytes===R10_PIN.bytes&&manifest.sha256===R10_PIN.sha256&&manifest.parts?.length===3,'Model manifest did not match R10.');
+  check(manifest.bytes===R10_PIN.bytes&&manifest.sha256===R10_PIN.sha256&&manifest.parts?.length===3,'Model manifest did not match R12.');
   const blocks=[];
   for(const [i,row] of manifest.parts.entries()){
    const p=R10_PIN.parts[i];
    check(row.name===p.name&&row.sha256===p.sha256&&row.bytes===p.bytes,'Unexpected model part.');
-   const partRes=await fetch(new URL(R10_PIN.partsDirectory+row.name,rootURL),{signal,redirect:'error',credentials:'same-origin'});
-   check(partRes.ok&&partRes.body,'A model part did not load.');
-   const stream=partRes.body.pipeThrough(new TransformStream({transform(part,out){loaded+=part.byteLength;check(loaded<=R10_PIN.bytes,'Model exceeded its expected size.');bar.value=Math.min(97,loaded/R10_PIN.bytes*97);status.textContent='Loading R10 model: '+(loaded/1e6).toFixed(1)+' / '+(R10_PIN.bytes/1e6).toFixed(1)+' MB';out.enqueue(part);}}));
-   const part=await new Response(stream).blob();check(part.size===row.bytes&&await sha(await part.arrayBuffer())===row.sha256,'A model part did not verify.');blocks.push(part);
+   const path=R10_PIN.partsDirectory+row.name;
+   const part=await readVerifiedModelPart({url:new URL(path,sceneRoot).href,path,part:row,signal,verifiedParts,onBytes(received){
+    const total=loaded+received;
+    bar.value=Math.min(97,total/R10_PIN.bytes*97);
+    status.textContent='Loading R12 model: '+(total/1e6).toFixed(1)+' / '+(R10_PIN.bytes/1e6).toFixed(1)+' MB';
+   }});
+   loaded+=part.size;blocks.push(part);
   }
-  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R10 model...';
-  check(blob.size===R10_PIN.bytes&&await sha(await blob.arrayBuffer())===R10_PIN.sha256,'R10 verification failed.');
-  pkg=await inspectPinnedGlb(blob,signal,rootURL);if(!re)webgl();await draw(wall.value);bar.value=100;bar.hidden=true;start.hidden=true;
- }catch(error){status.textContent='Could not open the R10 model. Retry the preview.';bar.hidden=true;start.disabled=false;start.textContent='Retry R10 preview';if(!signal.aborted)console.error(error);}
+  const blob=new Blob(blocks,{type:'model/gltf-binary'});status.textContent='Verifying the R12 model...';
+  check(blob.size===R10_PIN.bytes&&await sha(await blob.arrayBuffer())===R10_PIN.sha256,'R12 verification failed.');
+  pkg=await inspectPinnedGlb(blob,signal,sceneRoot);if(!re)webgl();await draw(wall.value);bar.value=100;bar.hidden=true;start.hidden=true;verifiedParts.clear();
+ }catch(error){
+  if(signal.aborted)return;
+  status.textContent=(error instanceof Error?error.message:'Could not open the R12 model.')+' Retry the preview.';
+  bar.hidden=true;start.disabled=false;start.textContent='Retry 3D preview';
+  console.error(error);
+ }
  finally{busy=false;}
 }
 start.addEventListener('click',()=>void boot());wall.addEventListener('change',()=>void draw(wall.value).catch(error=>{status.textContent='This wall could not open. Select another wall to keep reviewing.';console.error(error);}));
@@ -121,5 +130,5 @@ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;tracking={id:e.
 canvas.addEventListener('pointermove',e=>{if(tracking?.id!==e.pointerId)return;yaw+=(e.clientX-tracking.x)*.009;phi=Math.max(-.55,Math.min(.55,phi+(e.clientY-tracking.y)*.007));tracking={id:e.pointerId,x:e.clientX,y:e.clientY};render();});
 for(const s of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(s,e=>{if(tracking?.id===e.pointerId)tracking=null;});
 addEventListener('resize',render);
-addEventListener('pagehide',()=>{epoch++;life.abort();legacy.release();detachMotion();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
+addEventListener('pagehide',()=>{epoch++;life.abort();verifiedParts.clear();legacy.release();detachMotion();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
 addEventListener('pageshow',e=>{if(e.persisted&&signal.aborted)location.reload();});

@@ -1,5 +1,5 @@
-import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
-import {createR38SteamDraw} from '../r10-ar/garage-right-projected-steam.mjs';
+import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
+import {createR38SteamDraw} from '../r10-ar/garage-right-projected-steam.mjs?v=r12-assets';
 
 const COLLAR_VIEW = 89;
 const COLLAR_SHA = 'b827c3af2f431fb4252bc2e292d2611dc869d5e6bc4d7898cec76a5ede94e568';

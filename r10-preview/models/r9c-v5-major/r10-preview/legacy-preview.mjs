@@ -1,16 +1,16 @@
-import {mountR10HistoricalHouseDrivewayFX} from './r10-house-driveway-fx.mjs';
-import {bindR5GarageSparks} from './gr-sparks.mjs';
-import {createCameraOffGarageOptics} from './camera-off-glass-hook.mjs';
+import {mountR10HistoricalHouseDrivewayFX} from './r10-house-driveway-fx.mjs?v=r12-assets';
+import {bindR5GarageSparks} from './gr-sparks.mjs?v=r12-assets';
+import {createCameraOffGarageOptics} from './camera-off-glass-hook.mjs?v=r12-assets';
 import {R10_OPTICS_MANIFEST} from './r10-optics-manifest.mjs';
-import {prepareR10GarageMotion} from './r10-garage-motion.mjs?v=r10-garage-gear-v2';
-import {mountR5SideEffects} from './r7-side-effects.mjs';
+import {prepareR10GarageMotion} from './r10-garage-motion.mjs?v=r12-assets';
+import {mountR5SideEffects} from './r7-side-effects.mjs?v=r12-assets';
 import {mountOriginalR5Cues} from './pilot-fx/mount-original-r5-cues.mjs';
-import {R10_LINEAGE} from '../r10-ar/r10-asset-pin.mjs';
-import {mountRestoredMotion, mountCandidateFeatures} from '../r10-ar/candidate-motion-and-features.mjs';
-import {bindLegacyGears} from './legacy-gear-motion.mjs';
-import {mountGarageRightProjectedSteam} from '../r10-ar/garage-right-projected-steam.mjs';
-import {mountDrivewayProjectedSteam} from './driveway-projected-steam.mjs';
-import {mountRightSideProjectedSteam} from './right-side-projected-steam.mjs';
+import {R10_LINEAGE} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
+import {mountRestoredMotion, mountCandidateFeatures} from '../r10-ar/candidate-motion-and-features.mjs?v=r12-assets';
+import {bindLegacyGears} from './legacy-gear-motion.mjs?v=r12-assets';
+import {mountGarageRightProjectedSteam} from '../r10-ar/garage-right-projected-steam.mjs?v=r12-assets';
+import {mountDrivewayProjectedSteam} from './driveway-projected-steam.mjs?v=r12-assets';
+import {mountRightSideProjectedSteam} from './right-side-projected-steam.mjs?v=r12-assets';
 
 const archiveWalls=new Set(['driveway','house','left-side','right-side']);
 const handwheelName='V15 signed motion | narrow | NW | Marked six-spoke handwheel';

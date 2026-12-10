@@ -1,4 +1,4 @@
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-asset-pin.mjs?v=r12-assets';
 
 // Archived default Wheel09 rotor, retargeted to the measured V5 wall-local axle.
 const CLOCK_SHA = '1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144';

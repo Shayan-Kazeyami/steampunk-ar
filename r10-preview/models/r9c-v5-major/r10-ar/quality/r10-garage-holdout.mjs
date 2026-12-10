@@ -141,6 +141,7 @@ export async function mountR10GarageHoldout({T, gltf, wall, verifiedAssetSHA,
 
   const token = {};
   const stockHelperOrder = helper.mesh.renderOrder;
+  const stockHelperVisible = helper.mesh.visible;
   root[ACTIVE] = token;
   const dispose = () => {
     if (root[ACTIVE] !== token) return;
@@ -155,6 +156,7 @@ export async function mountR10GarageHoldout({T, gltf, wall, verifiedAssetSHA,
     if (helper.mesh.material === depth) {
       helper.mesh.material = helper.material;
       helper.mesh.renderOrder = stockHelperOrder;
+      helper.mesh.visible = stockHelperVisible;
     }
     depth.dispose();
   };
@@ -171,6 +173,9 @@ export async function mountR10GarageHoldout({T, gltf, wall, verifiedAssetSHA,
   }
   return Object.freeze({
     state: 'active', exteriorTriangles: plan.exteriorTriangles,
+    suspendHelperDepth() {
+      if (root[ACTIVE] === token && helper.mesh.material === depth) helper.mesh.visible = false;
+    },
     historicallyHeld: plan.historicallyHeld, dispose,
   });
 }

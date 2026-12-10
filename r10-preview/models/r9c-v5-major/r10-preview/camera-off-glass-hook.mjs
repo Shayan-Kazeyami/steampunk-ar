@@ -1,4 +1,4 @@
-import {mountSignedMergedGarageOptics} from './r8-merged-signed-optics.mjs';
+import {mountSignedMergedGarageOptics} from './r8-merged-signed-optics.mjs?v=r12-assets';
 import {R9C_OPTICS_MANIFEST} from './r9c-optics-manifest.mjs';
 
 const accepted = new Set(['garage-left','garage-right']);

@@ -1,4 +1,4 @@
-import {R10_PIN} from '../r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-asset-pin.mjs?v=r12-assets';
 
 const GEARS = {
  'garage-right':{root:'n470',draws:[[4251,'n4',2,16503,true],[4110,'n6',32,13923,true],

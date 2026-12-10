@@ -1,9 +1,9 @@
 import {N,RAW_R10_SHA256} from './r10-exact-pin.mjs';
-import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
-import {mountGarageRightRestoredGears} from '../r10-ar/garage-right-restored-gears.mjs';
+import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
+import {mountGarageRightRestoredGears} from '../r10-ar/garage-right-restored-gears.mjs?v=r12-assets';
 import {prepareR9CGarageRightLowerPairFit} from '../r10-ar/quality/gr-lower-pair-fit-trial.mjs';
-import {bindRealtimeGarageClock} from '../r10-ar/quality/realtime-garage-clock.mjs';
-import {prepareGarageLeftRestoration} from '../r10-ar/garage-left-restoration.mjs';
+import {bindRealtimeGarageClock} from '../r10-ar/quality/realtime-garage-clock.mjs?v=r12-assets';
+import {prepareGarageLeftRestoration} from '../r10-ar/garage-left-restoration.mjs?v=r12-assets';
 
 const leasedRoots = new WeakSet();
 const centralGear = {

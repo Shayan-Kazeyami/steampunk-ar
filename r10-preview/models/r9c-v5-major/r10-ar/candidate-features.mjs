@@ -1,29 +1,36 @@
 import {mountLeftDarkRailReflection} from './quality/r10-left-dark-rail-reflection.mjs';
-import {mountSharedGarageClock} from './quality/r10-shared-clock.mjs';
+import {mountSharedGarageClock} from './quality/r10-shared-clock.mjs?v=r12-assets';
 import {mountR10LowerFill} from './quality/r10-lower-fill.mjs';
-import {R10_PIN} from './r10-asset-pin.mjs';
+import {R10_PIN} from './r10-asset-pin.mjs?v=r12-assets';
 import {mountR10ConnectorInstancing} from './quality/r10-connector-instancing.mjs';
-import {mountR10GarageHoldout} from './quality/r10-garage-holdout.mjs';
-import {mountNarrowContactAo} from './quality/narrow-contact-ao.mjs';
+import {mountR10GarageHoldout} from './quality/r10-garage-holdout.mjs?v=r12-assets';
+import {mountNarrowContactAo} from './quality/narrow-contact-ao.mjs?v=r12-assets';
 import {prepareR10GarageRightClockIvory} from './quality/r10-garage-right-clock-ivory.mjs';
-import {mountPrintMaterials} from './quality/r10-print-materials.mjs';
-import {mountLeftSideContactAO} from './quality/left-side-contact-ao.mjs';
+import {mountPrintMaterials} from './quality/r10-print-materials.mjs?v=r12-assets';
+import {mountLeftSideContactAO} from './quality/left-side-contact-ao.mjs?v=r12-assets';
 import {mountGarageRightSurfaceGlareAB} from './quality/garage-right-glare-ab.mjs';
-import {mountGarageLeftWheel09} from './quality/garage-left-wheel09.mjs';
-import {mountAuthoredV5GarageRearClip} from './quality/receiver-clip-trial/authored-garage-rear-clip.mjs';
-import {mountGearBronzeResponse} from './quality/gear-bronze-response.mjs';
-import {mountAuthoredNarrowFlankDepth} from './quality/receiver-clip-trial/authored-narrow-flank-depth.mjs';
-import {mountGarageRightFrontClockTrial} from './quality/gr-clock-relief/gr-front-clock-trial.mjs';
+import {mountGarageLeftWheel09} from './quality/garage-left-wheel09.mjs?v=r12-assets';
+import {mountAuthoredV5GarageRearClip,mountAuthoredV5GarageRearDepth} from './quality/receiver-clip-trial/authored-garage-rear-clip.mjs?v=r12-assets';
+import {mountGearBronzeResponse} from './quality/gear-bronze-response.mjs?v=r12-assets';
+import {mountGarageRightFrontClockTrial} from './quality/gr-clock-relief/gr-front-clock-trial.mjs?v=r12-assets';
 import {mountNarrowCornerRecessFinish} from './quality/narrow-corner-recess-finish.mjs';
-import {mountAuthoredSidePerimeterHoldout} from './quality/authored-side-perimeter-holdout.mjs';
+import {mountAuthoredWallFourPlane} from './quality/authored-wall-four-plane.mjs?v=r12-assets';
 
 const LOWER_FILL=Object.freeze({
   'garage-right':.82,'garage-left':.60,'left-side':.39,'right-side':.38,
   house:.37,narrow:.25,driveway:.22,
 });
+const privateGarageQuery = new URLSearchParams(globalThis.location?.search);
+const showHoldoutWire = privateGarageQuery.get('holdoutWire') === '1' ||
+  privateGarageQuery.get('garageHoldoutWire') === '1';
+const garageRearMode = privateGarageQuery.get('garageRearHoldout');
+const compareAuthoredGarage = garageRearMode === 'source' || garageRearMode === 'extended';
+const replaceGarageDepth = garageRearMode === null || garageRearMode === 'depth-replace';
+const compareGarageDepth = replaceGarageDepth ||
+  garageRearMode === 'depth-source' || garageRearMode === 'depth-extended';
 export async function mountCandidateFeatures({T,gltf,wall,root,scope,signal,isCurrent,readBufferView,scene}) {
   const leases = [];
-  let lowerFill,wheel09,frontClock;
+  let lowerFill,wheel09,frontClock,legacyGarageHoldout;
   const reports = {};
   const failures = [];
   const pins = {verifiedAssetSHA:R10_PIN.sha256,admittedAssetSHA:R10_PIN.sha256};
@@ -56,11 +63,6 @@ export async function mountCandidateFeatures({T,gltf,wall,root,scope,signal,isCu
     }));
   }
   if (wall === 'garage-right') {
-    await begin('Garage Right rear receiver clip', () => mountAuthoredV5GarageRearClip({
-      ...shared,...pins,readBufferView,enabled:true,
-    }));
-  }
-  if (wall === 'garage-right') {
     await begin('Garage Right gear bronze response', () => mountGearBronzeResponse({...shared,assetSHA256:R10_PIN.sha256}));
   }
   if (wall === 'left-side' || wall === 'house') {
@@ -69,11 +71,6 @@ export async function mountCandidateFeatures({T,gltf,wall,root,scope,signal,isCu
   if (wall === 'left-side') {
     await begin('Left Side brick baked AO', () => mountLeftSideContactAO({
       ...shared,assetSHA256:R10_PIN.sha256,
-    }));
-  }
-  if (wall === 'left-side' || wall === 'right-side') {
-    await begin('Authored Side perimeter holdout', () => mountAuthoredSidePerimeterHoldout({
-      ...shared,...pins,readBufferView,enabled:true,
     }));
   }
   if (wall.startsWith('garage-')) {
@@ -103,16 +100,33 @@ export async function mountCandidateFeatures({T,gltf,wall,root,scope,signal,isCu
   if (wall === 'narrow') {
     await begin('narrow liner baked AO', () => mountNarrowContactAo({...shared,
       assetSHA256:R10_PIN.sha256,expectedAssetSHA256:R10_PIN.sha256,strength:.35}));
-    await begin('Narrow authored flank', () => mountAuthoredNarrowFlankDepth({
-      ...shared,...pins,readBufferView,enabled:true,
-    }));
     await begin('Narrow corner recess finish', () => mountNarrowCornerRecessFinish({
       ...shared,...pins,readBufferView,enabled:true,
     }));
   }
   if (wall.startsWith('garage-')) {
-    await begin('exterior holdout', () => mountR10GarageHoldout({...shared,...pins,enabled:true}),
-      lease => ({triangles:lease.exteriorTriangles,historicallyHeld:lease.historicallyHeld}));
+    await begin('exterior holdout', async () => {
+      legacyGarageHoldout = await mountR10GarageHoldout({...shared,...pins,enabled:true});
+      return legacyGarageHoldout;
+    }, lease => ({triangles:lease.exteriorTriangles,historicallyHeld:lease.historicallyHeld,depthActive:true}));
+  }
+  if (compareGarageDepth && wall.startsWith('garage-')) {
+    await begin('Authored Garage four plane depth', () => mountAuthoredV5GarageRearDepth({
+      ...shared,...pins,readBufferView,extendRear:replaceGarageDepth || garageRearMode === 'depth-extended',
+      showWire:showHoldoutWire,
+    }));
+    if (replaceGarageDepth && reports['Authored Garage four plane depth']?.state === 'active' && legacyGarageHoldout) {
+      legacyGarageHoldout.suspendHelperDepth();
+      reports['exterior holdout'].depthActive = false;
+    }
+  }
+  if ((!reports['Authored Garage four plane depth'] && wall === 'garage-right') ||
+      (wall === 'garage-left' && compareAuthoredGarage)) {
+    await begin(wall === 'garage-right' ? 'Garage Right rear receiver clip' : 'Garage Left rear receiver clip',
+      () => mountAuthoredV5GarageRearClip({
+      ...shared,...pins,readBufferView,enabled:true,extendRear:garageRearMode === 'extended',
+      showWire:compareAuthoredGarage && showHoldoutWire,
+    }));
   }
   if (wall !== 'narrow') {
     await begin('connector instances', () => mountR10ConnectorInstancing({...shared,...pins,enabled:true}),
@@ -127,6 +141,11 @@ export async function mountCandidateFeatures({T,gltf,wall,root,scope,signal,isCu
     lowerFill=mountR10LowerFill({...shared,strength:LOWER_FILL[wall]});
     return lowerFill;
   });
+  if (!wall.startsWith('garage-')) {
+    await begin('Authored wall four plane depth', () => mountAuthoredWallFourPlane({
+      ...shared,...pins,readBufferView,showWire:showHoldoutWire,
+    }));
+  }
   return {
     update: () => lowerFill?.update(),
     sampleMotion: seconds => {wheel09?.sample(seconds);frontClock?.sample(seconds);},

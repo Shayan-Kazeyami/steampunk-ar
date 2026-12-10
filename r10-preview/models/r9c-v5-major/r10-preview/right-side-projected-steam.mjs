@@ -1,4 +1,4 @@
-import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs';
+import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
 import {steam} from '../r5/side-fx/r5-side-steam.mjs';
 
 const CONTACT_Z = .05491685516027;

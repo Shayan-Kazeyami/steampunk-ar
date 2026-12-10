@@ -1,4 +1,4 @@
-import {configureSignedPaneTrials} from '../r10-ar/quality/optical-trials.mjs';
+import {configureSignedPaneTrials} from '../r10-ar/quality/optical-trials.mjs?v=r12-assets';
 
 const files=['authored-flat.png','authored-normals-rough.png','front-radiance.webp'];
 const expectedScene='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
