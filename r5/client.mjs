@@ -3,6 +3,7 @@ import {GLTFLoader} from '../v17/vendor/GLTFLoader.js';
 import {DRACOLoader} from '../v17/vendor/DRACOLoader.js';
 import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
 import {inspectPinnedGlb,R5} from './model.mjs';
+import {prepareR5HouseMotion} from "./house-r5-motion.mjs";
 import {createSignedMotion} from './signed-motion.mjs';
 import {mountR5SignedOptics} from './glass/optics.mjs';
 import {bindR5GarageSparks} from './gr-r5-sparks.mjs';
@@ -15,26 +16,40 @@ const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',x))].
 const model=new URL('./assets/',import.meta.url);
 let pkg,draco,re,scene,cam,env,current,ag=0,busy=false,yaw=0,phi=0,distance=1,center=new T.Vector3();
 const motion=createSignedMotion({play:el('play-motion'),reset:el('reset-motion'),render});
-let sideFx=null,sparks=null,optics=null,fxRaf=0,fxEpoch,dead=false;
+let sideFx=null,sparks=null,optics=null,houseMotion=null,fxRaf=0,fxEpoch,dead=false;
+let housePaused=false,houseTime=0,houseLast=null;
 const reduceFx=matchMedia('(prefers-reduced-motion: reduce)');
 function stopFx(){
  if(fxRaf)cancelAnimationFrame(fxRaf);
- fxRaf=0;fxEpoch=undefined;sideFx?.stop();sparks?.reset();optics?.reset();
+ fxRaf=0;fxEpoch=undefined;houseLast=null;sideFx?.stop();sparks?.reset();optics?.reset();
 }
 function refreshFx(){
  stopFx();
- if(reduceFx.matches||document.hidden||dead||!(sideFx||sparks||optics)){if(!dead)render();return;}
+ if(reduceFx.matches||document.hidden||dead||!(sideFx||sparks||optics||(houseMotion&&!housePaused))){if(!dead)render();return;}
  const step=now=>{
   fxEpoch??=now;const t=(now-fxEpoch)/1000;
-  sideFx?.update(t,true);sparks?.frame(t);optics?.step(t);render();
+  sideFx?.update(t,true);sparks?.frame(t);optics?.step(t);
+  if(houseMotion&&!housePaused){
+   if(houseLast!==null)houseTime+=Math.min(.1,Math.max(0,(now-houseLast)/1000));
+   houseLast=now;houseMotion.sample(houseTime);
+  }
+  render();
   fxRaf=requestAnimationFrame(step);
  };
  fxRaf=requestAnimationFrame(step);
 }
 function clearFx(){
- stopFx();sideFx?.dispose();sparks?.dispose();optics?.dispose();sideFx=sparks=optics=null;
+ stopFx();sideFx?.dispose();sparks?.dispose();optics?.dispose();houseMotion?.dispose();sideFx=sparks=optics=houseMotion=null;housePaused=false;houseTime=0;
 }
 reduceFx.addEventListener('change',refreshFx);
+el('play-motion').addEventListener('click',()=>{
+ if(!houseMotion)return;
+ housePaused=!housePaused;el('play-motion').textContent=housePaused?'Play motion':'Pause motion';refreshFx();
+});
+el('reset-motion').addEventListener('click',()=>{
+ if(!houseMotion)return;
+ houseTime=0;houseMotion.reset();refreshFx();
+});
 document.addEventListener('visibilitychange',refreshFx);
 function resize(){
  if(!re)return;
@@ -74,6 +89,10 @@ async function draw(k){
   const b=new T.Box3().setFromObject(current),s=b.getSize(new T.Vector3());b.getCenter(center);
   distance=(Math.max(s.y,s.x/cam.aspect)/2)/Math.tan(T.MathUtils.degToRad(17))*1.12+s.z*.45;
   const root=g.scene.children[0];
+  if(k==='house')try{
+   const h=await prepareR5HouseMotion({T,root,assetSHA256:R5.sha,isCurrent:()=>id===ag&&!signal.aborted});
+   if(id!==ag||signal.aborted){h?.dispose();return;}houseMotion=h;
+  }catch(error){if(id===ag&&!signal.aborted)console.warn('House motion admission failed',error);}
   if(k==='garage-right')try{sparks=bindR5GarageSparks({T,gltf:g,json:j,wall:k,verifiedSha:R5.sha});}catch(error){console.warn('Spark receiver held',error);}
   if(k==='left-side'||k==='right-side')try{sideFx=mountR5SideEffects(T,root,{includeSteam:true});}catch(error){console.warn('Side effect receiver held',error);}
   if(k==='garage-right'||k==='garage-left')try{
@@ -81,7 +100,9 @@ async function draw(k){
    if(id!==ag||signal.aborted){lease?.dispose();return;}optics=lease;
   }catch(error){console.warn('Window receiver held',error);}
   if(id!==ag||signal.aborted)return;
-  yaw=phi=0;motion.attach(current,g.animations);refreshFx();status.textContent=wall.selectedOptions[0].textContent+' · camera off';front.disabled=angle.disabled=false;
+  yaw=phi=0;motion.attach(current,g.animations);
+  if(houseMotion){el('play-motion').disabled=false;el('reset-motion').disabled=false;el('play-motion').textContent=reduceFx.matches?'Play motion':'Pause motion';}
+  refreshFx();status.textContent=wall.selectedOptions[0].textContent+' · camera off';front.disabled=angle.disabled=false;
  }finally{wall.disabled=false;}
 }
 async function boot(){

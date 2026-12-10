@@ -1,3 +1,5 @@
+import {prepareR5HouseMotion} from "../r5/house-r5-motion.mjs";
+import {continueClip} from '../r5/continuity.mjs';
 // Local-only AR renderer for a byte-pinned self-contained R5 asset.
 // Inactive walls stay encoded. GLTFLoader is admitted exactly one root per parse.
 import {mountR5SideEffects} from "../r5/side-fx/r5-side-effects.mjs";
@@ -55,17 +57,6 @@ function poseFor(x){
  }
  return {p,q,w:(swap?hh:ww)*s,swap};
 }
-function endpointClosed(T,clip){
- return clip.tracks.length>0&&clip.tracks.every(t=>{
-  const k=t.getValueSize(),v=t.values,e=v.length-k;
-  if(k<1||e<k|| !Number.isFinite(t.times[0])||t.times[0]>.01||Math.abs(t.times.at(-1)-clip.duration)>.002)return false;
-  if(t instanceof T.QuaternionKeyframeTrack){
-   const a=new T.Quaternion().fromArray(v,0).normalize(),b=new T.Quaternion().fromArray(v,e).normalize();
-   return 1-Math.abs(a.dot(b))<1e-6;
-  }
-  return Array.from(v.slice(0,k)).every((f,i)=>Math.abs(f-v[e+i])<1e-5);
- });
-}
 export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgress=()=>{},onError=()=>{}}){
  const base=new URL(assets,location.href);
  fail(isSecureContext&&(local.includes(location.hostname)||location.origin==='https://shayan-kazeyami.github.io'&&base.pathname==='/steampunk-ar/')&&base.origin===location.origin&&base.pathname.endsWith('/')&&!base.username&&!base.password,'Use the Steampunk AR delivery address over HTTPS.');
@@ -76,7 +67,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
  let queue=Promise.resolve();const shutdown=new AbortController();
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  const state=()=>Object.freeze({ready,closed,encodedBytes:pkg?.blob.size??0,wallCount:pkg?.byWall.size??0,activeWall:active?.wall??null,decodedWallCount:active?1:0,
-   activeClips:active?.clipRules??[],animationSeconds:active?.mixer.time??0,activeEffects:active?.effects?.report().cues??[],renderedFrames:frames,draws:renderer?.info.render.calls??0,decodedBufferBytes:totalRead,everMounted:mounts,allClips:decodedClips});
+   activeClips:active?.clipRules??[],animationSeconds:active?.mixer.time??0,activeEffects:active?.effects?.report().cues??[],houseMotionOwners:active?.houseMotion?.owners??[],renderedFrames:frames,draws:renderer?.info.render.calls??0,decodedBufferBytes:totalRead,everMounted:mounts,allClips:decodedClips});
  async function load({signal}={}){
   if(pending)return pending;
   const sig=signal?AbortSignal.any([signal,shutdown.signal]):shutdown.signal;
@@ -135,7 +126,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   for(const i of images)i.close();
  }
  function drop(){
-  if(active){active.effects?.dispose();active.mixer.stopAllAction();active.mixer.uncacheRoot(active.gltf.scene);active.anchor.removeFromParent();liquidate(active.gltf.scene);}
+  if(active){active.houseMotion?.dispose();active.effects?.dispose();active.mixer.stopAllAction();active.mixer.uncacheRoot(active.gltf.scene);active.anchor.removeFromParent();liquidate(active.gltf.scene);}
   active=null;lastTime=null;
  }
  function render(){
@@ -159,7 +150,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   const package0=pkg, def=package0.byWall.get(wall);
   const {json,blob,start}=package0;
   const selected={...json,scene:0,scenes:[{nodes:[def.id]}],animations:def.clips};
-  let gltf,anchor,effects=null;
+  let gltf,anchor,effects=null,houseMotion=null;
   try{
    const manager=new T.LoadingManager();
    manager.setURLModifier(u=>{
@@ -183,17 +174,21 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
    fail(gltf.scene.children.length===1&&root?.userData?.wall===wall&&gltf.animations.length===def.clips.length,'Incorrect decoded wall or motions.');
    root.updateWorldMatrix(true,true);
    if(wall==="left-side"||wall==="right-side")try{effects=mountR5SideEffects(T,root,{includeSteam:true});}catch(e){console.warn("R5 side effect admission failed",e);}
+   if(wall==='house')try{
+    houseMotion=await prepareR5HouseMotion({T,root,assetSHA256:R5.sha,isCurrent:()=>id===token&&!closed});
+   }catch(e){if(id===token&&!closed)console.warn('House motion admission failed',e);}
+   if(closed||id!==token){houseMotion?.dispose();effects?.dispose();liquidate(gltf.scene);return false;}
    const placement=new T.Group();placement.matrix.fromArray(registrations[wall].targetToModel).multiply(root.matrixWorld.clone().invert());placement.matrixAutoUpdate=false;
    placement.add(gltf.scene);anchor=new T.Group();anchor.add(placement);scene.add(anchor);
    const mixer=new T.AnimationMixer(gltf.scene),clipRules=[];
    for(const clip of gltf.animations){
-    const repeat=endpointClosed(T,clip);
-    const action=mixer.clipAction(clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
-    action.clampWhenFinished=!repeat;action.play();clipRules.push({name:clip.name,repeat});
+    const play=continueClip(T,clip),{repeat,method,tailSeconds}=play;
+    const action=mixer.clipAction(play.clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
+    action.clampWhenFinished=!repeat;action.play();clipRules.push({name:clip.name,repeat,method,tailSeconds});
    }
-   active={wall,anchor,gltf,mixer,clipRules,effects};decodedClips=clipRules;mounts++;applyPose(wanted.pose);render();return true;
+   active={wall,anchor,gltf,mixer,clipRules,effects,houseMotion};decodedClips=clipRules;mounts++;applyPose(wanted.pose);render();return true;
   }catch(e){
-   effects?.dispose();if(anchor)anchor.removeFromParent();if(gltf)liquidate(gltf.scene);if(id===token&&!closed){wanted=null;render();onError(e);}return false;
+   houseMotion?.dispose();effects?.dispose();if(anchor)anchor.removeFromParent();if(gltf)liquidate(gltf.scene);if(id===token&&!closed){wanted=null;render();onError(e);}return false;
   }
  }
  function show({kind='found',wallId,detail}){
@@ -231,7 +226,8 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
    if(!document.hidden&&!reduced.matches){
     active.mixer.update(dt);
     active.effects?.update(active.mixer.time,true);
-   }else{active.effects?.stop();lastTime=null;}
+    active.houseMotion?.sample(active.mixer.time);
+   }else{active.effects?.stop();active.houseMotion?.reset();lastTime=null;}
   }else{lastTime=null;active?.effects?.stop();}
   render();
  }

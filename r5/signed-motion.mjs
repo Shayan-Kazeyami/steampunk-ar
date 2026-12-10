@@ -1,18 +1,7 @@
 import * as T from 'three';
 
-// A closed authored clip can loop without stepping at the seam. Other clips
-// play once and hold their last key, never synthesizing return motion.
-export function endpointClosed(clip){
- return clip.tracks.length>0&&clip.tracks.every(t=>{
-  const k=t.getValueSize(),v=t.values,e=v.length-k;
-  if(k<1||e<k||!Number.isFinite(t.times[0])||t.times[0]>.01||Math.abs(t.times.at(-1)-clip.duration)>.002)return false;
-  if(t instanceof T.QuaternionKeyframeTrack){
-   const a=new T.Quaternion().fromArray(v,0).normalize(),b=new T.Quaternion().fromArray(v,e).normalize();
-   return 1-Math.abs(a.dot(b))<1e-6;
-  }
-  return Array.from(v.slice(0,k)).every((f,i)=>Math.abs(f-v[e+i])<1e-5);
- });
-}
+import {continueClip,endpointClosed as sameEnds} from './continuity.mjs';
+export function endpointClosed(clip){return sameEnds(T,clip);}
 
 export function createSignedMotion({play,reset,render}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,7 +46,7 @@ export function createSignedMotion({play,reset,render}){
    if(!clips.length)return;
    const mixer=new T.AnimationMixer(root);
    const actions=clips.map(c=>{
-    const repeat=endpointClosed(c);const a=mixer.clipAction(c).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
+    const {clip,repeat}=continueClip(T,c);const a=mixer.clipAction(clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
     a.clampWhenFinished=!repeat;return a.play();
    });
    active={root,mixer,actions};mixer.update(0);refresh();schedule();
