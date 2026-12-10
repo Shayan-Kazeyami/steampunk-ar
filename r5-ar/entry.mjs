@@ -49,7 +49,8 @@ async function prepare(){
      if(phase==='closed'||phase==='failed')startup.hidden=false;
     },onTarget:o=>{
      if(o.wallId==='garage-left'||o.wallId==='garage-right'){
-      choices.reset();binder.hide();if(o.kind!=='lost')set('Garage overlays are not available in this preview. Try a different wall.');return;
+      if(o.kind==='lost')return;
+      choices.reset();binder.hide();set('Garage overlays are not available in this preview. Try a different wall.');return;
      }
      choices.accept(o);
     },manualTargetStatus:true});
