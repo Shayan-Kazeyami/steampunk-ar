@@ -1,0 +1,22 @@
+{
+  "format": "glTF 2.0 binary",
+  "bytes": 167104264,
+  "sha256": "0f96d9f0986cfd4c6c5bc6113f18423a5bf362747015dcad08310de9de34b52c",
+  "parts": [
+    {
+      "name": "model-r5-00.bin",
+      "bytes": 58720256,
+      "sha256": "ae16e7dc777ae2e148451394eed9cd57cf475229ac95552eb13ef0e8d0d8ec3f"
+    },
+    {
+      "name": "model-r5-01.bin",
+      "bytes": 58720256,
+      "sha256": "790a78feddfe4d6514fe0bc5510bd8cc455728bcc4a1a4e3319ee33f6787c6e8"
+    },
+    {
+      "name": "model-r5-02.bin",
+      "bytes": 49663752,
+      "sha256": "3a2c10d75f42ac63c833aedbd7216e154b7cc7ff9a3e8c5041a6d0471e783389"
+    }
+  ]
+}
