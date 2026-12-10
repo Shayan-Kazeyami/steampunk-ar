@@ -67,7 +67,11 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
  let pending,ready=false,closed=false,wanted,active,token=0,xrCanvas,lastViewport,viewReady=false,lastTime=null,frames=0,mounts=0,totalRead=0,decodedClips=[];
  let queue=Promise.resolve();const shutdown=new AbortController();
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ const archiveEnabled=new URL(location.href).searchParams.get('legacyGearDraft')==='1';
+ if(archiveEnabled){const intro=document.getElementById('camera-intro');if(intro){const note=document.createElement('strong');note.textContent='Archive motion review: gear clearance has not been checked. ';intro.prepend(note);}}
+ const archiveWalls=new Set(['driveway','house','left-side','right-side']);
  const state=()=>Object.freeze({ready,closed,encodedBytes:pkg?.blob.size??0,wallCount:pkg?.byWall.size??0,activeWall:active?.wall??null,decodedWallCount:active?1:0,
+   archiveDraft:active?.archive?{count:active.archive.count,bindings:active.archive.bindings,seconds:active.archiveRenderedSeconds}:null,
    activeClips:active?.clipRules??[],animationSeconds:active?.mixer.time??0,activeEffects:active?.effects?.report().cues??[],houseMotionOwners:active?.houseMotion?.owners??[],narrowCornerMotion:!!active?.narrowCorners,renderedFrames:frames,draws:renderer?.info.render.calls??0,decodedBufferBytes:totalRead,everMounted:mounts,allClips:decodedClips});
  async function load({signal}={}){
   if(pending)return pending;
@@ -137,7 +141,11 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   const w=Math.max(1,overlayCanvas.clientWidth),h=Math.max(1,overlayCanvas.clientHeight),dpr=Math.min(1.25,devicePixelRatio||1);
   if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr);
   if(overlayCanvas.width!==Math.floor(w*dpr)||overlayCanvas.height!==Math.floor(h*dpr))renderer.setSize(w,h,false);
-  renderer.render(scene,camera);frames++;
+  const archiveTime=viewReady&&!document.hidden&&!reduced.matches?active.mixer.time:0;
+  active.archiveRenderedSeconds=active.archive?archiveTime:0;
+  if(active.archive) active.archive.draw(archiveTime,()=>renderer.render(scene,camera));
+  else renderer.render(scene,camera);
+  frames++;
  }
  function applyPose(q){
   if(!active)return;
@@ -151,7 +159,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   const package0=pkg, def=package0.byWall.get(wall);
   const {json,blob,start}=package0;
   const selected={...json,scene:0,scenes:[{nodes:[def.id]}],animations:def.clips};
-  let gltf,anchor,effects=null,houseMotion=null,narrowCorners=null;
+  let gltf,anchor,effects=null,houseMotion=null,narrowCorners=null,archive=null;
   try{
    const manager=new T.LoadingManager();
    manager.setURLModifier(u=>{
@@ -179,6 +187,10 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
    if(wall==='house')try{
     houseMotion=await prepareR5HouseMotion({T,root,assetSHA256:R5.sha,isCurrent:()=>id===token&&!closed});
    }catch(e){if(id===token&&!closed)console.warn('House motion admission failed',e);}
+   if(archiveEnabled&&archiveWalls.has(wall))try{
+    const {bindLegacyGears}=await import('./legacy-gear-motion.mjs');
+    if(id===token&&!closed)archive=bindLegacyGears(T,root,wall,R5.sha);
+   }catch(e){if(id===token&&!closed)console.warn('Archived gear draft admission failed; showing signed motion only.',e);}
    if(closed||id!==token){narrowCorners?.dispose();houseMotion?.dispose();effects?.dispose();liquidate(gltf.scene);return false;}
    const placement=new T.Group();placement.matrix.fromArray(registrations[wall].targetToModel).multiply(root.matrixWorld.clone().invert());placement.matrixAutoUpdate=false;
    placement.add(gltf.scene);anchor=new T.Group();anchor.add(placement);scene.add(anchor);
@@ -188,7 +200,7 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
     const action=mixer.clipAction(play.clip).setLoop(repeat?T.LoopRepeat:T.LoopOnce,repeat?Infinity:1);
     action.clampWhenFinished=!repeat;action.play();clipRules.push({name:clip.name,repeat,method,tailSeconds});
    }
-   active={wall,anchor,gltf,mixer,clipRules,effects,houseMotion,narrowCorners};decodedClips=clipRules;mounts++;applyPose(wanted.pose);render();return true;
+   active={wall,anchor,gltf,mixer,clipRules,effects,houseMotion,narrowCorners,archive,archiveRenderedSeconds:0};decodedClips=clipRules;mounts++;applyPose(wanted.pose);render();return true;
   }catch(e){
    narrowCorners?.dispose();houseMotion?.dispose();effects?.dispose();if(anchor)anchor.removeFromParent();if(gltf)liquidate(gltf.scene);if(id===token&&!closed){wanted=null;render();onError(e);}return false;
   }
