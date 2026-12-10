@@ -3,6 +3,10 @@ import {GLTFLoader} from '../v17/vendor/GLTFLoader.js';
 import {DRACOLoader} from '../v17/vendor/DRACOLoader.js';
 import {RoomEnvironment} from '../v17/vendor/RoomEnvironment.js';
 import {inspectPinnedGlb,R5} from './model.mjs';
+import {createSignedMotion} from './signed-motion.mjs';
+import {mountR5SignedOptics} from './glass/optics.mjs';
+import {bindR5GarageSparks} from './gr-r5-sparks.mjs';
+import {mountR5SideEffects} from './side-fx/r5-side-effects.mjs';
 const el=x=>document.getElementById(x);
 const start=el('start'),status=el('status'),wall=el('wall'),canvas=el('view'),bar=el('progress'),front=el('front'),angle=el('angle');
 const controller=new AbortController(),signal=controller.signal;
@@ -10,10 +14,34 @@ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',x))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const model=new URL('./assets/',import.meta.url);
 let pkg,draco,re,scene,cam,env,current,ag=0,busy=false,yaw=0,phi=0,distance=1,center=new T.Vector3();
+const motion=createSignedMotion({play:el('play-motion'),reset:el('reset-motion'),render});
+let sideFx=null,sparks=null,optics=null,fxRaf=0,fxEpoch,dead=false;
+const reduceFx=matchMedia('(prefers-reduced-motion: reduce)');
+function stopFx(){
+ if(fxRaf)cancelAnimationFrame(fxRaf);
+ fxRaf=0;fxEpoch=undefined;sideFx?.stop();sparks?.reset();optics?.reset();
+}
+function refreshFx(){
+ stopFx();
+ if(reduceFx.matches||document.hidden||dead||!(sideFx||sparks||optics)){if(!dead)render();return;}
+ const step=now=>{
+  fxEpoch??=now;const t=(now-fxEpoch)/1000;
+  sideFx?.update(t,true);sparks?.frame(t);optics?.step(t);render();
+  fxRaf=requestAnimationFrame(step);
+ };
+ fxRaf=requestAnimationFrame(step);
+}
+function clearFx(){
+ stopFx();sideFx?.dispose();sparks?.dispose();optics?.dispose();sideFx=sparks=optics=null;
+}
+reduceFx.addEventListener('change',refreshFx);
+document.addEventListener('visibilitychange',refreshFx);
 function resize(){
  if(!re)return;
  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
- re.setPixelRatio(Math.min(devicePixelRatio||1,1.25));re.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ const dpr=Math.min(devicePixelRatio||1,1.25);
+ if(re.getPixelRatio()!==dpr)re.setPixelRatio(dpr);
+ if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr)||cam.aspect!==w/h){re.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 }
 function render(){
  if(!current)return;resize();cam.position.set(center.x+Math.sin(yaw)*Math.cos(phi)*distance,center.y+Math.sin(phi)*distance,center.z+Math.cos(yaw)*Math.cos(phi)*distance);cam.lookAt(center);re.render(scene,cam);
@@ -31,21 +59,29 @@ function webgl(){
  draco=new DRACOLoader().setDecoderPath(new URL('../v17/vendor/draco/',import.meta.url).href).setWorkerLimit(2);
 }
 async function draw(k){
- const id=++ag;if(current){current.removeFromParent();dispose(current);current=null;re.clear();}
+ const id=++ag;clearFx();motion.detach();if(current){current.removeFromParent();dispose(current);current=null;re.clear();}
  status.textContent='Opening '+wall.selectedOptions[0].textContent+'…';wall.disabled=true;
  try{
   const def=pkg.byWall.get(k);check(def,'Wall unavailable.');
-  const j=pkg.json, only={...j,scene:0,scenes:[{nodes:[def.id]}],animations:[]};
+  const j=pkg.json, only={...j,scene:0,scenes:[{nodes:[def.id]}],animations:def.clips};
   const manager=new T.LoadingManager();manager.setURLModifier(u=>{if(u.startsWith('blob:')||u.startsWith('data:'))return u;throw Error('Unexpected remote model asset.');});
   const ld=new GLTFLoader(manager).setDRACOLoader(draco);
   ld.register(()=>({name:'one-pinned-wall',loadBufferView(i){const v=j.bufferViews[i];const a=pkg.start+(v.byteOffset??0);return pkg.blob.slice(a,a+v.byteLength).arrayBuffer();},loadBuffer(){throw Error('Unexpected full buffer decode.');}}));
   const g=await ld.parseAsync(JSON.stringify(only),location.href);
   if(id!==ag||signal.aborted){dispose(g.scene);return;}
-  check(g.scene.children.length===1&&g.scene.children[0].userData.wall===k,'Wall identity mismatch.');
+  check(g.scene.children.length===1&&g.scene.children[0].userData.wall===k&&g.animations.length===def.clips.length,'Wall identity mismatch.');
   current=g.scene;scene.add(current);canvas.hidden=false;resize();
   const b=new T.Box3().setFromObject(current),s=b.getSize(new T.Vector3());b.getCenter(center);
   distance=(Math.max(s.y,s.x/cam.aspect)/2)/Math.tan(T.MathUtils.degToRad(17))*1.12+s.z*.45;
-  yaw=phi=0;render();status.textContent=wall.selectedOptions[0].textContent+' · camera off';front.disabled=angle.disabled=false;
+  const root=g.scene.children[0];
+  if(k==='garage-right')try{sparks=bindR5GarageSparks({T,gltf:g,json:j,wall:k,verifiedSha:R5.sha});}catch(error){console.warn('Spark receiver held',error);}
+  if(k==='left-side'||k==='right-side')try{sideFx=mountR5SideEffects(T,root,{includeSteam:true});}catch(error){console.warn('Side effect receiver held',error);}
+  if(k==='garage-right'||k==='garage-left')try{
+   const lease=await mountR5SignedOptics({T,root,wall:k,modelSHA:R5.sha,signal,stillCurrent:()=>id===ag&&!signal.aborted,cameraOff:true});
+   if(id!==ag||signal.aborted){lease?.dispose();return;}optics=lease;
+  }catch(error){console.warn('Window receiver held',error);}
+  if(id!==ag||signal.aborted)return;
+  yaw=phi=0;motion.attach(current,g.animations);refreshFx();status.textContent=wall.selectedOptions[0].textContent+' · camera off';front.disabled=angle.disabled=false;
  }finally{wall.disabled=false;}
 }
 async function boot(){
@@ -73,4 +109,4 @@ let tracking;
 canvas.addEventListener('pointerdown',e=>{tracking={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!tracking)return;yaw+=(e.clientX-tracking.x)*.009;phi=Math.max(-.55,Math.min(.55,phi+(e.clientY-tracking.y)*.007));tracking={x:e.clientX,y:e.clientY};render();});
 for(const s of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(s,()=>{tracking=null});
-addEventListener('resize',render);addEventListener('pagehide',()=>{ag++;controller.abort();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
+addEventListener('resize',render);addEventListener('pagehide',()=>{ag++;dead=true;controller.abort();clearFx();motion.destroy();if(current)dispose(current);draco?.dispose();env?.dispose();re?.dispose()},{once:true});
