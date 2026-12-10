@@ -56,20 +56,35 @@ main:has(#camera-view[hidden]) #startup:has(#preload-bar[value="100"]){display:n
 }
 @media(max-width:370px){.jz-hero{padding:19px 10px 16px}.jz-intro{font-size:.95rem}.jz-hero header{font-size:.60rem}}
 </style>
-</head>
+<style id="jz-home-v2">
+main:has(#camera-view[hidden]){
+ display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;
+ padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));
+}
+.jz-hero{padding:clamp(24px,5vh,52px) 13px}
+.jz-intro{margin:clamp(12px,3vh,26px) auto .28rem;color:#e5d0b9}
+main:has(#preload-bar[value="100"]) .jz-intro{display:none}
+.jz-footer{margin-top:clamp(6px,2vh,17px)}
+@media (max-height:490px){
+ .jz-hero{padding:16px 12px 15px}
+ .jz-hero h1{font-size:clamp(1.9rem,6vw,3rem)}
+ .jz-intro{margin:.55rem auto .05rem}
+ .jz-footer{margin-top:.3rem}
+}
+</style></head>
 <body><main>
 <section class="jz-hero" aria-labelledby="show-title">
-<header>STEAMPUNK IN AUGMENTED REALITY</header>
+<header>STEAMPUNK AR</header>
 <h1 id="show-title">JZ Light Show</h1>
 <p class="jz-credit">AR experience by <strong>Kazeyami Innovations</strong></p>
 </section>
-<p class="jz-intro" id="camera-intro">Point your rear camera at one of the seven printed walls to see the artwork come to life.</p>
+<p class="jz-intro" id="camera-intro">Scan a printed wall.</p>
 <div id="camera-view" class="camera-view" hidden><canvas id="camera-canvas" aria-label="Rear camera view" hidden></canvas><canvas id="overlay-canvas" aria-hidden="true" hidden></canvas></div>
 <section id="startup" aria-label="Preparing seven walls"><progress id="preload-bar" value="0" max="100" aria-label="Wall file download progress"></progress><p id="preload-detail">Preparing the seven walls.</p><button id="retry-prepare" type="button" hidden>Retry loading</button></section>
 <p id="camera-status" role="status" aria-live="polite">Camera off</p>
 <div id="camera-actions"><button id="start-camera" class="primary" type="button" disabled>Start Camera</button><button id="fullscreen-camera" type="button" hidden>Fullscreen</button><button id="camera-motion" type="button" hidden>Play motion &amp; effects</button><button id="pause-camera" type="button" hidden>Pause</button><button id="close-camera" type="button" hidden>Close camera</button></div>
 <footer class="jz-footer">
-<a class="jz-preview" href="../r10-preview/">Explore in 3D without a camera <span aria-hidden="true">&nbsp;↗</span></a>
-<p id="camera-privacy">The camera stays off until you start it. Camera footage is not uploaded.</p>
+<a class="jz-preview" href="../r10-preview/">View in 3D <span aria-hidden="true">&nbsp;↗</span></a>
+<p id="camera-privacy">No camera footage is uploaded.</p>
 </footer></main><script type="module" src="./entry.mjs?v=r10-motion-full"></script></body></html>
 
