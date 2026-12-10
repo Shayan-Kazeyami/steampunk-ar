@@ -13,7 +13,7 @@ export function mountR5DrivewayTwoGears({T,gltf,assetSHA256,manifest}){
  const nodes=rotors.map(v=>{
   const matches=root.children.filter(x=>assoc(x)===v.owner);HOLD(matches.length===1,'missing or ambiguous '+v.id);
   const o=matches[0],c=o.children[0],r=json.nodes[v.owner],ch=json.nodes[v.child],p=json.meshes[v.mesh]?.primitives;
-  HOLD(o.userData?.sourceId===v.id&&o.children.length===1&&o.matrixAutoUpdate&&!o.isMesh&&c?.isMesh&&!c.isInstancedMesh&&assoc(c)===v.child&&c.userData?.sourceId===v.childId,'wrong exact parent/child '+v.id);
+  HOLD(o.userData?.sourceId===v.id&&o.children.length===1&&o.matrixAutoUpdate&&!o.isMesh&&c?.isMesh&&!c.isInstancedMesh&&gltf.parser.associations.get(c)?.meshes===v.mesh&&c.userData?.sourceId===v.childId,'wrong exact parent/child '+v.id);
   HOLD(r.children.length===1&&r.children[0]===v.child&&ch.mesh===v.mesh&&p?.length===1&&p[0].attributes.POSITION===v.positionAccessor&&p[0].indices===v.indexAccessor&&c.geometry.index?.count===12282&&c.geometry.getAttribute('position').count===3151,'wrong primitive '+v.id);
   HOLD(!json.animations?.some(a=>a.channels.some(x=>[v.owner,v.child].includes(x.target.node))),'signed action already owns '+v.id);
   HOLD(near(o.position.toArray(),v.ownerTRS.translation)&&near(o.quaternion.toArray(),v.ownerTRS.rotation)&&near(o.scale.toArray(),v.ownerTRS.scale),'owner pose changed '+v.id);
@@ -36,3 +36,5 @@ export function mountR5DrivewayTwoGears({T,gltf,assetSHA256,manifest}){
   reset, dispose(){if(dead)return;reset();dead=true;if(root[OWNER]===mark)delete root[OWNER];}
  });
 }
+
+

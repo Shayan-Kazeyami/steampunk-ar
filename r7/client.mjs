@@ -24,7 +24,7 @@ let sideFx=null,sparks=null,optics=null,houseMotion=null,narrowCorners=null,driv
 let housePaused=false,houseTime=0,houseLast=null,drivewayTime=0;
 const archiveBtn=el('archive-motion');
 let archiveLease=null,archiveEnabled=false,archiveTime=0,archiveLast=null,signedClips=[];
-const archiveStatus=()=>{archiveBtn.disabled=!archiveLease;archiveBtn.setAttribute('aria-pressed',String(archiveEnabled));archiveBtn.textContent=archiveEnabled?'Return to signed motion':'Archived gear review';};
+const archiveStatus=()=>{archiveBtn.disabled=!archiveLease;archiveBtn.dataset.gearGroups=String(archiveLease?.count??0);archiveBtn.setAttribute('aria-pressed',String(archiveEnabled));archiveBtn.textContent=archiveEnabled?'Return to signed motion':'Archived gear review';};
 function resetMode(){
  archiveEnabled=false;archiveLast=null;archiveTime=0;archiveLease=null;signedClips=[];archiveStatus();
 }
