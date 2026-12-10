@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14110e"><meta name="robots" content="noindex,nofollow">
 <title>JZ Light Show | 3D Preview</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wPAWnbNdcA62S5FD+ZG7ctU0bT4NbZ3oRYo4MxkADUA='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wPAWnbNdcA62S5FD+ZG7ctU0bT4NbZ3oRYo4MxkADUA=' 'sha256-1jtHPVe/gF55eZgGnYyiaUHooIZPi4i8X5DIGdFTVk4='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=()">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="./preview-ui.css?v=r10-client">
 <script type="importmap">{"imports":{"three":"../v17/vendor/three.module.min.js"}}</script></head>
@@ -14,10 +14,10 @@
 <div class="intro">
 <svg class="ornament" width="92" height="92" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="43" stroke="currentColor" opacity=".28"/><circle cx="50" cy="50" r="33" stroke="currentColor" stroke-dasharray="2 5" opacity=".38"/><path d="m50 24 22 13v26L50 76 28 63V37l22-13Zm0 26 22-13M50 50 28 37m22 13v26" stroke="currentColor" stroke-width="1.5"/></svg>
 <p class="lead">Explore the seven walls</p><p class="caption">Orbit the artwork and watch it come to life. No camera needed.</p>
-<button id="start" type="button">Load 3D preview</button>
+<button id="start" type="button" autocomplete="off" disabled>Load 3D preview</button>
 </div>
 </div>
-<div class="load-state"><p id="status" role="status">Initial download: 74 MB.</p><progress id="progress" max="100" value="0" hidden aria-label="Model download progress"></progress></div>
+<div class="load-state"><span id="preparing" role="status">Preparing the 3D viewer…</span><p id="status" role="status" hidden>Initial download: 74 MB.</p><progress id="progress" max="100" value="0" hidden aria-label="Model download progress"></progress></div>
 <div class="toolbar">
 <label class="wall-control" for="wall"><span>Wall</span><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select></label>
 <span class="hint">Drag to orbit</span>
@@ -26,4 +26,25 @@
 </div>
 </section>
 <footer>AR experience by <span>Kazeyami Innovations</span></footer>
-</main><script type="module" src="./preview.mjs?v=r10-motion-full"></script></body></html>
+</main><script>
+{
+  const start = document.getElementById('start');
+  const status = document.getElementById('status');
+  const readyMessage = status.textContent;
+  const reload = () => {
+    if (status.textContent === readyMessage) {
+      status.textContent = 'The 3D viewer could not start. Reload the page to try again.';
+    }
+    start.textContent = 'Reload 3D preview';
+    start.addEventListener('click', () => location.reload(), {once: true});
+  };
+  import('./preview.mjs?v=r10-motion-full').then(() => {
+    if (typeof window.r10Review?.read !== 'function' ||
+        status.textContent === 'The 3D model could not load. Reload the page to try again.') reload();
+  }, reload).finally(() => {
+    document.getElementById('preparing').hidden = true;
+    status.hidden = false;
+    start.disabled = false;
+  });
+}
+</script></body></html>

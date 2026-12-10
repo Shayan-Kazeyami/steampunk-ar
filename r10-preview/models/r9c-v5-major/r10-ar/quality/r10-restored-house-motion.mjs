@@ -1,10 +1,19 @@
 import pin from './house-motion-pin.mjs';
+import {bindR12HouseInstruments} from './r12-house-instruments.mjs?v=r12-hn';
 import {admitR10Motion} from './r10-motion-guard.mjs?v=r12-assets';
 
 export async function mountR10RestoredHouseMotion(options = {}) {
  const admission = await admitR10Motion(pin, options);
  if (!admission) return null;
  const {T} = options;
+ let instruments = null;
+ try { instruments = await bindR12HouseInstruments(options); }
+ catch (error) { console.warn('House instrument motion held', error); }
+ if (!admission.isCurrent() || options.signal?.aborted) {
+  instruments?.dispose();
+  admission.release();
+  return null;
+ }
  const axis = new T.Vector3(0, 0, 1), q0 = new T.Quaternion();
  const q1 = new T.Quaternion(), delta = new T.Quaternion();
  const rows = admission.rows.map(({owner, motion}) => ({
@@ -12,7 +21,7 @@ export async function mountR10RestoredHouseMotion(options = {}) {
   inverseOrigin: !motion.procedural && motion.rotation ? new T.Quaternion().fromArray(motion.rotation[0]).normalize().invert() : null
  }));
  let closed = false;
- function reset() {
+ function resetGears() {
   for (const {owner, position, quaternion} of rows) {
    owner.position.copy(position);
    owner.quaternion.copy(quaternion);
@@ -21,7 +30,8 @@ export async function mountR10RestoredHouseMotion(options = {}) {
  }
  function sample(t) {
   if (closed || !admission.isCurrent() || !Number.isFinite(t) || t < 0) return;
-  reset();
+  resetGears();
+  instruments?.sample(t);
   if (t === 0) return;
   const phase = (t % 16) * 2, k = Math.floor(phase), fraction = phase - k;
   for (const {owner, motion, quaternion, inverseOrigin} of rows) {
@@ -39,8 +49,9 @@ export async function mountR10RestoredHouseMotion(options = {}) {
    owner.updateMatrix();
   }
  }
+ function reset() { resetGears(); instruments?.reset(); }
  return Object.freeze({
-  owners: Object.freeze(pin.rows.map(row => row.owner)), sample, reset,
-  dispose() { if (!closed) { reset(); closed = true; admission.release(); } }
+  owners: Object.freeze([...pin.rows.map(row => row.owner), ...(instruments?.owners ?? [])]), sample, reset,
+  dispose() { if (!closed) { resetGears(); instruments?.dispose(); closed = true; admission.release(); } }
  });
 }

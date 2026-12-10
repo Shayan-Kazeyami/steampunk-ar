@@ -6,7 +6,7 @@ import {readVerifiedModelPart} from '../r10-ar/r10-model-transport.mjs?v=r12-res
 import {inspectPinnedGlb} from '../r10-ar/r10-pinned-gltf.mjs?v=r12-assets';
 import {R10_PIN,r12DeliveryBase} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
 import {resolveMotionPlayback} from '../r10-ar/quality/r10-motion-playback.mjs';
-import {createPreviewLegacy} from './legacy-preview.mjs?v=r12-assets';
+import {createPreviewLegacy} from './legacy-preview.mjs?v=r12-hn';
 
 const el=x=>document.getElementById(x);
 const {start,status,wall,view:canvas,progress:bar,front,angle}=Object.fromEntries(

@@ -24,6 +24,10 @@ function narrowPuffExpansion(lifeProgress){
  const t=clamp((lifeProgress-.03)/(.34-.03),0,1);
  return .48*t*t*(3-2*t);
 }
+function narrowPuffBroaden(lifeProgress, phase){
+ const t=clamp((lifeProgress-.045)/(.34-.045),0,1);
+ return .90*t*t*(3-2*t)*(.92+.08*Math.cos(phase));
+}
 export function mountR38DraftEffects({THREE:T,modelRoot,rows,assetHash,wallId,invalidate=()=>{}}){
  if(!T||!modelRoot?.isObject3D||!Array.isArray(rows)||!/^[a-f0-9]{64}$/.test(assetHash??''))return {count:0,tick(){},dispose(){}};
  const box=localFrame(T,modelRoot);if(!box)return {count:0,tick(){},dispose(){}};
@@ -90,10 +94,11 @@ export function mountR38DraftEffects({THREE:T,modelRoot,rows,assetHash,wallId,in
      v.y+=scale*(.092*l*l+f*(.009*Math.sin(5.5*age-a)+.004*Math.cos(11.1*age+.54*a)));
      v.z+=scale*f*(.012*Math.cos(5.1*age+a)+.005*Math.sin(14.2*age+a));
      smokePos.setXYZ(at,v.x,v.y,v.z);
-     // Keep the initial mouth tight and compensate gently for wider overlapping sprites.
+     // Retain the vent-sized emergence, then vary the broader cloud across its particles.
      const expansion=expandPuff?narrowPuffExpansion(l):0;
-     fade.array[at]=.72*Math.min(1,14*l)*Math.pow(1-l,1.55)/(1+.24*expansion);
-     puff.array[at]=(.014+.108*l)*scale*(1+expansion);
+     const broaden=expandPuff?narrowPuffBroaden(l,a):0;
+     fade.array[at]=.72*Math.min(1,14*l)*Math.pow(1-l,1.55)/((1+.24*expansion)*(1+.12*broaden));
+     puff.array[at]=(.014+.108*l)*scale*(1+expansion)*(1+broaden);
     }
    }
    smokeObj.visible=any;smokePos.needsUpdate=fade.needsUpdate=puff.needsUpdate=true;

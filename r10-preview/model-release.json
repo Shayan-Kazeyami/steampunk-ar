@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "revision": "r12",
-  "engine": "./models/r9c-v5-major/r10-preview/preview.mjs?v=r12-preview-resume",
+  "engine": "./models/r9c-v5-major/r10-preview/preview.mjs?v=r12-hn",
   "model": {
     "name": "steampunk-v5-geometry.glb",
     "bytes": 37094636,
@@ -25,11 +25,11 @@
   "specifications": "../assets/r12/specs.json",
   "reviewPayload": {
     "scope": "public camera-off model and runtime",
-    "bytes": 40267441,
-    "files": 97,
-    "aggregateSha256": "4cc7d6e36170a73b7908a567d0747cc3720bdd470a4f5cd4a61e6faba932820a"
+    "bytes": 40274517,
+    "files": 98,
+    "aggregateSha256": "cfb2b05774f43088a7676398cc798622f1ca842e38b88a5c8ab8b661ffee1da0"
   },
   "displayName": "R12",
-  "description": "R12 camera-off preview with eight-triangle depth coverage on all seven walls, external V5 animation and local-time Garage clocks.",
+  "description": "R12 Preview with House instrument motion and steam, more visible Narrow steam, and eight-triangle holdouts on all seven walls.",
   "status": "camera-off review"
 }

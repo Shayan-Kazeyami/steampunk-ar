@@ -1,12 +1,12 @@
-import {mountR10HistoricalHouseDrivewayFX} from './r10-house-driveway-fx.mjs?v=r12-assets';
+import {mountR10HistoricalHouseDrivewayFX} from './r10-house-driveway-fx.mjs?v=r12-hn';
 import {bindR5GarageSparks} from './gr-sparks.mjs?v=r12-assets';
 import {createCameraOffGarageOptics} from './camera-off-glass-hook.mjs?v=r12-assets';
 import {R10_OPTICS_MANIFEST} from './r10-optics-manifest.mjs';
 import {prepareR10GarageMotion} from './r10-garage-motion.mjs?v=r12-assets';
 import {mountR5SideEffects} from './r7-side-effects.mjs?v=r12-assets';
-import {mountOriginalR5Cues} from './pilot-fx/mount-original-r5-cues.mjs';
+import {mountOriginalR5Cues} from './pilot-fx/mount-original-r5-cues.mjs?v=r12-hn';
 import {R10_LINEAGE} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
-import {mountRestoredMotion, mountCandidateFeatures} from '../r10-ar/candidate-motion-and-features.mjs?v=r12-assets';
+import {mountRestoredMotion, mountCandidateFeatures} from '../r10-ar/candidate-motion-and-features.mjs?v=r12-hn';
 import {bindLegacyGears} from './legacy-gear-motion.mjs?v=r12-assets';
 import {mountGarageRightProjectedSteam} from '../r10-ar/garage-right-projected-steam.mjs?v=r12-assets';
 import {mountDrivewayProjectedSteam} from './driveway-projected-steam.mjs?v=r12-assets';

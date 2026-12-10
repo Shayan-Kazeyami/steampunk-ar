@@ -1,6 +1,6 @@
 import PIN from './exact-r5-cue-pins.mjs';
 import {mountOriginalRightSparkKernel} from './right-original-spark-kernel.mjs';
-import {mountR38DraftEffects} from './narrow-original-steam-kernel.mjs';
+import {mountR38DraftEffects} from './narrow-original-steam-kernel.mjs?v=r12-hn';
 
 const key=Symbol.for('steampunk.r5.original-five-effects');
 const fail=(ok,m)=>{if(!ok)throw Error('Original R5 FX held: '+m);};

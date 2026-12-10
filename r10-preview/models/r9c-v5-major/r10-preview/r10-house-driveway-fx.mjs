@@ -1,35 +1,104 @@
+import {createR38SteamDraw} from '../r10-ar/garage-right-projected-steam.mjs?v=r12-assets';
 import {R10_PIN} from '../r10-ar/r10-asset-pin.mjs?v=r12-assets';
 import {makeLampFlicker,mountFixtureBloom} from '../r10-ar/quality/r10-lamp-flicker-bloom.mjs';
 import {registeredLampBloom} from '../r10-ar/quality/optical-trials.mjs?v=r12-assets';
 export const EXACT_FX_SHA="535e2674a98b2b3ee5074b37385740062606113e4d47a158905df6df1ad8405c";
-const STEAM=[{"id":"T1","owner":"n5107","position":[-0.22740182605512024,-0.1443984673404272,0.1308530139371855],"direction":[-0.22,0.77,0.72],"timeShift":3.18,"old":{"translation":[-0.2665252685546875,-0.17364399135112762,0.11336787790060043],"rotation":[-0.5000001192092896,0.4999999403953552,-0.5000001192092896,0.4999998211860657],"scale":[0.829562246799469,0.829562246799469,0.8295625448226929]},"current":{"translation":[-0.2665252685546875,-0.17364399135112762,0.07643492519855499],"rotation":[-0.5000001192092896,0.4999999403953552,-0.5000001192092896,0.4999998211860657],"scale":[0.829562246799469,0.829562246799469,0.8295625448226929]},"index":6701},{"id":"T2","owner":"n5108","position":[-0.38146766530216947,0.12287547423131844,0.14773739871780975],"direction":[0.21,0.77,0.72],"timeShift":3.71,"old":{"translation":[-0.3814678192138672,0.08375204354524612,0.1133677139878273],"rotation":[0,0.7071065902709961,-0.7071069478988647,5.882022424685829e-09],"scale":[0.8295624852180481,0.8295621871948242,0.8295621871948242]},"current":{"translation":[-0.3814678192138672,0.08375205099582672,0.07643476128578186],"rotation":[0,0.7071065902709961,-0.7071070075035095,5.8820233128642485e-09],"scale":[0.8295624256134033,0.8295621275901794,0.8295621275901794]},"index":6703}];
-function makeArchiveSteam(THREE,anchor,e){
- const n=38, positions=new Float32Array(n*3),fade=new Float32Array(n),size=new Float32Array(n);
- const geometry=new THREE.BufferGeometry();
- for(const [key,data,components] of [['position',positions,3],['puffFade',fade,1],['puffSize',size,1]])geometry.setAttribute(key,new THREE.BufferAttribute(data,components).setUsage(THREE.DynamicDrawUsage));
- // Exact C187 R38 steam shaders copied from the pinned original, not a plain PointsMaterial.
- const material=new THREE.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,uniforms:{viewportHeight:{value:720}},vertexShader:"attribute float puffFade; attribute float puffSize; uniform float viewportHeight; varying float a;\n    void main(){a=puffFade;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;\n    float modelScale=length(modelViewMatrix[0].xyz);gl_PointSize=clamp(puffSize*viewportHeight*projectionMatrix[1][1]*modelScale/max(.06,-2.0*mv.z),2.0,54.0);}",fragmentShader:"varying float a;void main(){vec2 q=gl_PointCoord*2.0-1.0;\n    float r=dot(q,q);float alpha=a*exp(-3.9*r)*(1.0-smoothstep(.5,1.0,r));if(alpha<.004)discard;\n    gl_FragColor=vec4(.87,.88,.87,alpha);}"});
- const points=new THREE.Points(geometry,material);points.name=e.id;points.frustumCulled=false;points.renderOrder=6;points.visible=false;
- points.position.fromArray(anchor.position);points.scale.setScalar(anchor.scale);
- const from=new THREE.Vector3(.069,.092,.037).normalize(),to=new THREE.Vector3(...e.anchor.direction).normalize();
- points.quaternion.setFromUnitVectors(from,to);
- points.onBeforeRender=renderer=>{material.uniforms.viewportHeight.value=renderer.domElement.height;};
- function update(elapsed){
-  const t=elapsed%5.1;let alive=false;
-  for(let i=0;i<n;i++){
-   const s=t-.033*i,l=s/1.84,u=2.39996*i,c=1-Math.exp(-3.7*s);
-   if(l<=0||l>=1){fade[i]=0;continue;}
-   alive=true;const d=.024*l,f=l*l*(3-2*l);
-   const g=f*(.014*Math.sin(6.2*s+u)+.007*Math.sin(13.4*s-.75*u));
-   const p=f*(.009*Math.sin(5.5*s-u)+.004*Math.cos(11.1*s+.54*u));
-   const m=f*(.012*Math.cos(5.1*s+u)+.005*Math.sin(14.2*s+u));
-   positions.set([.069*c+Math.cos(u)*d+g,.092*l*l+Math.sin(u)*d+p,.037*c+Math.sin(1.41*u)*d+m],3*i);
-   fade[i]=.29*Math.min(1,14*l)*Math.pow(1-l,1.55);
-   size[i]=.014+.108*l;
-  }
-  points.visible=alive;for(const a of Object.values(geometry.attributes))a.needsUpdate=true;
+// R12 pipe collars. The signed historic mouth points rebase to these outward
+// triangles within 0.61 mm. Decoded vertex and placement checks bind the exact seam.
+const HOUSE_SEAMS = [
+ {"id":"T1","owner":"n5107","index":6701,"child":6700,"face":34,"indices":[42,44,43],"vertices":[[-0.04484979063272476,0.1799984723329544,0.0431581512093544],[-0.05980058014392853,0.1799984723329544,0.034524597227573395],[-0.04484979063272476,0.15970702469348907,0.0431581512093544]],"barycentric":[0.035579034741897386,0.9644209652581013,1.3023511136793117e-15],"direction":[-0.22,0.77,0.72],"offset":[1.5673907893809513e-08,0.0002602601364757595,0.0004506940505190349],"pose":{"translation":[-0.2665252685546875,-0.17364399135112762,0.07643492519855499],"rotation":[-0.5000001192092896,0.4999999403953552,-0.5000001192092896,0.4999998211860657],"scale":[0.829562246799469,0.829562246799469,0.8295625448226929]},"phase":3.18,"count":38,"life":1.84,"delay":0.0,"firstPulse":3.4,"pulsePeriod":9.4},
+ {"id":"T2","owner":"n5108","index":6703,"child":6702,"face":726,"indices":[444,446,445],"vertices":[[-0.014951258897781372,0.020001517608761787,0.06041915714740753],[-4.6938657760620117e-07,0.020001517608761787,0.06905271112918854],[-4.6938657760620117e-07,0.04029296711087227,0.06905271112918854]],"barycentric":[1.9984014443252818e-15,0.9999961686641313,3.831335866672881e-06],"direction":[0.21,0.77,0.72],"offset":[-7.503497184702113e-08,5.559306764935101e-10,0.000599560962003004],"pose":{"translation":[-0.3814678192138672,0.08375205099582672,0.07643476128578186],"rotation":[0,0.7071065902709961,-0.7071070075035095,5.8820233128642485e-09],"scale":[0.8295624256134033,0.8295621275901794,0.8295621275901794]},"phase":3.71,"count":26,"life":1.64,"delay":0.16,"firstPulse":7.5,"pulsePeriod":11.2}
+];
+const near = (a,b) => a?.length === b.length && a.every((x,i) => Math.abs(x-b[i]) < 2e-6);
+
+function houseSeam(T, root, owner, child, row, json) {
+ const p = json.nodes[row.index];
+ const k = json.nodes[row.child];
+ const primitive = json.meshes[k?.mesh]?.primitives?.[0];
+ const index = child.geometry?.index;
+ const position = child.geometry?.attributes?.position;
+ if (root.userData.sourceId !== 'n5118' || owner.parent !== root || child.parent !== owner ||
+     !owner.visible || !child.visible || !child.isMesh || child.isInstancedMesh ||
+     p?.extras?.sourceId !== row.owner || p.children?.length !== 1 || p.children[0] !== row.child ||
+     k?.extras?.sourceId !== row.owner+'/keeper-mesh' || primitive?.extensions?.KHR_draco_mesh_compression?.bufferView !== 24 ||
+     position?.count !== 749 || index?.count !== 3456 ||
+     !near(owner.position.toArray(),row.pose.translation) || !near(owner.quaternion.toArray(),row.pose.rotation) ||
+     !near(owner.scale.toArray(),row.pose.scale) || !near(child.position.toArray(),k.translation) ||
+     !near(child.quaternion.toArray(),k.rotation) || !near(child.scale.toArray(),k.scale)) {
+  throw Error('R10 FX House receiver changed '+row.owner);
  }
- return {points,geometry,n,e,updateGarageSteam:update};
+ owner.updateMatrix();child.updateMatrix();
+ const model = owner.matrix.clone().multiply(child.matrix);
+ const vertices = row.indices.map((i,j) => {
+  const vertex = new T.Vector3().fromBufferAttribute(position,i);
+  if (index.getX(row.face*3+j) !== i || !near(vertex.toArray(),row.vertices[j])) {
+   throw Error('R10 FX House seam triangle changed '+row.owner);
+  }
+  return vertex.applyMatrix4(model);
+ });
+ const normal = new T.Triangle(...vertices).getNormal(new T.Vector3());
+ const direction = new T.Vector3(...row.direction).normalize();
+ if (normal.z < .8 || normal.dot(direction) < .6) throw Error('R10 FX House seam faces inward '+row.owner);
+ const contact = new T.Vector3();
+ for (const [i,vertex] of vertices.entries()) contact.addScaledVector(vertex,row.barycentric[i]);
+ const offset = new T.Vector3(...row.offset);
+ if (offset.dot(normal) <= 0 || offset.z <= 0) throw Error('R10 FX House seam origin faces inward '+row.owner);
+ const origin = contact.clone().add(offset);
+ const flow = new T.Quaternion().setFromUnitVectors(new T.Vector3(.069,.092,.037).normalize(),direction);
+ return {row,normal,origin,flow};
+}
+
+function mountHouseSteam(T,root,seams) {
+ const {points,geometry,material,position,fade,size} = createR38SteamDraw(T,root,'House | Two projected pipe seam plumes');
+ const counts = seams.map(() => 0);
+ const particle = new T.Vector3();
+ const displacement = .72;
+ function reset() {
+  counts.fill(0);fade.fill(0);size.fill(0);position.fill(0);points.visible=false;
+ }
+ function step(seconds) {
+  if (!(seconds > 0)) { reset();return; }
+  const ramp = Math.min(1,Math.max(0,(seconds-.012)/.31));
+  const startup = ramp*ramp*(3-2*ramp);
+  counts.fill(0);
+  let offset = 0;
+  for (const [j,{row,origin,normal,flow}] of seams.entries()) {
+   // Keep the two historical House phases. R38's stronger first pulses and repeats ride above a low-pressure leak.
+   const last = row.firstPulse+Math.floor((seconds-row.firstPulse)/row.pulsePeriod)*row.pulsePeriod;
+   const pulseAge = seconds >= row.firstPulse ? seconds-last : Infinity;
+   const phase = pulseAge < 2.95 ? pulseAge : (seconds+row.phase)%5.1;
+   const pressure = .21+.78*(1-Math.exp(-8*phase))*Math.exp(-1.36*phase);
+   for (let i=0;i<row.count;i++) {
+    const k = offset+i;
+    const elapsed = seconds-row.delay-row.life*i/row.count;
+    if (elapsed <= 0) { fade[k]=0;continue; }
+    const age = elapsed%row.life;
+    const life = age/row.life;
+    const seed = 2.39996*i+Math.floor(elapsed/row.life)*1.217;
+    const reach = 1-Math.exp(-3.7*age);
+    const spread = .024*life;
+    const ease = life*life*(3-2*life);
+    const dx = ease*(.014*Math.sin(6.2*age+seed)+.007*Math.sin(13.4*age-.75*seed));
+    const dy = ease*(.009*Math.sin(5.5*age-seed)+.004*Math.cos(11.1*age+.54*seed));
+    const dz = ease*(.012*Math.cos(5.1*age+seed)+.005*Math.sin(14.2*age+seed));
+    particle.set(.069*reach+Math.cos(seed)*spread+dx,.092*life*life+Math.sin(seed)*spread+dy,
+     .037*reach+Math.sin(1.41*seed)*spread+dz).applyQuaternion(flow).multiplyScalar(displacement);
+    if (particle.z < 0 || particle.dot(normal) < 0) { fade[k]=0;continue; }
+    particle.add(origin).toArray(position,k*3);
+    fade[k]=startup*pressure*(.82+.18*Math.sin(seed*1.21+1.2))*Math.min(1,14*life)*Math.pow(1-life,1.55);
+    size[k]=displacement*(.014+.108*life);
+    if (fade[k]>0) counts[j]++;
+   }
+   offset += row.count;
+  }
+  points.visible = counts.some(count => count > 0);
+  if (points.visible) for (const a of Object.values(geometry.attributes)) a.needsUpdate=true;
+ }
+ return {
+  reset,step,
+  report:() => seams.map(({row,origin},i) => ({name:'House-R10-'+row.id,visible:counts[i]>0,wallPosition:origin.toArray(),activePuffs:counts[i]})),
+  dispose(){reset();points.removeFromParent();geometry.dispose();material.dispose();},
+ };
 }
 export function stockLampStep(previous,t,i,dt){
   const phase=t*(.59+i*.073)+i*2.399;
@@ -61,24 +130,13 @@ export function mountR10HistoricalHouseDrivewayFX({
      !admitsModel(assetSHA256, geometryLineage, wall) ||
      gltf?.scene?.children?.length !== 1 || gltf.scene.children[0] !== root ||
      !['house', 'driveway'].includes(wall) || claimedRoots.has(root)) return null;
- const j=gltf.parser.json,steam=[],lamps=[];let dead=false,last=0,lampTime=0;
+ const j=gltf.parser.json,lamps=[];
+ let steam=null,dead=false,last=0,lampTime=0;
  const check=(flag,msg)=>{if(!flag)throw Error('R10 FX '+msg)};
  const by=id=>{const a=[];root.traverse(o=>{if(o.userData.sourceId===id)a.push(o);});check(a.length===1,'missing or duplicated '+id);return a[0];};
- const near=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<2e-6);
- const compose=x=>new T.Matrix4().compose(new T.Vector3(...x.translation),new T.Quaternion(...x.rotation),new T.Vector3(...x.scale));
  if(wall==='house'){
-  const configured=STEAM.map(c=>{
-   const owner=by(c.owner), child=by(c.owner+'/keeper-mesh'),p=j.nodes[c.index];
-   check(root.userData.sourceId==='n5118'&&owner.parent===root&&child.parent===owner&&child.isMesh&&child.geometry.index.count===3456,'House receiver role '+c.owner);
-   check(p.extras.sourceId===c.owner&&near(owner.position.toArray(),c.current.translation)&&near(owner.quaternion.toArray(),c.current.rotation)&&near(owner.scale.toArray(),c.current.scale),'House receiver pose '+c.owner);
-   // Historic point and vector were wall-relative. Move through old owner-local coordinates to the exact current pose.
-   const rebase=compose(c.current).multiply(compose(c.old).invert());
-   return {c,point:new T.Vector3(...c.position).applyMatrix4(rebase).toArray(),dir:new T.Vector3(...c.direction).transformDirection(rebase).toArray()};
-  });
-  for(const {c,point,dir} of configured){
-   const p=makeArchiveSteam(T,{position:point,scale:.27},{id:'House-R10-'+c.id,anchor:{direction:dir}});
-   root.add(p.points);steam.push({p,shift:c.timeShift});
-  }
+  const seams=HOUSE_SEAMS.map(row=>houseSeam(T,root,by(row.owner),by(row.owner+'/keeper-mesh'),row,j));
+  steam=mountHouseSteam(T,root,seams);
  }else if(wall==='driveway'){
   check(root.userData.sourceId==='n18656','Driveway root');
   for(let i=0;i<4;i++){
@@ -97,7 +155,7 @@ export function mountR10HistoricalHouseDrivewayFX({
  function reset() {
   last = lampTime = 0;
   bloom?.setVisible(false);
-  for (const {p} of steam) p.points.visible = false;
+  steam?.reset();
   for (const l of lamps) {
    if (l.local) {
     if (l.bulb.material === l.local) l.bulb.material = l.m;
@@ -111,7 +169,7 @@ export function mountR10HistoricalHouseDrivewayFX({
   if(dead)return;
   if(!active||!Number.isFinite(t)||t<last){reset();return;}
   const dt=Math.min(.1,Math.max(0,t-last));last=t;lampTime+=dt;
-  for(const {p,shift} of steam)p.updateGarageSteam(t+shift);
+  steam?.step(t);
   if(dt)bloom?.setVisible(true);
   if(dt)lamps.forEach((l,i)=>{
    if(!l.local){l.local=l.m.clone();l.local.onBeforeCompile=l.m.onBeforeCompile;l.local.customProgramCacheKey=l.m.customProgramCacheKey;l.bulb.material=l.local;}
@@ -125,19 +183,11 @@ export function mountR10HistoricalHouseDrivewayFX({
   dead = true;
   bloom?.dispose();
   claimedRoots.delete(root);
-  for (const {p} of steam) {
-   p.points.removeFromParent();
-   p.points.geometry.dispose();
-   p.points.material.dispose();
-  }
+  steam?.dispose();
  }
  function report() {
   return {
-   steam: steam.map(({p}) => ({
-    name: p.points.name,
-    visible: p.points.visible,
-    wallPosition: p.points.position.toArray()
-   })),
+   steam: steam?.report()??[],
    lampGains: lamps.map(l => l.gain),
    bloom:!!bloom,
   };
