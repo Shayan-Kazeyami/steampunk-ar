@@ -1,22 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": "r10-compact-r3-garage-gear-v2",
-  "engine": "../r10-clock-light-review/r10-preview/preview.mjs?v=r10-garage-gear-v2",
+  "revision": "r10-r9c-v5",
+  "engine": "./models/r9c-v5/r10-preview/preview.mjs?v=r9c-v5",
   "model": {
-    "name": "Steampunk-R10-Compact-R3.glb",
-    "bytes": 37113492,
-    "sha256": "0547e57951f6f8b0cc4f88b50133c28e32431ed336b6ac0034a5d3ea9f4a7b5d",
-    "manifest": "../r10-clock-light-review/r10-ar/assets/manifest.json"
+    "name": "Steampunk-R10-V5-Dark-Lining-Left-Brick-112.glb",
+    "bytes": 37182420,
+    "sha256": "16438d9f71aec483fedb90bf8401c3fe36443117b61b075b268969d6e9549101",
+    "manifest": "./models/r9c-v5/r10-ar/assets/manifest.json"
   },
   "sharedGarageClock": {
-    "name": "Shared Garage Clock.glb",
-    "bytes": 175032,
-    "sha256": "e672fd01aa2791ce05d4b3dd6b5ec5764aabc443de93e9cbd50a790c7686f8fe",
-    "asset": "../r10-clock-light-review/r10-ar/quality/shared-garage-clock.glb"
+    "name": "Shared Garage Clock - Bronze Recess Relief.glb",
+    "bytes": 206884,
+    "sha256": "1242ad074610d62b48d98c05380116761e4736ae2932a1f97dbc26b7823e8144",
+    "asset": "./models/r9c-v5/r10-ar/quality/shared-garage-clock.glb"
   },
+  "specifications": "./models/r9c-v5/latest-glb-specs.json",
   "reviewPayload": {
-    "bytes": 49651496,
-    "files": 107,
-    "aggregateSha256": "5a5c90937e139c60e62ca1b3c5cf023ef25e7ae61d2f723ea89737e9e025c561"
+    "scope": "public camera-off model and runtime",
+    "bytes": 40062200,
+    "files": 73,
+    "aggregateSha256": "44e3bb816204991d2a8c34189f1798fb55c4aa63817d60c69b21f9750b888ffd"
+  },
+  "portablePackage": {
+    "scope": "private portable preview and AR review",
+    "bytes": 49765598,
+    "files": 109,
+    "aggregateSha256": "3e6408132491f2ced82bafa49ae616d51ce56875b81e64d5a4cb5ad796f1d6f8"
   }
 }

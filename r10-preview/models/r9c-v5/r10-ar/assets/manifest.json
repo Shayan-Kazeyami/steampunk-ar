@@ -1,0 +1,21 @@
+{
+  "bytes": 37182420,
+  "sha256": "16438d9f71aec483fedb90bf8401c3fe36443117b61b075b268969d6e9549101",
+  "parts": [
+    {
+      "name": "model-r10-00.bin",
+      "bytes": 12394140,
+      "sha256": "a29fe6b6454bdaa9e4fb2f6d485965d7650887d4eff16492e93afb92e1bbe240"
+    },
+    {
+      "name": "model-r10-01.bin",
+      "bytes": 12394140,
+      "sha256": "91224ae00fee9ca381ba722f7830307b5352fd77d4760197eb51667b5299007f"
+    },
+    {
+      "name": "model-r10-02.bin",
+      "bytes": 12394140,
+      "sha256": "2dfb08ebcd3c3515701d51f87da42fd607aa3effae90a202bd8c68f9b6376938"
+    }
+  ]
+}
