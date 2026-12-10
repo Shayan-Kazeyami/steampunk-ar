@@ -188,137 +188,137 @@
         "id": "S1",
         "effect": "spark",
         "position": [
-          -0.29322176214,
-          0.33228851507,
-          0.16184289229
+          -0.2932218,
+          0.3322885,
+          0.1643428
         ],
         "direction": [
-          -0.76987367,
-          0.63819631,
-          0.0
+          -0.7332463,
+          0.6078336,
+          0.3047757
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3940",
+        "note": "Exact V17 gear surface witness plus 2.5 mm forward; preview."
       },
       {
         "id": "S2",
         "effect": "spark",
         "position": [
-          -0.11223173959,
-          0.3520132809,
-          0.15663873971
+          -0.1122317,
+          0.3520133,
+          0.1591349
         ],
         "direction": [
-          -0.18341967,
-          0.9830347,
-          0.0
+          -0.1746933,
+          0.936266,
+          0.3047757
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3941",
+        "note": "Exact V17 gear surface witness plus 2.5 mm forward; preview."
       },
       {
         "id": "S3",
         "effect": "spark",
         "position": [
-          -0.22245853808050775,
-          -0.020680380160898047,
-          0.1495955125985722
+          -0.2224585,
+          -0.0206804,
+          0.1520958
         ],
         "direction": [
-          -0.76784281,
-          -0.64063829,
-          0.0
+          -0.731312,
+          -0.6101594,
+          0.3047757
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3945",
+        "note": "Exact V17 gear surface witness plus 2.5 mm forward; preview."
       },
       {
         "id": "S4",
         "effect": "spark",
         "position": [
-          0.28944911255,
-          0.33449853547,
-          0.16184343676
+          0.2894491,
+          0.3344985,
+          0.1643428
         ],
         "direction": [
-          -0.68153791,
-          -0.73178281,
-          0.0
+          -0.6491132,
+          -0.6969676,
+          0.3047757
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3936",
+        "note": "Exact V17 gear surface witness plus 2.5 mm forward; preview."
       },
       {
         "id": "S5",
         "effect": "spark",
         "position": [
-          0.28608956983,
-          -0.25121345281,
-          0.13818133357
+          0.2860896,
+          -0.2512135,
+          0.1402872
         ],
         "direction": [
-          -0.99995828,
-          0.00913463,
-          0.0
+          -0.9523844,
+          0.0087,
+          0.3047757
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3947/keeper-mesh",
+        "note": "Exact V17 gear surface witness plus 2.5 mm forward; preview."
       },
       {
         "id": "S6",
         "effect": "spark",
         "position": [
-          -0.35365754399,
-          -0.14540192003,
-          0.16445439586
+          -0.3536575,
+          -0.1454019,
+          0.1669479
         ],
         "direction": [
-          -0.36503248,
-          -0.93099479,
-          0.0
+          -0.3476657,
+          -0.8867019,
+          0.3047757
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3943",
+        "note": "Exact V17 gear surface witness plus 2.5 mm forward; preview."
       },
       {
         "id": "T1",
         "effect": "steam",
         "position": [
-          0.31033788525,
-          -0.045307716,
-          0.17533178085
+          0.3097788,
+          -0.0440253,
+          0.1746157
         ],
         "direction": [
-          0.15835351,
-          0.89806737,
-          0.41036468
+          0.1583535,
+          0.8980674,
+          0.4103647
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3813",
+        "note": "Preview collar accent; physical outlet not confirmed."
       },
       {
         "id": "T2",
         "effect": "steam",
         "position": [
-          -0.357751366,
-          -0.044302326,
-          0.18474691025
+          -0.3588556,
+          -0.0442504,
+          0.182367
         ],
         "direction": [
-          -0.15835351,
-          0.89806737,
-          0.41036468
+          -0.1583535,
+          0.8980674,
+          0.4103647
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n3781",
+        "note": "Preview collar accent; physical outlet not confirmed."
       }
     ],
     "Narrow": [
@@ -500,18 +500,18 @@
         "id": "S1",
         "effect": "spark",
         "position": [
-          0.1482476027136602,
-          -0.14180258699881537,
-          0.037552930040213386
+          0.1440657,
+          -0.136168,
+          0.0377841
         ],
         "direction": [
-          -0.41280763,
-          0.91081824,
-          0.0
+          -0.4004822,
+          0.8836235,
+          0.2425356
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n5131",
+        "note": "V17 gear surface. First 40 mm launch centerline clear in all three desk poses."
       },
       {
         "id": "S2",
@@ -522,13 +522,13 @@
           0.03809712
         ],
         "direction": [
-          0.98949697,
-          0.1445536,
-          0.0
+          0.9599531,
+          0.1402376,
+          0.2425356
         ],
         "state": "detached",
-        "owner": "LS-C44-S2 / prior n6048 instance 0 and n32",
-        "note": "Retain vetted azimuth -41 degrees / roll +45 degrees from detached review."
+        "owner": "n11130",
+        "note": "V17 gear surface. First 40 mm launch centerline clear in all three desk poses."
       },
       {
         "id": "S3",
@@ -539,13 +539,13 @@
           0.025859231
         ],
         "direction": [
-          0.16073724,
-          -0.98699723,
-          0.0
+          0.155938,
+          -0.957528,
+          0.2425356
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n5132",
+        "note": "V17 gear surface. First 40 mm launch centerline clear in all three desk poses."
       },
       {
         "id": "S4",
@@ -560,9 +560,9 @@
           0.28032412,
           0.0
         ],
-        "state": "draft",
+        "state": "hold",
         "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "note": "Disabled duplicate of Left Side S2 at the same anchor; retained in the manifest for review."
       },
       {
         "id": "S5",
@@ -573,13 +573,13 @@
           0.037689704
         ],
         "direction": [
-          0.17175544,
-          0.98513962,
-          0.0
+          0.1666273,
+          0.9557258,
+          0.2425356
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n11128",
+        "note": "V17 gear surface. First 40 mm launch centerline clear in all three desk poses."
       },
       {
         "id": "S6",
@@ -590,21 +590,21 @@
           0.025859353
         ],
         "direction": [
-          -0.34419681,
-          0.93889752,
-          0.0
+          -0.33392,
+          0.9108644,
+          0.2425356
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n5127",
+        "note": "V17 gear surface. First 40 mm launch centerline clear in all three desk poses."
       },
       {
         "id": "T1",
         "effect": "steam",
         "position": [
-          -0.02367438,
-          0.01053856,
-          0.06495876
+          -0.0236809,
+          0.0105353,
+          0.0375726
         ],
         "direction": [
           0.12009003,
@@ -612,16 +612,16 @@
           0.25019005
         ],
         "state": "detached",
-        "owner": "Older visual plume",
-        "note": "Capped/hidden outlets are not proof of a physical nozzle."
+        "owner": "n5166",
+        "note": "Preview collar/pipe accent; physical outlet not confirmed."
       },
       {
         "id": "T2",
         "effect": "steam",
         "position": [
-          -0.238724219,
-          0.066546875,
-          0.064875245
+          -0.2393111,
+          0.0651337,
+          0.0629479
         ],
         "direction": [
           -0.17400283,
@@ -629,8 +629,8 @@
           0.41036468
         ],
         "state": "draft",
-        "owner": "",
-        "note": "Legacy visual proposal; rebind to nearest approved part after depth batch. Not an installed outlet."
+        "owner": "n5186/keeper-mesh",
+        "note": "Preview collar/pipe accent; physical outlet not confirmed."
       }
     ],
     "Right Side": [
@@ -827,9 +827,9 @@
         "id": "T1",
         "effect": "steam",
         "position": [
-          0.26093931,
-          0.1650909,
-          0.04167772
+          0.260949887,
+          0.164767793,
+          0.036704643
         ],
         "direction": [
           0.88128994,
@@ -837,16 +837,16 @@
           0.47257597
         ],
         "state": "toggle",
-        "owner": "n18841/i23 right bronze collar",
-        "note": "Optional V16 projected steam, rises after launch."
+        "owner": "n18841 right collar instance i23",
+        "note": "Decorative steam only. Collar instance i23; translate with its whole carrier. Existing native steam suppresses this cue."
       },
       {
         "id": "T2",
         "effect": "steam",
         "position": [
-          -0.42302461,
-          -0.02110567,
-          0.04167772
+          -0.423018494,
+          -0.021293233,
+          0.036708813
         ],
         "direction": [
           -0.79201006,
@@ -854,8 +854,8 @@
           0.61050804
         ],
         "state": "toggle",
-        "owner": "n18841/i7 left bronze collar",
-        "note": "Optional V16 projected steam, rises after launch."
+        "owner": "n18841 left collar instance i7",
+        "note": "Decorative steam only. Collar instance i7; translate with its whole carrier. Existing native steam suppresses this cue."
       }
     ]
   }

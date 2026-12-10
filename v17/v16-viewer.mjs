@@ -64,7 +64,7 @@ function draftDraw(now){
 
 
 import * as T from 'three';
-import {mountV16EffectsBatch} from './v16-effects-batch-draft.mjs';
+import {mountV16EffectsBatch} from './v16-effects-batch-draft.mjs?v=steam-sparks-r2';
 const draftFxRequested=new URLSearchParams(location.search).get('effectsBatch')!=='stock';
 let draftFxData,draftFxLease,draftFxOwner,draftFxClock=0,draftFxLast=null,draftFxWasVisible=false;
 function tickDraftFx(now){
@@ -100,7 +100,7 @@ import {prepareNarrowSignedCompletion} from './narrow-signed-completion.mjs';
 import {prepareNarrowCenterLiner} from './narrow-center-liner.mjs';
 const state=window.v16;
 if(draftFxRequested){
- fetch('./effect-placement-data.json').then(r=>{
+ fetch('./effect-placement-data.json?v=steam-sparks-r2').then(r=>{
   if(!r.ok)throw Error('Missing draft effect placements');
   return r.json();
  }).then(d=>{draftFxData=d;dirty=true;}).catch(e=>state.log('draft-effects-data-held',String(e)));
@@ -3251,11 +3251,21 @@ const quickZControl=(()=>{
  button.onclick=()=>{enabled=!enabled;setText();dirty=true;};
  function effectDepth(pair,wall,owner){
   if(!enabled||wantStock||pair!==current||state.phase!=='ready'||!state.result?.cameraOff||map?.variant!=='compact'||reviewReceipt.sceneSHA256!==QUICK_Z_SCENE||!owner)return 0;
-  for(const row of depthRows(wall)??[]){
-   if(!row.ids.every(id=>pair.nodes.has(id)))continue;
-   for(let o=owner;o&&o!==pair.anchor;o=o.parent)if(row.ids.some(id=>pair.nodes.get(id)===o))return row.dz;
-  }
-  return 0;
+  const plan=depthRows(wall)??[];
+  if(cachedPair!==pair||cachedWall!==wall){cachedPair=pair;cachedWall=wall;baseTargets=findTargets(pair,plan);}
+  const offsets=baseTargets.effectOffsets??=(new WeakMap());
+  if(offsets.has(owner))return offsets.get(owner);
+  let accepted=null,conflict=false;
+  owner.traverse(mesh=>{
+   const q=baseTargets.present.get(mesh);
+   if(!mesh.isMesh||!mesh.geometry)return;
+   const dz=q?.dz??0;
+   if(accepted===null)accepted=dz;
+   else if(accepted!==dz)conflict=true;
+  });
+  const dz=conflict?0:(accepted??0);
+  offsets.set(owner,dz);
+  return dz;
  }
  const wrappers=[];
  const findTargets=(pair,rows)=>{
