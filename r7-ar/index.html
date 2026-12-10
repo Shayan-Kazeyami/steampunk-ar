@@ -3,7 +3,27 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#151515">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-wPAWnbNdcA62S5FD+ZG7ctU0bT4NbZ3oRYo4MxkADUA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <script type="importmap">{"imports":{"three":"../v17/vendor/three.module.min.js"}}</script>
-<title>JZ Light Show | Steampunk AR Preview</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../r5-ar/camera-view.css"></head>
+<title>JZ Light Show | Steampunk AR Preview</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../r5-ar/camera-view.css">
+<style id="r7-viewport-camera">
+/* Expand only while the camera pane is open. The preflight layout is unchanged. */
+html:has(#camera-view:not([hidden])){overflow:hidden}
+main:has(#camera-view:not([hidden])) > :not(#camera-view):not(#camera-status):not(#camera-actions){display:none}
+#camera-view:not([hidden]){
+ position:fixed;inset:0;width:auto;height:auto;margin:0;border:0;border-radius:0;
+ grid-template: minmax(0,1fr) / minmax(0,1fr);
+ background:#14100d;z-index:10;
+}
+#camera-view:not([hidden]) canvas{display:block;width:100%;height:100%;max-width:none;min-height:0;min-width:0}
+main:has(#camera-view:not([hidden])) #camera-actions{
+ position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:12;margin:0;
+}
+main:has(#camera-view:not([hidden])) #camera-status{
+ position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+ z-index:11;width:fit-content;max-width:calc(100% - 24px);min-height:0;margin:0;padding:.5em .75em;
+ border-radius:8px;background:rgba(21,21,21,.88);color:#f9e8d2;pointer-events:none;overflow-wrap:anywhere;
+}
+</style>
+</head>
 <body><main>
 <header><span>JZ LIGHT SHOW</span><span class="edition">V18 R7 | CAMERA PREVIEW</span></header>
 <h1>Steampunk in AR</h1>
