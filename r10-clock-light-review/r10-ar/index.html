@@ -1,0 +1,75 @@
+<!doctype html><html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#100d0b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-wPAWnbNdcA62S5FD+ZG7ctU0bT4NbZ3oRYo4MxkADUA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<script type="importmap">{"imports":{"three":"../v17/vendor/three.module.min.js"}}</script>
+<title>JZ Light Show | Steampunk AR by Kazeyami Innovations</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../r5-ar/camera-view.css"><style id="r10-viewport-camera">
+/* Expand only while the camera pane is open. The preflight layout is unchanged. */
+html:has(#camera-view:not([hidden])){overflow:hidden}
+main:has(#camera-view:not([hidden])) > :not(#camera-view):not(#camera-status):not(#camera-actions){display:none}
+#camera-view:not([hidden]){
+ position:fixed;inset:0;width:auto;height:auto;margin:0;border:0;border-radius:0;
+ grid-template: minmax(0,1fr) / minmax(0,1fr);
+ background:#14100d;z-index:10;
+}
+html:fullscreen{background:#14100d}
+main:has(#camera-view:not([hidden])) #camera-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px)}
+main:has(#camera-view:not([hidden])) #camera-actions button[hidden]{display:none}
+#camera-view:not([hidden]) canvas{display:block;width:100%;height:100%;max-width:none;min-height:0;min-width:0;object-fit:contain;object-position:center}
+main:has(#camera-view:not([hidden])) #camera-actions{
+ position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:12;margin:0;
+}
+main:has(#camera-view:not([hidden])) #camera-status{
+ position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+ z-index:11;width:fit-content;max-width:calc(100% - 24px);min-height:0;margin:0;padding:.5em .75em;
+ border-radius:8px;background:rgba(21,21,21,.88);color:#f9e8d2;pointer-events:none;overflow-wrap:anywhere;
+}
+</style>
+<style id="jz-home">
+:root{--gold:#f3bd77;--quiet:#d2c2af;--line:#795638;--paper:#fff0da;background:#100d0b}
+body{background:radial-gradient(ellipse at 49% -18%,#4a2e22 0%,#211712 36%,#100d0b 70%);color:var(--paper)}
+main{max-width:730px;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+.jz-hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:24px 12px 23px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(152deg,#35251d,#1e1611 60%,#2e1e14);box-shadow:inset 0 0 0 5px #1a130f,0 15px 55px #0006}
+.jz-hero::before,.jz-hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:150px;height:150px;border-radius:50%;border:1px solid #956d477a;box-shadow:0 0 0 7px #9a6d4929,0 0 0 18px #6b4b302f,inset 0 0 0 24px #81563812;top:47%;transform:translateY(-50%)}
+.jz-hero::before{left:-92px}.jz-hero::after{right:-92px}
+.jz-hero header{justify-content:center;letter-spacing:.23em;color:#e2a96a;font-size:.68rem;gap:.78em}
+.jz-hero header::before,.jz-hero header::after{content:"";width:20px;height:1px;background:#b78a5c}
+.jz-hero h1{color:var(--paper);font:700 clamp(1.85rem,7.4vw,4.25rem)/1.03 Georgia,serif;letter-spacing:-.045em;margin:.23em 0 .14em;text-wrap:balance}
+.jz-hero .jz-credit{font-size:.84rem;color:#e1c2a2;margin:.5em 0 0}.jz-credit strong{color:#ffe0b9}
+.jz-intro{color:#ded0be;font-size:1rem;max-width:38em;margin:.9rem auto .85rem;text-align:center;line-height:1.45;text-wrap:pretty}
+main:has(#camera-view[hidden]) #startup{margin:.65rem 0 0;padding:.7rem .85rem;background:#211a15;border:1px solid #5c4533}
+#preload-detail{font-size:.82rem;margin:.48rem 0 0}
+#preload-bar{height:8px}
+main:has(#camera-view[hidden]) #camera-status{font-size:.84rem;margin:.48rem 0;min-height:1.35em;color:#e6cead;text-align:center}
+main:has(#camera-view[hidden]) #camera-actions{justify-content:center}
+main:has(#camera-view[hidden]) #start-camera{min-height:50px;width:min(100%,410px);border-radius:8px;background:linear-gradient(135deg,#ffd18e,#d98d48);color:#261408;border:1px solid #ffcf92;box-shadow:0 8px 22px #0005}
+main:has(#camera-view[hidden]) #start-camera:disabled{opacity:1;background:#3d2e23;color:#ceb091;border-color:#745840;box-shadow:none}
+.jz-footer{text-align:center;margin-top:.5rem}
+.jz-preview{justify-content:center;min-height:46px;font-weight:700;color:#f3bd77;text-underline-offset:.25em}
+#camera-privacy{margin:.12rem auto 0;font-size:.78rem;color:#c6b3a1;max-width:none}
+@media(min-width:650px){main{padding-top:clamp(35px,8vh,89px)}.jz-hero{padding:43px 32px 39px}.jz-intro{margin:1.1rem auto}}
+main:has(#camera-view[hidden]) #startup:has(#preload-bar[value="100"]){display:none}
+@media(min-width:600px) and (max-height:490px){
+ main{padding-top:max(14px,env(safe-area-inset-top))}
+ .jz-hero{padding:17px 24px 16px}.jz-hero h1{font-size:3rem}
+ .jz-intro{margin:.55rem auto .55rem}
+}
+@media(max-width:370px){.jz-hero{padding:19px 10px 16px}.jz-intro{font-size:.95rem}.jz-hero header{font-size:.60rem}}
+</style>
+</head>
+<body><main>
+<section class="jz-hero" aria-labelledby="show-title">
+<header>STEAMPUNK IN AUGMENTED REALITY</header>
+<h1 id="show-title">JZ Light Show</h1>
+<p class="jz-credit">AR experience by <strong>Kazeyami Innovations</strong></p>
+</section>
+<p class="jz-intro" id="camera-intro">Point your rear camera at one of the seven printed walls to see the artwork come to life.</p>
+<div id="camera-view" class="camera-view" hidden><canvas id="camera-canvas" aria-label="Rear camera view" hidden></canvas><canvas id="overlay-canvas" aria-hidden="true" hidden></canvas></div>
+<section id="startup" aria-label="Preparing seven walls"><progress id="preload-bar" value="0" max="100" aria-label="Wall file download progress"></progress><p id="preload-detail">Preparing the seven walls.</p><button id="retry-prepare" type="button" hidden>Retry loading</button></section>
+<p id="camera-status" role="status" aria-live="polite">Camera off</p>
+<div id="camera-actions"><button id="start-camera" class="primary" type="button" disabled>Start Camera</button><button id="fullscreen-camera" type="button" hidden>Fullscreen</button><button id="camera-motion" type="button" hidden>Play motion &amp; effects</button><button id="pause-camera" type="button" hidden>Pause</button><button id="close-camera" type="button" hidden>Close camera</button></div>
+<footer class="jz-footer">
+<a class="jz-preview" href="../r10-preview/">Explore in 3D without a camera <span aria-hidden="true">&nbsp;↗</span></a>
+<p id="camera-privacy">The camera stays off until you start it. Camera footage is not uploaded.</p>
+</footer></main><script type="module" src="./entry.mjs?v=r10-motion-full"></script></body></html>
+

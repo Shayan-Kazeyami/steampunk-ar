@@ -1,0 +1,52 @@
+{
+  "base": {
+    "file": "Steampunk-R10-Compact-R3.glb",
+    "bytes": 37113492,
+    "sha256": "0547e57951f6f8b0cc4f88b50133c28e32431ed336b6ac0034a5d3ea9f4a7b5d",
+    "gltf": "2.0",
+    "nodes": 8468,
+    "materials": 47,
+    "textures": 101,
+    "images": 75,
+    "meshes": 600,
+    "meshPrimitives": 634,
+    "storedMeshTriangles": 1073052,
+    "animations": 17,
+    "extensionsUsed": [
+      "KHR_draco_mesh_compression",
+      "KHR_materials_clearcoat",
+      "KHR_materials_transmission",
+      "KHR_materials_emissive_strength",
+      "KHR_materials_specular",
+      "KHR_materials_ior",
+      "EXT_texture_webp",
+      "KHR_materials_sheen",
+      "KHR_texture_transform",
+      "EXT_mesh_gpu_instancing"
+    ],
+    "activeSceneGlbMeshTrianglesWithPlacements": 4064109,
+    "declaredInstancePlacements": 2976,
+    "walls": 7
+  },
+  "clock": {
+    "file": "Shared Garage Clock.glb",
+    "bytes": 175032,
+    "sha256": "e672fd01aa2791ce05d4b3dd6b5ec5764aabc443de93e9cbd50a790c7686f8fe",
+    "gltf": "2.0",
+    "nodes": 2,
+    "materials": 2,
+    "textures": 2,
+    "images": 2,
+    "meshes": 2,
+    "meshPrimitives": 2,
+    "storedMeshTriangles": 2826,
+    "animations": 0,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "activeSceneGlbMeshTrianglesWithPlacements": 2826,
+    "declaredInstancePlacements": 0
+  },
+  "combinedGLBBytes": 37288524,
+  "scope": "Stored mesh triangle counts are for decoded primitives, counted once per mesh slot. Placements count scene-reachable nodes and instancing in the files before viewer visibility, signed effects or clock substitution."
+}

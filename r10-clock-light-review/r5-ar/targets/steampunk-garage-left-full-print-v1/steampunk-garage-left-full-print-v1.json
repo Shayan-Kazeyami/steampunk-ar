@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-garage-left-full-print-v1_luminance.png",
+  "metadata": null,
+  "name": "steampunk-garage-left-full-print-v1",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1350,
+    "height": 1425,
+    "isRotated": true,
+    "originalWidth": 1350,
+    "originalHeight": 1425
+  },
+  "resources": {
+    "originalImage": "steampunk-garage-left-full-print-v1_original.png",
+    "croppedImage": "steampunk-garage-left-full-print-v1_cropped.png",
+    "thumbnailImage": "steampunk-garage-left-full-print-v1_thumbnail.png",
+    "luminanceImage": "steampunk-garage-left-full-print-v1_luminance.png"
+  },
+  "created": 1796672804169,
+  "updated": 1796672804169
+}

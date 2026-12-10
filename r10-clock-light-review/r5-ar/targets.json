@@ -1,0 +1,639 @@
+[
+  {
+    "wallId": "driveway",
+    "data": {
+      "imagePath": "targets/steampunk-driveway-full-print-offline-r1/steampunk-driveway-full-print-offline-r1_luminance.png",
+      "metadata": null,
+      "name": "steampunk-driveway-full-print-offline-r1",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 1222,
+        "height": 2763,
+        "isRotated": true,
+        "originalWidth": 1222,
+        "originalHeight": 2763
+      },
+      "resources": {
+        "originalImage": "steampunk-driveway-full-print-offline-r1_original.png",
+        "croppedImage": "steampunk-driveway-full-print-offline-r1_cropped.png",
+        "thumbnailImage": "steampunk-driveway-full-print-offline-r1_thumbnail.png",
+        "luminanceImage": "steampunk-driveway-full-print-offline-r1_luminance.png"
+      },
+      "created": 1796672740959,
+      "updated": 1796672740959
+    },
+    "modelRootId": "n18656",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        0,
+        -0.89,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "provenance": {
+      "role": "exact source of current sign crop",
+      "reviewQualification": "complete digital print parent of archived sign crop, not a crop fallback",
+      "descriptor": {
+        "path": "targets/steampunk-driveway-full-print-offline-r1/steampunk-driveway-full-print-offline-r1.json",
+        "sha256": "26bef69b94cff1769665ea9cef7f845611fd6dc67a10179252937a38824bbcb6",
+        "bytes": 743
+      },
+      "luminance": {
+        "path": "targets/steampunk-driveway-full-print-offline-r1/steampunk-driveway-full-print-offline-r1_luminance.png",
+        "sha256": "104451aa4ddbf30cfbe888543ea5127f2ed04053f2db7ba4128a35f6a5036cd1",
+        "bytes": 243671
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        2763,
+        1222
+      ],
+      "compiledLuminancePx": [
+        283,
+        640
+      ],
+      "storageOrientation": "clockwise 90 degrees",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.0003619254433586681,
+        0,
+        -0.5,
+        0,
+        -0.0003619254433586681,
+        0.2211364458921462,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  },
+  {
+    "wallId": "garage-left",
+    "data": {
+      "imagePath": "targets/steampunk-garage-left-full-print-v1/steampunk-garage-left-full-print-v1_luminance.png",
+      "metadata": null,
+      "name": "steampunk-garage-left-full-print-v1",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 1350,
+        "height": 1425,
+        "isRotated": true,
+        "originalWidth": 1350,
+        "originalHeight": 1425
+      },
+      "resources": {
+        "originalImage": "steampunk-garage-left-full-print-v1_original.png",
+        "croppedImage": "steampunk-garage-left-full-print-v1_cropped.png",
+        "thumbnailImage": "steampunk-garage-left-full-print-v1_thumbnail.png",
+        "luminanceImage": "steampunk-garage-left-full-print-v1_luminance.png"
+      },
+      "created": 1796672804169,
+      "updated": 1796672804169
+    },
+    "modelRootId": "n3960",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        0,
+        1.15,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "provenance": {
+      "role": "exact project print sample",
+      "reviewQualification": "full-frame project print sample; not a phone-verified installed master",
+      "descriptor": {
+        "path": "targets/steampunk-garage-left-full-print-v1/steampunk-garage-left-full-print-v1.json",
+        "sha256": "9d6ccb63c9d51651eaddf27237f043629423b6fafe7989c2da77605c6bd330c1",
+        "bytes": 713
+      },
+      "luminance": {
+        "path": "targets/steampunk-garage-left-full-print-v1/steampunk-garage-left-full-print-v1_luminance.png",
+        "sha256": "d67311b09e11aeec52d43818e224caaed8eda277e9b18250d3d837c0d0cf2931",
+        "bytes": 504289
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        1425,
+        1350
+      ],
+      "compiledLuminancePx": [
+        606,
+        640
+      ],
+      "storageOrientation": "clockwise 90 degrees",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.0007017543859649122,
+        0,
+        -0.5,
+        0,
+        -0.0007017543859649122,
+        0.47368421052631576,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  },
+  {
+    "wallId": "garage-right",
+    "data": {
+      "imagePath": "targets/steampunk-garage-right-full-digital-print-r1/steampunk-garage-right-full-digital-print-r1_luminance.png",
+      "metadata": null,
+      "name": "steampunk-garage-right-full-digital-print-r1",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 1520,
+        "height": 1440,
+        "isRotated": false,
+        "originalWidth": 1520,
+        "originalHeight": 1440
+      },
+      "resources": {
+        "originalImage": "steampunk-garage-right-full-digital-print-r1_original.png",
+        "croppedImage": "steampunk-garage-right-full-digital-print-r1_cropped.png",
+        "thumbnailImage": "steampunk-garage-right-full-digital-print-r1_thumbnail.png",
+        "luminanceImage": "steampunk-garage-right-full-digital-print-r1_luminance.png"
+      },
+      "created": 1796672782466,
+      "updated": 1796672782466
+    },
+    "modelRootId": "n470",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        -1.4,
+        1.15,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "provenance": {
+      "role": "signed digital print; live uses distinct rectified photo",
+      "reviewQualification": "signed digital project master; not the live rectified-photo target",
+      "descriptor": {
+        "path": "targets/steampunk-garage-right-full-digital-print-r1/steampunk-garage-right-full-digital-print-r1.json",
+        "sha256": "821aca98d5ec19394f4813f327562e9130a6b100bedd89c48e92c4be314607db",
+        "bytes": 768
+      },
+      "luminance": {
+        "path": "targets/steampunk-garage-right-full-digital-print-r1/steampunk-garage-right-full-digital-print-r1_luminance.png",
+        "sha256": "fd782a46a0158cb975c7e11fbee1e2ab641e1ed7f476a04383ba9407bd1a0cd6",
+        "bytes": 484504
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        1520,
+        1440
+      ],
+      "compiledLuminancePx": [
+        676,
+        640
+      ],
+      "storageOrientation": "upright, no storage rotation",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.0006578947368421052,
+        0,
+        -0.5,
+        0,
+        -0.0006578947368421052,
+        0.47368421052631576,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  },
+  {
+    "wallId": "house",
+    "data": {
+      "imagePath": "targets/steampunk-house-v80-v2-full-print-review/steampunk-house-v80-v2-full-print-review_luminance.png",
+      "metadata": null,
+      "name": "steampunk-house-v80-v2-full-print-review",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 1800,
+        "height": 1163,
+        "isRotated": false,
+        "originalWidth": 1800,
+        "originalHeight": 1163
+      },
+      "resources": {
+        "originalImage": "steampunk-house-v80-v2-full-print-review_original.png",
+        "croppedImage": "steampunk-house-v80-v2-full-print-review_cropped.png",
+        "thumbnailImage": "steampunk-house-v80-v2-full-print-review_thumbnail.png",
+        "luminanceImage": "steampunk-house-v80-v2-full-print-review_luminance.png"
+      },
+      "created": 1796672794576,
+      "updated": 1796672794576
+    },
+    "modelRootId": "n5118",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        1.4,
+        0.02,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "provenance": {
+      "role": "exact V80 V2 crop parent proof",
+      "reviewQualification": "full-frame proof only; final installed print edition unconfirmed",
+      "descriptor": {
+        "path": "targets/steampunk-house-v80-v2-full-print-review/steampunk-house-v80-v2-full-print-review.json",
+        "sha256": "b9cbc9ff2c16e05d82c6c9c926bfcc7dd9c28e8e00961f972c07801f93afdd4d",
+        "bytes": 744
+      },
+      "luminance": {
+        "path": "targets/steampunk-house-v80-v2-full-print-review/steampunk-house-v80-v2-full-print-review_luminance.png",
+        "sha256": "0a7aabc5d57173aa33c199f5e59a1845aa6df34d91a79acf24d66cf49fc6c481",
+        "bytes": 645273
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        1800,
+        1163
+      ],
+      "compiledLuminancePx": [
+        991,
+        640
+      ],
+      "storageOrientation": "upright, no storage rotation",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.0005555555555555556,
+        0,
+        -0.5,
+        0,
+        -0.0005555555555555556,
+        0.32305555555555554,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  },
+  {
+    "wallId": "left-side",
+    "data": {
+      "imagePath": "targets/steampunk-left-wall-full-v80-v2/steampunk-left-wall-full-v80-v2_luminance.png",
+      "metadata": null,
+      "name": "steampunk-left-wall-full-v80-v2",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 706,
+        "height": 1800,
+        "isRotated": true,
+        "originalWidth": 706,
+        "originalHeight": 1800
+      },
+      "resources": {
+        "originalImage": "steampunk-left-wall-full-v80-v2_original.png",
+        "croppedImage": "steampunk-left-wall-full-v80-v2_cropped.png",
+        "thumbnailImage": "steampunk-left-wall-full-v80-v2_thumbnail.png",
+        "luminanceImage": "steampunk-left-wall-full-v80-v2_luminance.png"
+      },
+      "created": 1796672774566,
+      "updated": 1796672774566
+    },
+    "modelRootId": "n11194",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        -1.4,
+        0.02,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "provenance": {
+      "role": "alternate V80 V2 locked proof",
+      "reviewQualification": "alternate full-frame locked V80 V2 proof only",
+      "descriptor": {
+        "path": "targets/steampunk-left-wall-full-v80-v2/steampunk-left-wall-full-v80-v2.json",
+        "sha256": "7ff882300620d7671e1dec2b1ab0564c3d2aa3c4a5350c208b78ab581e3a51d6",
+        "bytes": 687
+      },
+      "luminance": {
+        "path": "targets/steampunk-left-wall-full-v80-v2/steampunk-left-wall-full-v80-v2_luminance.png",
+        "sha256": "7e27541559477616e73dc2590533fd5e3cf910b099d89fc2b62a8d3523d1e7c6",
+        "bytes": 198572
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        1800,
+        706
+      ],
+      "compiledLuminancePx": [
+        251,
+        640
+      ],
+      "storageOrientation": "clockwise 90 degrees",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.0005555555555555556,
+        0,
+        -0.5,
+        0,
+        -0.0005555555555555556,
+        0.19611111111111112,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  },
+  {
+    "wallId": "narrow",
+    "data": {
+      "imagePath": "targets/steampunk-narrow-full-print-october-detached-v1/steampunk-narrow-full-print-october-detached-v1_luminance.png",
+      "metadata": null,
+      "name": "steampunk-narrow-full-print-october-detached-v1",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 2250,
+        "height": 10725,
+        "isRotated": false,
+        "originalWidth": 2250,
+        "originalHeight": 10725
+      },
+      "resources": {
+        "originalImage": "steampunk-narrow-full-print-october-detached-v1_original.png",
+        "croppedImage": "steampunk-narrow-full-print-october-detached-v1_cropped.png",
+        "thumbnailImage": "steampunk-narrow-full-print-october-detached-v1_thumbnail.png",
+        "luminanceImage": "steampunk-narrow-full-print-october-detached-v1_luminance.png"
+      },
+      "created": 1796672808069,
+      "updated": 1796672808069
+    },
+    "modelRootId": "n4190",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        1.4,
+        1.15,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ]
+    },
+    "provenance": {
+      "role": "signed October print; extreme luminance aspect",
+      "reviewQualification": "signed October print; compiled narrow aspect, not phone verified",
+      "descriptor": {
+        "path": "targets/steampunk-narrow-full-print-october-detached-v1/steampunk-narrow-full-print-october-detached-v1.json",
+        "sha256": "d605646151e4be6f35730748918401b6566da955733e0eeb3ad1dec3ffa3ca60",
+        "bytes": 788
+      },
+      "luminance": {
+        "path": "targets/steampunk-narrow-full-print-october-detached-v1/steampunk-narrow-full-print-october-detached-v1_luminance.png",
+        "sha256": "15d83d6a67f753b0966bdbb0eac99b1a1395aa8fb08f7640d0a2396b8c1d9a44",
+        "bytes": 96212
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        2250,
+        10725
+      ],
+      "compiledLuminancePx": [
+        134,
+        640
+      ],
+      "storageOrientation": "upright, no storage rotation",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.00044444444444444447,
+        0,
+        -0.5,
+        0,
+        -0.00044444444444444447,
+        2.3833333333333333,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  },
+  {
+    "wallId": "right-side",
+    "data": {
+      "imagePath": "targets/steampunk-right-wall-full-v80-v2/steampunk-right-wall-full-v80-v2_luminance.png",
+      "metadata": null,
+      "name": "steampunk-right-wall-full-v80-v2",
+      "type": "PLANAR",
+      "properties": {
+        "left": 0,
+        "top": 0,
+        "width": 829,
+        "height": 1800,
+        "isRotated": true,
+        "originalWidth": 829,
+        "originalHeight": 1800
+      },
+      "resources": {
+        "originalImage": "steampunk-right-wall-full-v80-v2_original.png",
+        "croppedImage": "steampunk-right-wall-full-v80-v2_cropped.png",
+        "thumbnailImage": "steampunk-right-wall-full-v80-v2_thumbnail.png",
+        "luminanceImage": "steampunk-right-wall-full-v80-v2_luminance.png"
+      },
+      "created": 1796672784186,
+      "updated": 1796672784186
+    },
+    "modelRootId": "n16905",
+    "arrangedPreviewRootPose": {
+      "translation": [
+        0,
+        0.02,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "provenance": {
+      "role": "alternate corrected V80 V2 locked proof",
+      "reviewQualification": "alternate corrected full-frame V80 V2 proof; installed edition unconfirmed",
+      "descriptor": {
+        "path": "targets/steampunk-right-wall-full-v80-v2/steampunk-right-wall-full-v80-v2.json",
+        "sha256": "1fb210716279bbec378e2d3167a0e958bb12035363521e68711b5fb82f02ca59",
+        "bytes": 693
+      },
+      "luminance": {
+        "path": "targets/steampunk-right-wall-full-v80-v2/steampunk-right-wall-full-v80-v2_luminance.png",
+        "sha256": "e533aa6b3b6ad77581ebbd151d03d37ada718e508074aea6178f47849d1bdbb6",
+        "bytes": 222309
+      }
+    },
+    "frame": {
+      "coveragePercent": 100,
+      "canvasPx": [
+        1800,
+        829
+      ],
+      "compiledLuminancePx": [
+        295,
+        640
+      ],
+      "storageOrientation": "clockwise 90 degrees",
+      "imageWidthUnit": "normalized target width",
+      "pixelToTargetXYRowMajor": [
+        0.0005555555555555556,
+        0,
+        -0.5,
+        0,
+        -0.0005555555555555556,
+        0.23027777777777778,
+        0,
+        0,
+        1
+      ]
+    },
+    "registration": {
+      "mode": "DIGITAL_REVIEW_NOT_CALIBRATED",
+      "wallLocalToTarget": null,
+      "physicalPrintedWidthMm": null,
+      "physicalPrintedHeightMm": null,
+      "printedEditionVerified": false,
+      "phoneRecognitionVerified": false
+    }
+  }
+]

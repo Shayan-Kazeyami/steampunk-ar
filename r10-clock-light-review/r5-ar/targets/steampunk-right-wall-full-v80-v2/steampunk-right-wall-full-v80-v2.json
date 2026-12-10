@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-right-wall-full-v80-v2_luminance.png",
+  "metadata": null,
+  "name": "steampunk-right-wall-full-v80-v2",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 829,
+    "height": 1800,
+    "isRotated": true,
+    "originalWidth": 829,
+    "originalHeight": 1800
+  },
+  "resources": {
+    "originalImage": "steampunk-right-wall-full-v80-v2_original.png",
+    "croppedImage": "steampunk-right-wall-full-v80-v2_cropped.png",
+    "thumbnailImage": "steampunk-right-wall-full-v80-v2_thumbnail.png",
+    "luminanceImage": "steampunk-right-wall-full-v80-v2_luminance.png"
+  },
+  "created": 1796672784186,
+  "updated": 1796672784186
+}
