@@ -12,9 +12,9 @@ import {bindLegacyGears} from './legacy-gear-motion.mjs';
 const archiveWalls=new Set(['driveway','house','left-side','right-side']);
 const handwheelName='V15 signed motion | narrow | NW | Marked six-spoke handwheel';
 
-export function createPreviewLegacy({T,render,getSignedSeconds,signal}){
+export function createPreviewLegacy({T,render,getSignedSeconds,advanceSigned,signal}){
  const optics=createCameraOffGarageOptics({T,manifest:R10_OPTICS_MANIFEST,assetBase:new URL('../r5/glass/assets/',import.meta.url),render,onStatus:info=>{if(active)active.glassStatus=info}});
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let playing=false;
  let active=null,gen=0,raf=0,last=null,elapsed=0,signedLast=0;
  function stop(){
   if(raf)cancelAnimationFrame(raf);raf=0;last=null;elapsed=0;signedLast=0;
@@ -24,12 +24,14 @@ export function createPreviewLegacy({T,render,getSignedSeconds,signal}){
   gen++;stop();optics.detach();
   if(active){active.history?.dispose();active.garage?.dispose();active.sparks?.dispose();active.side?.dispose();active.cues?.dispose();active.house?.dispose();active.corners?.dispose();active=null;}
  }
+ function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;}
  function schedule(){
-  if(!raf&&active&&!signal.aborted&&!document.hidden&&!reduced.matches&&(active.history||active.garage||active.isGarage||active.sparks||active.side||active.cues||active.house||active.corners||active.archive))raf=requestAnimationFrame(step);
+  if(!raf&&active&&!signal.aborted&&!document.hidden&&playing)raf=requestAnimationFrame(step);
  }
  function step(now){
-  raf=0;if(!active||signal.aborted||document.hidden||reduced.matches)return;
+  raf=0;if(!active||signal.aborted||document.hidden||!playing)return;
   const dt=last===null?0:Math.max(0,Math.min(.1,(now-last)/1000));last=now;elapsed+=dt;
+  advanceSigned(dt);
   const signed=getSignedSeconds();
   if(signed<signedLast)active.cues?.reset();
   optics.step(elapsed);active.history?.tick(elapsed,true);active.garage?.apply(elapsed);
@@ -39,9 +41,8 @@ export function createPreviewLegacy({T,render,getSignedSeconds,signal}){
   active.house?.sample(elapsed);active.corners?.sample(elapsed);signedLast=signed;
   render();schedule();
  }
- function visibility(){stop();render();schedule();}
+ function visibility(){pause();schedule();}
  document.addEventListener('visibilitychange',visibility,{signal});
- reduced.addEventListener('change',visibility,{signal});
  function admitted(label,fn){
   try{return fn();}catch(e){console.warn(label+' unavailable in this preview:',e);return null;}
  }
@@ -70,6 +71,8 @@ export function createPreviewLegacy({T,render,getSignedSeconds,signal}){
   },
   draw(drawFrame){return active?.archive?active.archive.draw(elapsed,drawFrame):drawFrame();},
   report(){return {elapsed,life:!!active,garage:!!active?.garage,glass:active?.glassStatus??null,sparks:!!active?.sparks,side:!!active?.side,cues:!!active?.cues,house:!!active?.house,archive:!!active?.archive,corners:!!active?.corners,history:active?.history?.report()??null};},
+  setPlaying(on){playing=on;if(on)schedule();else pause();},
+  reset(){stop();schedule();},
   release,
  };
 }

@@ -2,11 +2,17 @@ import {pins} from '../r5-ar/pins.mjs';
 import {prepareDiagnosticTargets} from '../r5-ar/target-intake.mjs';
 import {createTargetChoice} from '../r5-ar/target-choice.mjs';
 import {bindCameraView} from '../r5-ar/camera-view.mjs';
-import {createR10RenderBinder} from './r10-binder.mjs';
+import {createR10RenderBinder} from './r10-binder.mjs?v=r10-motion-full';
+import {bindImmersiveScreen} from './immersive-screen.mjs';
 const $=id=>document.getElementById(id),status=$('camera-status'), startup=$('startup'), progress=$('preload-bar'), caption=$('preload-detail'), retry=$('retry-prepare');
+const motionButton=$('camera-motion'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let motionEnabled=!reduced.matches;
+function updateMotion(){motionButton.textContent=motionEnabled?'Pause motion & effects':'Play motion & effects';binder?.setMotionEnabled(motionEnabled);}
+motionButton.addEventListener('click',()=>{motionEnabled=!motionEnabled;updateMotion();});
+reduced.addEventListener('change',e=>{motionEnabled=!e.matches;updateMotion();});
 const overlay=$('overlay-canvas'), assets=new URL('../',import.meta.url);
 const allowedOrigin=()=>isSecureContext&&(location.origin==='https://shayan-kazeyami.github.io'&&location.pathname.startsWith('/steampunk-ar/r10-ar/')||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
-let phase='idle', a=null, binder=null, ui=null, exiting=false;
+let phase='idle', a=null, binder=null, ui=null, immersive=null, exiting=false;
 const set=s=>status.textContent=s;
 const sha=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function verifyRegistration(signal){
@@ -30,7 +36,7 @@ async function prepare(){
     progress.value=stage==='ready'?100:Math.min(99,Math.floor(frac*98));
     caption.textContent=stage==='ready'?'Model ready. All seven wall overlays are available for review.':stage==='verifying'?'Verifying wall files.':`Loading walls · ${(loaded/1e6).toFixed(1)} of ${(total/1e6).toFixed(1)} MB`;
    },onError(){if(phase==='running')set('That wall could not be shown. Point away and try the test print again.');}});
-  await binder.load({signal});
+  updateMotion();await binder.load({signal});
   signal.throwIfAborted();
   const choices=createTargetChoice({
    emit(o){
@@ -42,14 +48,16 @@ async function prepare(){
   });
   ui=bindCameraView({targets,pipelineModules:[...binder.pipelineModules],
     onState(s){
-     phase=s.phase;
+     phase=s.phase;motionButton.hidden=phase!=='running';
      if(phase==='starting'||phase==='running')startup.hidden=true;
      if(phase==='starting')overlay.hidden=true;
      if(['paused','closed','failed'].includes(phase)){choices.reset();binder.hide();}
-     if(phase==='closed'||phase==='failed')startup.hidden=false;
+     if(phase==='closed'||phase==='failed'){startup.hidden=false;immersive?.leave();}
+     else immersive?.paint();
     },onTarget:o=>{
      choices.accept(o);
     },manualTargetStatus:true});
+  if(!immersive)immersive=bindImmersiveScreen({start:$('start-camera'),expand:$('fullscreen-camera'),getPhase:()=>phase});
   ui.setReady(true);
  }catch(e){
   if(!signal.aborted){set('The wall files could not be prepared.');caption.textContent=e.message;retry.hidden=false;}
@@ -57,7 +65,7 @@ async function prepare(){
  }finally{a=null;}
 }
 retry.addEventListener('click',prepare);
-addEventListener('pagehide',()=>{exiting=true;a?.abort();void ui?.close();void binder?.dispose();});
+addEventListener('pagehide',()=>{exiting=true;immersive?.leave();a?.abort();void ui?.close();void binder?.dispose();});
 addEventListener('pageshow',e=>{if(e.persisted&&exiting)location.reload();});
 void prepare();
 

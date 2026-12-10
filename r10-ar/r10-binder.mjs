@@ -71,14 +71,14 @@ export function createR10RenderBinder({overlayCanvas,assets,registrations,onProg
  let T,GL,renderer,draco,pmrem,environment,scene,camera,pkg;
  let pending,ready=false,closed=false,wanted,active,token=0,xrCanvas,lastViewport,viewReady=false,lastTime=null,frames=0,mounts=0,totalRead=0,decodedClips=[];
  let queue=Promise.resolve();const shutdown=new AbortController();
- const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ let motionEnabled=!matchMedia("(prefers-reduced-motion: reduce)").matches;
  const state=()=>Object.freeze({ready,closed,encodedBytes:pkg?.blob.size??0,wallCount:pkg?.byWall.size??0,activeWall:active?.wall??null,decodedWallCount:active?1:0,
    originalEffects:active?.originalEffects?.report()??null,
    archiveDraft:active?.archive?{count:active.archive.count,bindings:active.archive.bindings,seconds:active.archiveRenderedSeconds}:null,
    activeClips:active?.clipRules??[],animationSeconds:active?.mixer.time??0,activeEffects:active?.effects?.report().cues??[],houseMotionOwners:active?.houseMotion?.owners??[],narrowCornerMotion:!!active?.narrowCorners,renderedFrames:frames,draws:renderer?.info.render.calls??0,decodedBufferBytes:totalRead,everMounted:mounts,allClips:decodedClips});
  function resetOriginalEffects(){active?.originalEffects?.reset();active?.glass?.reset?.();lastTime=null;}
  document.addEventListener("visibilitychange",resetOriginalEffects,{signal:shutdown.signal});
- reduced.addEventListener("change",resetOriginalEffects,{signal:shutdown.signal});
+
  async function load({signal}={}){
   fail(R10_PIN.admitted===true&&R10_PIN.registrationCompatible===true&&R10_PIN.parts?.length===3&&/^[a-f0-9]{64}$/.test(R10_PIN.sha256)&&Object.keys(EXPECTED_ROOT??{}).length===7,"R10 model and camera registration have not been admitted.");
   if(pending)return pending;
@@ -150,7 +150,7 @@ export function createR10RenderBinder({overlayCanvas,assets,registrations,onProg
   if(!w||!h||w<2||h<2){overlayCanvas.hidden=true;return;}
   if(overlayCanvas.width!==w||overlayCanvas.height!==h)renderer.setSize(w,h,false);
   active.glass?.syncFrame?.({rig:active.anchor,camera});
-  const archiveTime=viewReady&&!document.hidden&&!reduced.matches?active.mixer.time:0;
+  const archiveTime=viewReady&&!document.hidden?active.mixer.time:0;
   active.archiveRenderedSeconds=active.archive?archiveTime:0;
   if(active.archive) active.archive.draw(archiveTime,()=>renderer.render(scene,camera));
   else renderer.render(scene,camera);
@@ -239,7 +239,7 @@ export function createR10RenderBinder({overlayCanvas,assets,registrations,onProg
  function drawFrame(now=performance.now()){
   if(active&&viewReady){
    const dt=lastTime===null?0:Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;
-   if(!document.hidden&&!reduced.matches){
+   if(!document.hidden&&motionEnabled){
     active.mixer.update(dt);
     active.effects?.update(active.mixer.time,true);
     active.glass?.step?.(active.mixer.time);
@@ -248,7 +248,7 @@ export function createR10RenderBinder({overlayCanvas,assets,registrations,onProg
     }catch(e){console.warn('Exact R7 additional FX stopped; keeping existing effects.',e);active.originalEffects.dispose();active.originalEffects=null;}
     active.houseMotion?.sample(active.mixer.time);
     active.narrowCorners?.sample(active.mixer.time);
-   }else{resetOriginalEffects();active.effects?.stop();active.houseMotion?.reset();active.narrowCorners?.sample(0);lastTime=null;}
+   }else{lastTime=null;}
   }else{resetOriginalEffects();active?.effects?.stop();active?.narrowCorners?.sample(0);}
   render();
  }
@@ -262,7 +262,7 @@ export function createR10RenderBinder({overlayCanvas,assets,registrations,onProg
   draco?.dispose();environment?.dispose();pmrem?.dispose();renderer?.dispose();renderer?.forceContextLoss();
   pkg=null;
  }
- return {load,show,hide,dispose,state,pipelineModules};
+ return {load,show,hide,dispose,state,pipelineModules,setMotionEnabled(on){motionEnabled=Boolean(on);lastTime=null;}};
 }
 
 

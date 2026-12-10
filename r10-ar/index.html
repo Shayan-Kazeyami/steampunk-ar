@@ -12,6 +12,9 @@ main:has(#camera-view:not([hidden])) > :not(#camera-view):not(#camera-status):no
  grid-template: minmax(0,1fr) / minmax(0,1fr);
  background:#14100d;z-index:10;
 }
+html:fullscreen{background:#14100d}
+main:has(#camera-view:not([hidden])) #camera-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px)}
+main:has(#camera-view:not([hidden])) #camera-actions button[hidden]{display:none}
 #camera-view:not([hidden]) canvas{display:block;width:100%;height:100%;max-width:none;min-height:0;min-width:0;object-fit:contain;object-position:center}
 main:has(#camera-view:not([hidden])) #camera-actions{
  position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:12;margin:0;
@@ -30,7 +33,7 @@ main:has(#camera-view:not([hidden])) #camera-status{
 <div id="camera-view" class="camera-view" hidden><canvas id="camera-canvas" aria-label="Rear camera view" hidden></canvas><canvas id="overlay-canvas" aria-hidden="true" hidden></canvas></div>
 <section id="startup" aria-label="Preparing seven walls"><progress id="preload-bar" value="0" max="100" aria-label="Wall file download progress"></progress><p id="preload-detail">Preparing the seven walls.</p><button id="retry-prepare" type="button" hidden>Retry loading</button></section>
 <p id="camera-status" role="status" aria-live="polite">Camera off</p>
-<div id="camera-actions"><button id="start-camera" class="primary" type="button" disabled>Start Camera</button><button id="pause-camera" type="button" hidden>Pause</button><button id="close-camera" type="button" hidden>Close camera</button></div>
+<div id="camera-actions"><button id="start-camera" class="primary" type="button" disabled>Start Camera</button><button id="fullscreen-camera" type="button" hidden>Fullscreen</button><button id="camera-motion" type="button" hidden>Play motion &amp; effects</button><button id="pause-camera" type="button" hidden>Pause</button><button id="close-camera" type="button" hidden>Close camera</button></div>
 <p id="camera-privacy">The camera stays off until you start it. Nothing from it is uploaded. Installed-wall tracking and phone performance are not yet verified.</p>
-<p><a href="../r7-preview.html">Open the R7 3D preview (different release) without using your camera</a></p></main><script type="module" src="./entry.mjs"></script></body></html>
+<p><a href="../r10-preview/">Open the R10 3D preview without using your camera</a></p></main><script type="module" src="./entry.mjs?v=r10-motion-full"></script></body></html>
 

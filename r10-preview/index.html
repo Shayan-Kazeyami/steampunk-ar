@@ -10,11 +10,11 @@
 <header><div class="kicker">CLIENT REVIEW / V18 R10</div><h1>Steampunk in 3D</h1><p>Inspect all seven walls with the R10 model and restored R7 motion and effects. No camera required.</p></header>
 <section class="panel" aria-label="R10 model preview"><div class="nav">
 <button id="start" type="button">Load R10 3D preview</button><label for="wall">Wall</label><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select>
-<button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="play-motion" type="button" disabled>Play motion</button><button id="reset-motion" type="button" disabled>Reset motion</button>
+<button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="play-motion" type="button" disabled>Play motion &amp; effects</button><button id="reset-motion" type="button" disabled>Reset motion &amp; effects</button>
 </div>
 <p id="status" role="status">Camera off. Initial model download: 74 MB.</p>
 <progress id="progress" max="100" value="0" hidden aria-label="R10 download progress"></progress>
 <canvas id="view" hidden aria-label="Interactive preview of the selected wall. Drag to orbit."></canvas>
 </section>
 <section class="panel camera" aria-label="Camera AR"><h2>Camera AR</h2><p>This is the camera-off model preview. The <a href="../r10-ar/">R10 camera preview</a> is separate.</p></section>
-</main><script type="module" src="./preview.mjs"></script></body></html>
+</main><script type="module" src="./preview.mjs?v=r10-motion-full"></script></body></html>
