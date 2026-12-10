@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b22"><title>Steampunk AR | V18 R7 Client Delivery</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./r5/client.css"><script type="importmap">{"imports":{"three":"./v17/vendor/three.module.min.js"}}</script></head>
+<body><main>
+<header><div class="kicker">CLIENT DELIVERY / V18 R7</div><h1>Steampunk AR</h1><p>Explore all seven walls in the V18 R7 3D preview.</p></header>
+<section class="panel" aria-label="R7 model preview">
+<div class="nav">
+<button id="start" type="button">Load R7 3D preview</button><label for="wall">Wall</label><select id="wall" disabled><option value="garage-right">Garage Right</option><option value="garage-left">Garage Left</option><option value="left-side">Left Side</option><option value="right-side">Right Side</option><option value="driveway">Driveway</option><option value="house">House</option><option value="narrow">Narrow</option></select><button id="front" type="button" disabled>Front</button><button id="angle" type="button" disabled>Angle</button><button id="play-motion" type="button" disabled>Play motion</button><button id="reset-motion" type="button" disabled>Reset motion</button>
+<button id="archive-motion" type="button" aria-pressed="false" disabled>Archived gear review</button>
+</div>
+<p id="status" role="status">Camera off. One-time model download: 161 MB.</p>
+<progress id="progress" max="100" value="0" hidden aria-label="R7 download progress"></progress>
+<canvas id="view" hidden aria-label="Interactive preview of the selected wall"></canvas>
+</section>
+<section class="panel camera" aria-label="Camera AR"><h2>Camera AR</h2><p>This page is camera-off 3D. Archived gear review is optional and separate from the signed motion preview.</p></section>
+<footer><a href="./v17/">Previous V17 3D preview</a></footer>
+</main><script type="module" src="./r7/client.mjs"></script></body></html>
