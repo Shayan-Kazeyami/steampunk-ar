@@ -145,9 +145,10 @@ export function createR5RenderBinder({overlayCanvas,assets,registrations,onProgr
   if(closed||!renderer)return;
   if(!viewReady||!active){renderer.clear(true,true,true);overlayCanvas.hidden=true;return;}
   overlayCanvas.hidden=false;
-  const w=Math.max(1,overlayCanvas.clientWidth),h=Math.max(1,overlayCanvas.clientHeight),dpr=Math.min(1.25,devicePixelRatio||1);
-  if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr);
-  if(overlayCanvas.width!==Math.floor(w*dpr)||overlayCanvas.height!==Math.floor(h*dpr))renderer.setSize(w,h,false);
+  // Center-contain camera and overlay at the same XR8 framebuffer aspect.
+  const w=xrCanvas?.width,h=xrCanvas?.height;
+  if(!w||!h||w<2||h<2){overlayCanvas.hidden=true;return;}
+  if(overlayCanvas.width!==w||overlayCanvas.height!==h)renderer.setSize(w,h,false);
   const archiveTime=viewReady&&!document.hidden&&!reduced.matches?active.mixer.time:0;
   active.archiveRenderedSeconds=active.archive?archiveTime:0;
   if(active.archive) active.archive.draw(archiveTime,()=>renderer.render(scene,camera));
